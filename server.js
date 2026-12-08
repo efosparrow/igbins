@@ -1,32 +1,147 @@
-const http = require('http'), fs = require('fs'), path = require('path');
+const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const ROOT = path.join(__dirname, 'public');
-const TYPES = {
-  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json',
-  '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.png': 'image/png', '.css': 'text/css; charset=utf-8'
-};
-const server = http.createServer((req, res) => {
-  let p;
-  try { p = decodeURIComponent(new URL(req.url, 'http://x').pathname); }
-  catch { res.writeHead(400); return res.end('Bad request'); }
-  if (p === '/healthz') { res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok'); }
-  if (p.endsWith('/')) p += 'index.html';
-  const file = path.normalize(path.join(ROOT, p));
-  if (!file.startsWith(ROOT + path.sep)) { res.writeHead(403); return res.end('Forbidden'); }
+const ON_RAILWAY = !!process.env.RAILWAY_ENVIRONMENT, VOL = process.env.RAILWAY_VOLUME_MOUNT_PATH || '';
+const DATA = process.env.DATA_DIR || VOL || path.join(__dirname, 'data');
+const PERSISTENT = !ON_RAILWAY || !!(VOL && path.resolve(DATA).startsWith(path.resolve(VOL)));
+const ADMIN_PW = process.env.ADMIN_PASSWORD || '';
+if (ON_RAILWAY && !ADMIN_PW && require.main === module) { console.error('ADMIN_PASSWORD is required on Railway'); process.exit(1); }
+fs.mkdirSync(path.join(DATA, 'audio'), { recursive: true }); fs.mkdirSync(path.join(DATA, 'backups'), { recursive: true });
+
+// ---- store: one JSON file on the volume (written atomically) ----
+const SEED = JSON.parse(fs.readFileSync(path.join(ROOT, 'content.json'), 'utf8'));
+const FILE = path.join(DATA, 'store.json');
+let store;
+const save = () => { fs.writeFileSync(FILE + '.tmp', JSON.stringify(store)); fs.renameSync(FILE + '.tmp', FILE); };
+try { store = JSON.parse(fs.readFileSync(FILE, 'utf8')); }
+catch { store = { words: SEED.words.map(w => ({ ...w, variety: '', source: '', reviewer: '', reviewedAt: '', audioMeta: null })), log: [] }; save(); }
+const addLog = (who, action, id, detail) => { store.log.unshift({ t: new Date().toISOString(), who, action, id, detail }); store.log = store.log.slice(0, 500); };
+const publicContent = () => ({ ...SEED, words: store.words.map(w => ({ id: w.id, edo: w.edo, en: w.en, icon: w.icon, review: w.review,
+  audio: w.review === 'reviewed' && w.audioMeta ? `/audio/${w.id}.${w.audioMeta.ext}?v=${w.audioMeta.v}` : null })) });
+function backup() { // daily copy, last 7 kept
+  const f = path.join(DATA, 'backups', 'store-' + new Date().toISOString().slice(0, 10) + '.json');
+  if (!fs.existsSync(f)) fs.writeFileSync(f, JSON.stringify(store));
+  fs.readdirSync(path.join(DATA, 'backups')).sort().slice(0, -7).forEach(x => fs.unlinkSync(path.join(DATA, 'backups', x)));
+}
+
+// ---- admin sessions (cookie, idle 60 min, max 12 h) and login lockout (5 wrong = 15 min) ----
+const sha = s => crypto.createHash('sha256').update(s).digest('hex');
+const safeEq = (a, b) => crypto.timingSafeEqual(Buffer.from(sha(a)), Buffer.from(sha(b)));
+const sessions = new Map(), fails = new Map();
+const ipOf = req => String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+function sessionOf(req) {
+  const m = /(?:^|;\s*)igbins_admin=([^;]+)/.exec(req.headers.cookie || ''); if (!m) return null;
+  const h = sha(m[1]), s = sessions.get(h), now = Date.now();
+  if (!s) return null;
+  if (now - s.last > 3600e3 || now - s.created > 12 * 3600e3) { sessions.delete(h); return null; }
+  s.last = now; return h;
+}
+
+// ---- helpers ----
+const MIME = { mp3: 'audio/mpeg', m4a: 'audio/mp4', ogg: 'audio/ogg', wav: 'audio/wav', webm: 'audio/webm' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.css': 'text/css; charset=utf-8' };
+const send = (res, code, obj) => { res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(obj)); };
+function body(req, limit) {
+  return new Promise((ok, no) => { const c = []; let n = 0, big = false;
+    req.on('data', d => { n += d.length; if (n > limit) big = true; else c.push(d); });
+    req.on('end', () => big ? no(Object.assign(new Error('too_large'), { code: 413 })) : ok(Buffer.concat(c)));
+    req.on('error', no); });
+}
+const jbody = async req => { try { return JSON.parse((await body(req, 20000)).toString() || '{}'); } catch (e) { if (e.code === 413) throw e; return {}; } };
+const str = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
+function audioExt(b) {
+  if (b.length < 12) return null; const s = (a, z) => b.slice(a, z).toString('latin1');
+  if (s(0, 3) === 'ID3' || (b[0] === 0xFF && (b[1] & 0xE0) === 0xE0)) return 'mp3';
+  if (s(4, 8) === 'ftyp') return 'm4a'; if (s(0, 4) === 'OggS') return 'ogg';
+  if (s(0, 4) === 'RIFF' && s(8, 12) === 'WAVE') return 'wav';
+  if (b[0] === 0x1A && b[1] === 0x45 && b[2] === 0xDF && b[3] === 0xA3) return 'webm';
+  return null;
+}
+const audioFile = w => path.join(DATA, 'audio', w.id + '.' + w.audioMeta.ext);
+function sendFile(res, file, type, cache) {
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404, { 'content-type': 'text/plain' }); return res.end('Not found'); }
-    const ext = path.extname(file);
-    const fresh = ext === '.html' || ext === '.json' || path.basename(file) === 'sw.js';
-    res.writeHead(200, {
-      'content-type': TYPES[ext] || 'application/octet-stream',
-      'cache-control': fresh ? 'no-cache' : 'public, max-age=86400',
-      'x-content-type-options': 'nosniff'
-    });
-    res.end(data);
+    res.writeHead(200, { 'content-type': type, 'cache-control': cache, 'x-content-type-options': 'nosniff' }); res.end(data);
   });
+}
+
+// ---- admin API ----
+async function adminRoute(req, res, u, seg) {
+  const m = req.method;
+  if (seg[0] === 'login' && m === 'POST') {
+    const k = ipOf(req), f = fails.get(k) || { n: 0, until: 0 };
+    if (f.until > Date.now()) return send(res, 429, { error: 'locked' });
+    const pw = str((await jbody(req)).password, 200);
+    if (!ADMIN_PW || !safeEq(pw, ADMIN_PW)) { if (++f.n >= 5) { f.until = Date.now() + 15 * 60e3; f.n = 0; } fails.set(k, f); return send(res, 401, { error: 'bad_login' }); }
+    fails.delete(k);
+    const tok = crypto.randomBytes(24).toString('base64url'); sessions.set(sha(tok), { created: Date.now(), last: Date.now() });
+    res.setHeader('Set-Cookie', `igbins_admin=${tok}; Path=/; HttpOnly; SameSite=Strict` + (req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : ''));
+    addLog('admin', 'sign-in', '', ''); save(); return send(res, 200, { ok: true });
+  }
+  const sid = sessionOf(req); if (!sid) return send(res, 401, { error: 'auth' });
+  if (seg[0] === 'logout' && m === 'POST') { sessions.delete(sid); res.setHeader('Set-Cookie', 'igbins_admin=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0'); return send(res, 200, { ok: true }); }
+  if (seg[0] === 'me') return send(res, 200, { ok: true, persistent: PERSISTENT });
+  if (seg[0] === 'words') return send(res, 200, store.words);
+  if (seg[0] === 'log') return send(res, 200, store.log.slice(0, 100));
+  if (seg[0] === 'backup') { res.writeHead(200, { 'content-type': 'application/json', 'content-disposition': 'attachment; filename="igbins-backup.json"', 'cache-control': 'no-store' }); return res.end(JSON.stringify(store, null, 1)); }
+  const w = seg[0] === 'word' && store.words.find(x => x.id === seg[1]);
+  if (!w) return send(res, 404, { error: 'not_found' });
+  if (seg[2] === 'audio' && m === 'GET') return w.audioMeta ? sendFile(res, audioFile(w), MIME[w.audioMeta.ext], 'no-store') : send(res, 404, { error: 'no_audio' });
+  const reset = why => { if (w.review === 'reviewed') { w.review = 'pending'; w.reviewer = ''; w.reviewedAt = ''; addLog('admin', 'back to pending', w.id, why); } };
+  if (!seg[2] && m === 'PATCH') {
+    const b = await jbody(req), ch = [];
+    for (const [k, n] of [['edo', 60], ['en', 60], ['variety', 80], ['source', 300]]) {
+      if (b[k] === undefined) continue; const v = str(b[k], n);
+      if (k === 'edo' && !v || k === 'en' && !v) return send(res, 400, { error: 'empty' });
+      if (v !== w[k]) { ch.push(`${k}: ${w[k]} -> ${v}`); if (k === 'edo' || k === 'en') reset(k + ' changed'); w[k] = v; }
+    }
+    if (ch.length) { addLog('admin', 'edit', w.id, ch.join('; ')); save(); }
+    return send(res, 200, w);
+  }
+  if (seg[2] === 'review' && m === 'POST') {
+    const b = await jbody(req);
+    if (b.status === 'pending') { reset('set by admin'); save(); return send(res, 200, w); }
+    const rv = str(b.reviewer, 80);
+    if (b.status !== 'reviewed' || rv.length < 2 || !w.variety || !w.source) return send(res, 400, { error: 'need_reviewer_variety_source' });
+    w.review = 'reviewed'; w.reviewer = rv; w.reviewedAt = new Date().toISOString();
+    addLog(rv, 'reviewed', w.id, `${w.edo} = ${w.en}; variety: ${w.variety}`); save(); return send(res, 200, w);
+  }
+  if (seg[2] === 'audio' && m === 'PUT') {
+    const speaker = str(u.searchParams.get('speaker'), 80);
+    if (u.searchParams.get('consent') !== '1') return send(res, 400, { error: 'consent_required' });
+    if (speaker.length < 2) return send(res, 400, { error: 'speaker_required' });
+    const buf = await body(req, 2.5e6), ext = audioExt(buf);
+    if (!ext) return send(res, 400, { error: 'not_audio' });
+    if (w.audioMeta && w.audioMeta.ext !== ext) fs.rmSync(audioFile(w), { force: true });
+    fs.writeFileSync(path.join(DATA, 'audio', w.id + '.' + ext), buf);
+    w.audioMeta = { ext, speaker, consent: true, at: new Date().toISOString(), v: Date.now() };
+    reset('new recording'); addLog('admin', 'recording added', w.id, `speaker: ${speaker}, consent confirmed`); save();
+    return send(res, 200, w);
+  }
+  return send(res, 404, { error: 'not_found' });
+}
+
+// ---- server ----
+const server = http.createServer(async (req, res) => {
+  try {
+    let p; try { p = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { return send(res, 400, { error: 'bad_request' }); }
+    if (p === '/healthz') { res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok'); }
+    if (p === '/content.json') { res.writeHead(200, { 'content-type': TYPES['.json'], 'cache-control': 'no-cache' }); return res.end(JSON.stringify(publicContent())); }
+    let a = /^\/audio\/([a-z0-9-]+)\.(mp3|m4a|ogg|wav|webm)$/.exec(p);
+    if (a) { const w = store.words.find(x => x.id === a[1]); // only reviewed recordings are public
+      return w && w.review === 'reviewed' && w.audioMeta && w.audioMeta.ext === a[2] ? sendFile(res, audioFile(w), MIME[a[2]], 'no-cache') : send(res, 404, { error: 'not_found' }); }
+    if (p === '/admin' || p === '/admin/') return sendFile(res, path.join(__dirname, 'views', 'admin.html'), TYPES['.html'], 'no-store');
+    if (p.startsWith('/api/admin/')) return await adminRoute(req, res, new URL(req.url, 'http://x'), p.slice(11).split('/'));
+    if (p.endsWith('/')) p += 'index.html';
+    const file = path.normalize(path.join(ROOT, p));
+    if (!file.startsWith(ROOT + path.sep)) { res.writeHead(403); return res.end('Forbidden'); }
+    const ext = path.extname(file), fresh = ext === '.html' || path.basename(file) === 'sw.js';
+    return sendFile(res, file, TYPES[ext] || 'application/octet-stream', fresh ? 'no-cache' : 'public, max-age=86400');
+  } catch (e) { if (!res.headersSent) send(res, e.code === 413 ? 413 : 500, { error: e.code === 413 ? 'too_large' : 'server_error' }); }
 });
 if (require.main === module) {
+  backup(); setInterval(backup, 6 * 3600e3).unref();
   const port = process.env.PORT || 3000;
-  server.listen(port, '0.0.0.0', () => console.log('Igbins listening on ' + port));
+  server.listen(port, '0.0.0.0', () => console.log('Igbins listening on ' + port + (PERSISTENT ? '' : ' (WARNING: no Railway volume, data is erased on deploy)')));
 }
 module.exports = { server };

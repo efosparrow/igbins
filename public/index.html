@@ -29,6 +29,15 @@ h1,h2{line-height:1.2;margin:.3em 0}
 .fb{min-height:1.6em;font-weight:700}.ok{color:var(--ok)}.no{color:var(--bad)}
 .small{font-size:15px;opacity:.85}
 .found{border-color:var(--ok)}
+.hud{display:flex;justify-content:space-between;font-weight:700}
+.field{position:relative;height:52vh;min-height:280px;overflow:hidden;border:2px solid var(--line);border-radius:18px;background:linear-gradient(#fff,#fde7b8)}
+.bub{position:absolute;top:0;width:80px;height:80px;border-radius:50%;border:3px solid var(--dark);background:#fff;font-size:38px;cursor:pointer;padding:0;will-change:transform}
+.bub.txt{width:120px;height:64px;border-radius:32px;font:700 17px system-ui,sans-serif;color:var(--ink)}
+.bub:focus-visible,.pad:focus-visible{outline:4px solid #1a5fd0}
+.over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;text-align:center;padding:16px}
+.pads{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.pad{min-height:100px;font-size:44px;border-radius:50%;border:3px solid var(--dark);background:#fff;cursor:pointer}
+.pad.lit{background:#ffd27a;transform:scale(1.08)}.pad:disabled{opacity:.75}
 @keyframes bob{50%{transform:translateY(-8px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -45,8 +54,8 @@ const store = {
 };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
-const FLOW = { junior: ['welcome','explore','listen','play','discover','reward'],
-               explorer: ['welcome','explore','listen','play','solve','discover','reward'] };
+const FLOW = { junior: ['welcome','explore','listen','play','drum','discover','reward'],
+               explorer: ['welcome','explore','listen','play','solve','drum','discover','reward'] };
 let C, S = { level: store.get('level'), step: 'home', seen: [], qs: [], qi: 0, res: null, ans: null };
 
 function speak(t){
@@ -60,7 +69,7 @@ const flow = () => FLOW[S.level];
 const next = () => { const f = flow(), i = f.indexOf(S.step); go(f[i + 1] || 'home'); };
 
 function go(step){
-  S.step = step;
+  stopGame(); S.step = step;
   if (step === 'explore') S.seen = [];
   if (step === 'play') {
     const pool = words();
@@ -70,6 +79,7 @@ function go(step){
   if (step === 'solve') S.ans = null;
   if (step === 'reward') store.set('badge:drum', '1');
   render(); app.focus(); window.scrollTo(0, 0);
+  if (step === 'play') startCatch(); if (step === 'drum') drumReset();
 }
 
 const view = {
@@ -80,7 +90,7 @@ const view = {
     <button class="btn" data-act="level" data-v="junior"><span class="big">🧸</span><br>Igbins Junior<br><span class="small">ages 3–7</span></button>
     <button class="btn" data-act="level" data-v="explorer"><span class="big">🧭</span><br>Igbins Explorer<br><span class="small">ages 8–15</span></button>
     <p class="small">Grown-ups: pick by ability, not only age. An older beginner can use Junior.</p>
-    <div class="banner">Preview: the Edo words are drafts waiting for review by a fluent speaker. Recordings are coming.</div>
+    ${C.words.some(w => w.review !== 'reviewed') ? '<div class="banner">Preview: the Edo words are drafts waiting for review by a fluent speaker. Recordings are coming.</div>' : ''}
     <div class="card"><h2>My Collection</h2>${badge ? '<span class="big">🥁</span> Drum Finder' : '<span class="small">Finish the mission to earn your first badge.</span>'}</div>`;
   },
   welcome(){
@@ -97,17 +107,21 @@ const view = {
   },
   listen(){
     return `<h2>Words from the music room</h2><p>These words help Igbin talk to the characters.</p>
-    <div class="grid">${words().map(w => `<div class="card"><div class="big" aria-hidden="true">${w.icon}</div><h2>${esc(w.edo)}</h2><p>${esc(w.en)}</p><span class="tag">draft spelling</span>
+    <div class="grid">${words().map(w => `<div class="card"><div class="big" aria-hidden="true">${w.icon}</div><h2>${esc(w.edo)}</h2><p>${esc(w.en)}</p>${w.review === 'reviewed' ? '<span class="tag">✔ reviewed</span>' : '<span class="tag">draft spelling</span>'}
     <button class="btn alt" data-act="audio" data-v="${w.id}" ${w.audio ? '' : 'disabled'}>${w.audio ? '🔊 Hear it' : 'Recording coming soon'}</button></div>`).join('')}</div>
     <button class="btn" data-act="next">I’m ready to play</button>`;
   },
   play(){
-    const q = S.qs[S.qi], j = S.level === 'junior';
-    const prompt = j ? `Which one is <b>${esc(q.w.edo)}</b>?` : `What does <b>${esc(q.w.edo)}</b> mean?`;
-    return `<p class="small">Question ${S.qi + 1} of ${S.qs.length}</p><h2>${prompt}</h2>
-    <div class="grid">${q.opts.map(o => `<button class="opt" data-act="pick" data-v="${o.id}" aria-label="${esc(o.en)}">${j ? `<span class="big">${o.icon}</span>` : esc(o.en)}</button>`).join('')}</div>
-    <p class="fb ${S.res}" role="status">${S.res === 'ok' ? '✔ Yes! Well done.' : S.res === 'no' ? '✘ Not quite. Try another.' : ''}</p>
-    <button class="btn" data-act="advance" ${S.res === 'ok' ? '' : 'disabled'}>Next</button>`;
+    return `<div class="hud"><span id="hs"></span><span id="hl"></span></div><h2 id="gp" role="status"></h2>
+    <div id="field" class="field" aria-live="off"></div>
+    <p class="small">Tap the bubble that matches the Edo word before it floats away!</p>`;
+  },
+  drum(){
+    return `<div class="igbin" aria-hidden="true">🚪</div><h2>The rhythm lock</h2>
+    <p>The music room door is locked. Copy Igbin’s beat to open it.</p><p id="dp" class="fb" role="status"></p>
+    <div class="pads">${[0,1,2].map(i => `<button class="pad" data-act="pad" data-v="${i}" aria-label="Drum pad ${i + 1}" disabled>🥁</button>`).join('')}</div>
+    <button class="btn" id="dgo" data-act="drumgo">Listen to Igbin</button>
+    <p class="small">These sounds are simple placeholder tones, not real Edo instruments.</p>`;
   },
   solve(){
     const a = S.ans;
@@ -129,9 +143,86 @@ const view = {
   }
 };
 
+let G = null, D = null, TIM = [];
+const later = (fn, ms) => TIM.push(setTimeout(fn, ms));
+function stopGame(){ if (G) cancelAnimationFrame(G.raf); G = null; D = null; TIM.forEach(clearTimeout); TIM = []; }
+
+// Game 1: catch the bubble that matches the Edo word
+function startCatch(){
+  stopGame();
+  const j = S.level === 'junior', pool = words(), goal = j ? 8 : 12, field = $('#field');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches ? .6 : 1;
+  field.innerHTML = '';
+  const g = G = { score: 0, lives: 3, target: pool[0], bubs: [], last: performance.now(), next: 0, raf: 0, over: false };
+  const hud = () => { $('#hs').textContent = '⭐ ' + g.score + '/' + goal; $('#hl').textContent = j ? '' : '❤️'.repeat(Math.max(g.lives, 0)) + ' ' + g.lives + ' lives'; };
+  const pick = () => { g.target = pool[Math.random() * pool.length | 0]; $('#gp').innerHTML = `Catch <b>${esc(g.target.edo)}</b>!`; };
+  const remove = b => { b.el.remove(); g.bubs = g.bubs.filter(x => x !== b); };
+  function lose(){ g.over = true; cancelAnimationFrame(g.raf); field.innerHTML = '<div class="over"><p>Out of lives! 😮</p><button class="btn" data-act="retry">Try again</button></div>'; }
+  function hurt(){ if (j) return; g.lives--; hud(); if (g.lives <= 0) lose(); }
+  function spawn(w){
+    const el = document.createElement('button'), bw = j ? 80 : 120;
+    el.className = 'bub' + (j ? '' : ' txt'); el.setAttribute('aria-label', w.en); el.innerHTML = j ? w.icon : esc(w.en);
+    el.style.left = Math.random() * Math.max(10, field.clientWidth - bw) + 'px';
+    const b = { el, w, y: field.clientHeight, v: (j ? 45 : 80 + g.score * 5) * calm };
+    el.style.transform = `translateY(${b.y}px)`; el.onclick = () => hit(b);
+    field.appendChild(el); g.bubs.push(b);
+  }
+  function hit(b){
+    if (G !== g || g.over) return;
+    if (b.w === g.target) {
+      g.score++; remove(b); hud();
+      if (g.score >= goal) { $('#gp').textContent = '🎉 You caught them all!'; g.over = true; cancelAnimationFrame(g.raf); setTimeout(() => { if (S.step === 'play') next(); }, 1000); return; }
+      $('#gp').textContent = '✔ Yes!'; later(pick, 500);
+    } else { $('#gp').innerHTML = `✘ Not that one. Catch <b>${esc(g.target.edo)}</b>!`; remove(b); hurt(); }
+  }
+  function tick(t){
+    if (G !== g || g.over) return;
+    const dt = Math.min((t - g.last) / 1000, .1); g.last = t; g.next -= dt;
+    for (const b of [...g.bubs]) {
+      b.y -= b.v * dt; b.el.style.transform = `translateY(${b.y}px)`;
+      if (b.y < -100) { remove(b); if (b.w === g.target) hurt(); if (g.over) return; }
+    }
+    if (g.next <= 0) { spawn(Math.random() < .5 ? g.target : pool[Math.random() * pool.length | 0]); g.next = j ? 1.5 : 1; }
+    if (!g.bubs.some(b => b.w === g.target)) spawn(g.target);
+    g.raf = requestAnimationFrame(tick);
+  }
+  pick(); hud(); spawn(g.target); g.raf = requestAnimationFrame(tick);
+}
+
+// Game 2: copy the drum beat to open the door
+let AC;
+function beep(i){
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle'; o.frequency.value = [110, 147, 196][i];
+    g.gain.setValueAtTime(.5, AC.currentTime); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + .35);
+    o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + .35); } catch (e) {}
+}
+const padsOn = on => document.querySelectorAll('.pad').forEach(p => p.disabled = !on);
+function flash(i){ const el = document.querySelectorAll('.pad')[i]; if (!el) return; el.classList.add('lit'); beep(i); later(() => el.classList.remove('lit'), 300); }
+function drumReset(){ D = { seq: [], pos: 0, round: 0, ok: false }; }
+function drumPlay(){
+  const j = S.level === 'junior', n = (j ? 2 : 3) + D.round;
+  if (D.seq.length !== n) D.seq = Array.from({ length: n }, () => Math.random() * 3 | 0);
+  D.pos = 0; D.ok = false; padsOn(false); $('#dp').textContent = '👂 Listen…';
+  D.seq.forEach((p, i) => later(() => flash(p), 600 + i * 650));
+  later(() => { D.ok = true; padsOn(true); $('#dp').textContent = '🥁 Your turn!'; }, 600 + n * 650);
+}
+function drumTap(v){
+  if (!D || !D.ok) return;
+  const j = S.level === 'junior'; flash(v);
+  if (v !== D.seq[D.pos]) { D.ok = false; padsOn(false); $('#dp').textContent = '✘ Not quite. Listen again…'; later(drumPlay, 1100); return; }
+  if (++D.pos < D.seq.length) return;
+  D.ok = false; padsOn(false); D.round++;
+  if (D.round >= (j ? 3 : 4)) { $('#dp').textContent = '🎉 The door opens!'; later(next, 1000); }
+  else { $('#dp').textContent = '✔ Nice! Listen again…'; later(drumPlay, 1000); }
+}
+
 const acts = {
   level(v){ S.level = v; store.set('level', v); go('welcome'); },
   next(){ next(); },
+  retry(){ startCatch(); },
+  drumgo(){ $('#dgo').hidden = true; drumPlay(); },
+  pad(v){ drumTap(+v); },
   say(v){ speak(v); },
   clue(v){ if (!S.seen.includes(v)) S.seen.push(v); render(); },
   pick(v){ S.res = S.qs[S.qi].w.id === v ? 'ok' : 'no'; render(); },

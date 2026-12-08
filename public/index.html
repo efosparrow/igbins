@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Igbins: Play, Speak & Discover Edo</title>
+<meta name="theme-color" content="#7a2e0e">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg">
+<style>
+:root{--bg:#fff6e8;--ink:#2b1608;--brand:#b4461a;--dark:#7a2e0e;--card:#fff;--ok:#1b7a3d;--bad:#b3261e;--line:#e8d3b5}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.45;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{background:var(--dark);color:#ffd27a;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1,h2{line-height:1.2;margin:.3em 0}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.igbin{font-size:72px;text-align:center;animation:bob 2s ease-in-out infinite}
+.big{font-size:48px}
+.btn,.opt{display:block;width:100%;min-height:56px;margin:10px 0;padding:12px 16px;font:inherit;font-weight:700;border-radius:14px;border:2px solid var(--dark);background:var(--brand);color:#fff;cursor:pointer;text-align:center}
+.opt{background:#fff;color:var(--ink)}
+.btn.alt{background:#fff;color:var(--dark)}
+.btn:disabled,.opt:disabled{opacity:.55;cursor:not-allowed}
+.btn:focus-visible,.opt:focus-visible{outline:4px solid #1a5fd0;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tag{display:inline-block;font-size:14px;background:#fde7b8;border:1px solid #e0b24a;border-radius:99px;padding:2px 10px}
+.banner{background:#fde7b8;border:2px solid #e0b24a;border-radius:12px;padding:10px 12px;font-size:16px}
+.off{background:#2b1608;color:#fff;text-align:center;padding:6px;font-size:15px}
+.fb{min-height:1.6em;font-weight:700}.ok{color:var(--ok)}.no{color:var(--bad)}
+.small{font-size:15px;opacity:.85}
+.found{border-color:var(--ok)}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="off" class="off" hidden>You are offline. Saved activities still work.</div>
+<header><span>🐆 Igbins</span><span id="lvl" class="small"></span></header>
+<main id="app" tabindex="-1" aria-live="polite">Loading…</main>
+<script>
+const $ = s => document.querySelector(s), app = $('#app');
+const store = {
+  get(k){ try { return localStorage.getItem('igbins:' + k); } catch (e) { return null; } },
+  set(k, v){ try { localStorage.setItem('igbins:' + k, v); } catch (e) {} }
+};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+const FLOW = { junior: ['welcome','explore','listen','play','discover','reward'],
+               explorer: ['welcome','explore','listen','play','solve','discover','reward'] };
+let C, S = { level: store.get('level'), step: 'home', seen: [], qs: [], qi: 0, res: null, ans: null };
+
+function speak(t){
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t); u.lang = 'en'; speechSynthesis.speak(u); // English only; Edo needs real recordings
+}
+const readBtn = t => `<button class="btn alt" data-act="say" data-v="${esc(t)}">🔊 Read aloud</button>`;
+const words = () => C.words.slice(0, S.level === 'junior' ? 3 : 5);
+const flow = () => FLOW[S.level];
+const next = () => { const f = flow(), i = f.indexOf(S.step); go(f[i + 1] || 'home'); };
+
+function go(step){
+  S.step = step;
+  if (step === 'explore') S.seen = [];
+  if (step === 'play') {
+    const pool = words();
+    S.qs = shuffle(pool).map(w => ({ w, opts: shuffle([w, ...shuffle(pool.filter(x => x !== w)).slice(0, 2)]) }));
+    S.qi = 0; S.res = null;
+  }
+  if (step === 'solve') S.ans = null;
+  if (step === 'reward') store.set('badge:drum', '1');
+  render(); app.focus(); window.scrollTo(0, 0);
+}
+
+const view = {
+  home(){
+    const badge = store.get('badge:drum');
+    return `<div class="igbin" aria-hidden="true">🐆</div>
+    <h1>Igbins</h1><p>Play, speak &amp; discover Edo with Igbin the leopard.</p>
+    <button class="btn" data-act="level" data-v="junior"><span class="big">🧸</span><br>Igbins Junior<br><span class="small">ages 3–7</span></button>
+    <button class="btn" data-act="level" data-v="explorer"><span class="big">🧭</span><br>Igbins Explorer<br><span class="small">ages 8–15</span></button>
+    <p class="small">Grown-ups: pick by ability, not only age. An older beginner can use Junior.</p>
+    <div class="banner">Preview: the Edo words are drafts waiting for review by a fluent speaker. Recordings are coming.</div>
+    <div class="card"><h2>My Collection</h2>${badge ? '<span class="big">🥁</span> Drum Finder' : '<span class="small">Finish the mission to earn your first badge.</span>'}</div>`;
+  },
+  welcome(){
+    return `<div class="igbin" aria-hidden="true">🐆</div><h1>${esc(C.story.title)}</h1>
+    <div class="card"><p>${esc(C.story.intro)}</p><span class="tag">${esc(C.story.fiction)}</span></div>
+    ${readBtn(C.story.intro)}<button class="btn" data-act="next">Let’s go!</button>`;
+  },
+  explore(){
+    const cl = C.story.clues, all = S.seen.length === cl.length;
+    return `<h2>Search the exhibition hall</h2><p>Tap each spot to find clues.</p>
+    <div class="grid">${cl.map(c => `<button class="opt ${S.seen.includes(c.id) ? 'found' : ''}" data-act="clue" data-v="${c.id}"><span class="big">${c.icon}</span><br>${esc(c.label)}${S.seen.includes(c.id) ? ' ✔' : ''}</button>`).join('')}</div>
+    ${cl.filter(c => S.seen.includes(c.id)).map(c => `<div class="card"><p>${esc(c.text)}</p>${S.level === 'junior' ? readBtn(c.text) : ''}</div>`).join('')}
+    <button class="btn" data-act="next" ${all ? '' : 'disabled'}>${all ? 'Next' : 'Find all 3 clues'}</button>`;
+  },
+  listen(){
+    return `<h2>Words from the music room</h2><p>These words help Igbin talk to the characters.</p>
+    <div class="grid">${words().map(w => `<div class="card"><div class="big" aria-hidden="true">${w.icon}</div><h2>${esc(w.edo)}</h2><p>${esc(w.en)}</p><span class="tag">draft spelling</span>
+    <button class="btn alt" data-act="audio" data-v="${w.id}" ${w.audio ? '' : 'disabled'}>${w.audio ? '🔊 Hear it' : 'Recording coming soon'}</button></div>`).join('')}</div>
+    <button class="btn" data-act="next">I’m ready to play</button>`;
+  },
+  play(){
+    const q = S.qs[S.qi], j = S.level === 'junior';
+    const prompt = j ? `Which one is <b>${esc(q.w.edo)}</b>?` : `What does <b>${esc(q.w.edo)}</b> mean?`;
+    return `<p class="small">Question ${S.qi + 1} of ${S.qs.length}</p><h2>${prompt}</h2>
+    <div class="grid">${q.opts.map(o => `<button class="opt" data-act="pick" data-v="${o.id}" aria-label="${esc(o.en)}">${j ? `<span class="big">${o.icon}</span>` : esc(o.en)}</button>`).join('')}</div>
+    <p class="fb ${S.res}" role="status">${S.res === 'ok' ? '✔ Yes! Well done.' : S.res === 'no' ? '✘ Not quite. Try another.' : ''}</p>
+    <button class="btn" data-act="advance" ${S.res === 'ok' ? '' : 'disabled'}>Next</button>`;
+  },
+  solve(){
+    const a = S.ans;
+    return `<h2>${esc(C.story.question)}</h2>
+    <div class="card">${C.story.clues.map(c => `<p>${c.icon} ${esc(c.text)}</p>`).join('')}</div>
+    ${C.story.answers.map((x, i) => `<button class="opt" data-act="solve" data-v="${i}">${esc(x.text)}</button>`).join('')}
+    <p class="fb ${a === null ? '' : a ? 'ok' : 'no'}" role="status">${a === null ? '' : a ? '✔ That fits all three clues.' : '✘ Check the clues again.'}</p>
+    <button class="btn" data-act="next" ${a ? '' : 'disabled'}>Next</button>`;
+  },
+  discover(){
+    return `<div class="igbin" aria-hidden="true">🥁</div><h1>Found it!</h1>
+    <div class="card"><p>${esc(C.story.reveal)}</p><span class="tag">${esc(C.story.fiction)}</span></div>
+    <div class="card"><h2>Real history</h2><p class="small">${esc(C.story.history)}</p></div>
+    ${readBtn(C.story.reveal)}<button class="btn" data-act="next">Get my badge</button>`;
+  },
+  reward(){
+    return `<div class="igbin" aria-hidden="true">🏅</div><h1>Drum Finder!</h1><p>You earned your first Igbins badge and learned ${words().length} Edo words.</p>
+    <button class="btn" data-act="next">Back to start</button>`;
+  }
+};
+
+const acts = {
+  level(v){ S.level = v; store.set('level', v); go('welcome'); },
+  next(){ next(); },
+  say(v){ speak(v); },
+  clue(v){ if (!S.seen.includes(v)) S.seen.push(v); render(); },
+  pick(v){ S.res = S.qs[S.qi].w.id === v ? 'ok' : 'no'; render(); },
+  advance(){ S.qi++; S.res = null; if (S.qi >= S.qs.length) next(); else render(); },
+  solve(v){ S.ans = C.story.answers[+v].ok; render(); },
+  audio(v){ const w = C.words.find(x => x.id === v); if (w && w.audio) new Audio(w.audio).play(); }
+};
+
+function render(){
+  $('#lvl').textContent = S.level && S.step !== 'home' ? (S.level === 'junior' ? 'Junior' : 'Explorer') : '';
+  app.innerHTML = view[S.step]();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (b && !b.disabled) acts[b.dataset.act](b.dataset.v);
+});
+const syncOnline = () => { $('#off').hidden = navigator.onLine; };
+addEventListener('online', syncOnline); addEventListener('offline', syncOnline); syncOnline();
+
+fetch('/content.json').then(r => r.json()).then(j => { C = j; render(); })
+  .catch(() => { app.textContent = 'Could not load. Please check your connection and try again.'; });
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+</script>
+</body>
+</html>

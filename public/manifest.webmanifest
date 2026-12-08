@@ -1,0 +1,9 @@
+{
+  "name": "Igbins: Play, Speak & Discover Edo",
+  "short_name": "Igbins",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fff6e8",
+  "theme_color": "#7a2e0e",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

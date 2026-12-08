@@ -1,0 +1,29 @@
+{
+  "version": "0.1.0",
+  "note": "All Edo spellings and tone marks are DRAFTS. Set review to 'reviewed' and add an audio path only after a fluent speaker has checked each word.",
+  "words": [
+    { "id": "koyo", "edo": "Kóyo", "en": "Hello", "icon": "👋", "audio": null, "review": "pending" },
+    { "id": "iye",  "edo": "Iye",  "en": "Mother", "icon": "👩", "audio": null, "review": "pending" },
+    { "id": "erha", "edo": "Érhá", "en": "Father", "icon": "👨", "audio": null, "review": "pending" },
+    { "id": "eva",  "edo": "Eva",  "en": "Two", "icon": "✌️", "audio": null, "review": "pending" },
+    { "id": "eha",  "edo": "Eha",  "en": "Three", "icon": "🤟", "audio": null, "review": "pending" }
+  ],
+  "story": {
+    "title": "The Missing Royal Drum",
+    "intro": "Oh no! The royal drum has vanished from the palace exhibition. Will you help me find it?",
+    "clues": [
+      { "id": "c1", "icon": "🐾", "label": "Footprints", "text": "Small footprints lead from the empty case towards the music room." },
+      { "id": "c2", "icon": "📝", "label": "A note", "text": "A note says: “Back soon! Rehearsing for the festival. – T”" },
+      { "id": "c3", "icon": "🥢", "label": "Drumsticks", "text": "The drumsticks are gone too, but nothing else is missing." }
+    ],
+    "question": "Who has the drum, and why?",
+    "answers": [
+      { "text": "A stranger stole it to sell.", "ok": false },
+      { "text": "The Trickster borrowed it to rehearse.", "ok": true },
+      { "text": "It was never in the hall.", "ok": false }
+    ],
+    "reveal": "You found it! The Trickster was practising for the festival and forgot to ask. Igbin is laughing so hard that his spots are wobbling.",
+    "fiction": "This adventure is a made-up story.",
+    "history": "A real history note about drums and music at the Benin court will go here once a reviewer has checked it."
+  }
+}

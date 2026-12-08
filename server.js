@@ -142,6 +142,7 @@ const server = http.createServer(async (req, res) => {
 if (require.main === module) {
   backup(); setInterval(backup, 6 * 3600e3).unref();
   const port = process.env.PORT || 3000;
+  process.on('SIGTERM', () => { server.close(() => process.exit(0)); setTimeout(() => process.exit(0), 5000).unref(); }); // Railway stops the old copy on every deploy
   server.listen(port, '0.0.0.0', () => console.log('Igbins listening on ' + port + (PERSISTENT ? '' : ' (WARNING: no Railway volume, data is erased on deploy)')));
 }
 module.exports = { server };

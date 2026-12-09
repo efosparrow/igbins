@@ -185,6 +185,7 @@ const prof = () => Object.assign({ name: 'Igbin friend', av: 'igbin' }, jget('pr
 const badges = () => { const b = jget('badges', []); if (store.get('badge:drum') && !b.includes('drum')) b.push('drum'); return b; };
 const pts = () => +store.get('pts') || 0;
 const BADGES = [
+  { id: 'market', t: 'Market Expert', d: 'Complete a mission at The Great Edo Market.' },
   { id: 'drum', t: 'Drum Finder', d: 'Finish The Missing Royal Drum mission.' },
   { id: 'catch', t: 'Word Catcher', d: 'Catch every bubble in Word Catch.' },
   { id: 'beat', t: 'Beat Keeper', d: 'Copy the beat to open the rhythm lock.' },
@@ -271,11 +272,12 @@ function logRH(t, p){ const r = jget('rh', []); r.unshift({ t, p, ts: Date.now()
 function logPlay(id){ const h = jget('hist', []); h.unshift({ id, ts: Date.now() }); jset('hist', h.slice(0, 40)); }
 const fmt = ts => new Date(ts).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 const GAMES = [
+  { id: 'market', t: 'The Great Edo Market', d: 'Shop, count and budget at a lively market.', sc: 4, img: '/img/games/edo-market-cover.webp', cat: 'Math', diff: 1, age: 'Ages 3–15', badge: 'market', how: 'Pick a mission, read the shopping list, fill your basket and check out. Explorers also work out totals and change.' },
   { id: 'mission', t: 'The Missing Royal Drum', d: 'A mission with clues, Edo words and a rhythm lock.', sc: 6, img: '/img/games/missing-royal-drum-cover.webp', cat: 'Adventure', diff: 1, age: 'Ages 3–15', badge: 'drum', how: 'Search the exhibition hall for three clues, learn Edo words, catch the matching word bubbles, open the rhythm lock and meet the Storykeeper. Pause any time; the mission saves at every step.' },
   { id: 'catch', t: 'Word Catch', d: 'Catch the bubble that matches the Edo word.', sc: 8, cat: 'Words', diff: 1, age: 'Ages 3–15', badge: 'catch', how: 'Tap the bubble that matches the Edo word before it floats away. Do not run out of lives.' },
   { id: 'drum', t: 'Rhythm Lock', d: 'Copy the drum beat to open the door.', sc: 2, cat: 'Music', diff: 2, age: 'Ages 3–15', badge: 'beat', how: 'Listen to Igbin’s drum beat, then tap the pads in the same order. Junior needs 3 rounds, Explorer needs 4.' }
 ];
-const DIFF = ['', 'Easy', 'Medium'], CATS = ['Adventure', 'Words', 'Music'];
+const DIFF = ['', 'Easy', 'Medium'], CATS = ['Adventure', 'Math', 'Words', 'Music'];
 const OBJ = { welcome: 'Meet Igbin and hear about the missing drum.', explore: 'Find all 3 clues in the exhibition hall.', listen: 'Look at the Edo words. You will need them next.', play: 'Tap the bubble that matches the Edo word.', solve: 'Use the clues to decide who has the drum.', drum: 'Copy the drum beat to open the door.', discover: 'See what happened to the drum.', keeper: 'Listen to every card from the Storykeeper.' };
 const HINT = { welcome: 'Tap Read aloud to hear the story, then Let’s go!', explore: 'Tap each picture. A ✔ shows the clues you found. Find all 3 to go on.', listen: 'Say each word out loud. The pictures help you remember.', play: 'Wait for the word, then tap the bubble that matches it before it floats away.', solve: 'Think about the note and the drumsticks. Was anything else taken?', drum: 'Watch the pads light up, then tap them in the same order. You can try again.', discover: 'Tap the button to carry on.', keeper: 'Tap Next to read the next card.' };
 const STEPN = { welcome: 'Start of the mission', explore: 'Searching the hall', listen: 'Learning the words', play: 'Word Catch', solve: 'Solving the mystery', drum: 'Rhythm Lock', discover: 'Found the drum', keeper: 'With the Storykeeper' };
@@ -330,6 +332,64 @@ function go(step){
   else if (FLOW[S.level] && flow().includes(step) && !S.solo) jset('save', { level: S.level, step });
   render(); app.focus(); window.scrollTo(0, 0);
   if (step === 'play') startCatch(); if (step === 'drum') drumReset();
+}
+
+// The Great Edo Market. Prices are play "market coins".
+const MK_ITEMS = { bananas: ['Banana bunches', 5], oranges: ['Oranges', 3], mangoes: ['Mangoes', 4], plantains: ['Plantain bunches', 8], tomatoes: ['Tomatoes', 2], yams: ['Yams', 10], onions: ['Onions', 2], peppers: ['Peppers', 1] };
+const MK = {
+  junior: [{ t: 'Find the Items', list: { bananas: 1, oranges: 1, yams: 1 } }, { t: 'Count the Items', list: { bananas: 2, oranges: 3, mangoes: 1 } }, { t: 'Fill the Basket', list: { tomatoes: 4, onions: 2, peppers: 3, plantains: 1 } }],
+  explorer: [{ t: 'Find the Items', list: { yams: 2, oranges: 4, onions: 3, peppers: 5 }, budget: 50 }, { t: 'Count the Items', list: { plantains: 3, mangoes: 5, tomatoes: 7, bananas: 2 }, budget: 70, ask: 'total' }, { t: 'Fill the Basket', list: { yams: 3, plantains: 2, mangoes: 4, onions: 6, peppers: 8 }, budget: 100, ask: 'change' }]
+};
+let MS = Object.assign({ i: 0, basket: {}, phase: 'intro', tries: 0, msg: '', stars: {} }, jget('market', {}));
+const mkLvl = () => S.level === 'explorer' ? 'explorer' : 'junior';
+const MK_IMG = { bananas: '/img/market/bananas.webp', oranges: '/img/market/oranges.webp', mangoes: '/img/market/mangoes.webp', plantains: '/img/market/plantains.webp', tomatoes: '/img/market/tomatoes.webp', yams: '/img/market/yams.webp', onions: '/img/market/onions.webp', peppers: '/img/market/peppers.webp' };
+const mkPic = k => `<img src="${MK_IMG[k]}" alt="" width="72" height="72" style="object-fit:contain">`;
+const mkBtn = (v, t, alt) => `<button class="btn${alt ? ' alt' : ''}" data-act="mk" data-v="${v}">${t}</button>`;
+const mkTotal = o => Object.entries(o).reduce((s, [k, n]) => s + n * MK_ITEMS[k][1], 0);
+const mkSay = m => Object.entries(m.list).map(([k, n]) => n + ' ' + MK_ITEMS[k][0]).join(', ');
+function mkView(){
+  const L = mkLvl(), ex = L === 'explorer', m = MK[L][MS.i], st = MS.stars[L] || [];
+  const list = Object.entries(m.list).map(([k, n]) => `<span class="tag">${mkPic(k)}<br>${n} × ${MK_ITEMS[k][0]}${ex ? ' @ ' + MK_ITEMS[k][1] : ''}</span>`).join(' ') + (ex ? `<p>Budget: ${m.budget} coins</p>` : '');
+  if (MS.phase === 'intro') return `<h1>The Great Edo Market</h1><img src="/img/market/stall.webp" alt="Market stall" style="max-width:100%">
+    <p>Welcome, young trader! Choose a mode and a mission.</p><div class="row">${mkBtn('junior', 'Junior' + (ex ? '' : ' ✔'), ex)}${mkBtn('explorer', 'Explorer' + (ex ? ' ✔' : ''), !ex)}</div>
+    ${MK[L].map((x, i) => mkBtn('m' + i, `${i + 1}. ${x.t} ${'★'.repeat(st[i] || 0)}`)).join('')}
+    <p class="small">How to play: read the list, tap items to fill your basket, then check out.</p>${mkBtn('exit', 'Exit', 1)}`;
+  if (MS.phase === 'done') return `<h1>Well done!</h1><p style="font-size:2em">${'★'.repeat(st[MS.i])}</p><img src="/img/market/basket.webp" alt="Full basket" width="140">
+    ${MS.i < 2 ? mkBtn('m' + (MS.i + 1), 'Next Mission') : ''}${mkBtn('m' + MS.i, 'Try Again', 1)}${mkBtn('menu', 'Missions', 1)}`;
+  const pay = MS.phase === 'pay';
+  return `<h2>${m.t}</h2><div>${list}</div>${mkBtn('say', 'Read aloud', 1)}
+    ${pay ? '' : `<h3>Market stalls</h3><div class="row" style="flex-wrap:wrap">${Object.entries(MK_ITEMS).map(([k, v]) => `<button class="btn alt" style="width:30%" data-act="mk" data-v="+${k}" aria-label="Add ${v[0]}">${mkPic(k)}<br>${v[0]}${ex ? ' · ' + v[1] : ''}</button>`).join('')}</div>`}
+    <h3>Your basket</h3>${Object.entries(MS.basket).map(([k, n]) => pay ? `<p>${n} × ${MK_ITEMS[k][0]}</p>` : mkBtn('-' + k, `${n} × ${MK_ITEMS[k][0]} (tap to remove one)`, 1)).join('') || '<p>Empty</p>'}
+    ${pay && m.ask ? `<label>${m.ask === 'total' ? 'What is the total cost?' : `You pay ${m.budget} coins. How much change?`}<input id="mkans" type="number" inputmode="numeric"></label>` : ''}
+    <p role="status">${MS.msg}</p>${pay ? mkBtn('submit', 'Submit') + mkBtn('shop', 'Back to stalls', 1) : mkBtn('checkout', 'Checkout') + mkBtn('hint', 'Hint', 1)}${mkBtn('pause', 'Pause', 1)}`;
+}
+function mkAct(v){
+  const L = mkLvl(), m = MK[L][MS.i], b = MS.basket;
+  const wrong = () => Object.keys(MK_ITEMS).find(k => (b[k] || 0) !== (m.list[k] || 0));
+  const hint = () => { const k = wrong(); return k ? `Look at ${MK_ITEMS[k][0]}: you need ${m.list[k] || 0}, you have ${b[k] || 0}.` : 'Your basket matches the list!'; };
+  if (v === 'exit') return go('games');
+  if (v === 'say') return speak(mkSay(m));
+  if (v === 'pause') return overlay('<h2>Paused</h2>' + mkBtn('resume', 'Resume') + mkBtn('m' + MS.i, 'Restart', 1) + `<button class="btn alt" data-act="tog" data-v="snd">Sound on/off</button><button class="btn alt" data-act="tog" data-v="music">Music on/off</button>` + mkBtn('exit', 'Exit', 1));
+  closeOv();
+  if (v === 'junior' || v === 'explorer') { S.level = v; store.set('level', v); MS.phase = 'intro'; }
+  else if (v === 'menu') MS.phase = 'intro';
+  else if (v[0] === 'm') Object.assign(MS, { i: +v[1], basket: {}, phase: 'shop', tries: 0, msg: '' });
+  else if (v[0] === '+') { const k = v.slice(1); b[k] = Math.min(10, (b[k] || 0) + 1); MS.msg = ''; }
+  else if (v[0] === '-') { const k = v.slice(1); if (--b[k] < 1) delete b[k]; }
+  else if (v === 'hint') MS.msg = hint();
+  else if (v === 'checkout') { MS.phase = 'pay'; MS.msg = ''; }
+  else if (v === 'shop') MS.phase = 'shop';
+  else if (v === 'submit') {
+    const ans = m.ask === 'total' ? mkTotal(m.list) : m.budget - mkTotal(m.list);
+    if (wrong()) { MS.tries++; MS.msg = 'Almost! ' + hint(); }
+    else if (m.ask && Number($('#mkans').value || NaN) !== ans) { MS.tries++; MS.msg = m.ask === 'total' ? 'Nearly! Multiply each price by how many, then add.' : 'Nearly! Find the total, then take it away from ' + m.budget + '.'; }
+    else {
+      const s = Math.max(1, 3 - MS.tries), a = MS.stars[L] || (MS.stars[L] = []), gain = Math.max(0, s - (a[MS.i] || 0)) * 20;
+      a[MS.i] = Math.max(s, a[MS.i] || 0); MS.phase = 'done';
+      award('market', gain); logPlay('market');
+    }
+  }
+  jset('market', MS); render();
 }
 
 const view = {
@@ -589,6 +649,7 @@ function showBreak(){
 }
 
 const acts = {
+  mk(v){ mkAct(v); },
   nav(v){ go(v); },
   claim(v){ const c = CH.find(x => x.k === v), i = chInfo(c); if (!i.done || i.claimed) return; const cl = jget('claims', {}); cl[i.key] = 1; jset('claims', cl); store.set('pts', pts() + c.p); logRH(c.t, c.p); render(); toast('+' + c.p + ' points!'); },
   nread(v){ const r = jget('nread', []); if (!r.includes(v)) jset('nread', [...r, v]); render(); },
@@ -622,7 +683,7 @@ const acts = {
   lv(v){ S.level = v; store.set('level', v); render(); },
   fav(v){ const f = jget('fav', []); jset('fav', f.includes(v) ? f.filter(x => x !== v) : [...f, v]); render(); },
   gf(v){ S.gf = v; render(); },
-  gplay(v){ logPlay(v); S.level = S.level || 'junior'; store.set('level', S.level); if (v === 'mission') { S.solo = null; go('welcome'); } else { S.solo = v === 'catch' ? 'play' : 'drum'; go(S.solo); } },
+  gplay(v){ logPlay(v); S.level = S.level || 'junior'; store.set('level', S.level); if (v === 'market') { MS.phase = 'intro'; go('market'); } else if (v === 'mission') { S.solo = null; go('welcome'); } else { S.solo = v === 'catch' ? 'play' : 'drum'; go(S.solo); } },
   parent(){ parentCheck(() => go('parent')); },
   pcok(){ if (+$('#pa').value === PC.a * PC.b) { const cb = PC.cb; closeOv(); cb(); } else $('#pe').textContent = 'Not quite. Try again.'; },
   resetall(){ overlay('<h2>Reset all progress?</h2><p>Badges, points, favourites and the saved mission will be deleted from this device.</p><button class="btn" data-act="doreset">Yes, reset</button><button class="btn alt" data-act="close">Cancel</button>'); },
@@ -685,6 +746,7 @@ setInterval(() => { if (document.hidden || !ST.tl || S.brk) return; used += .5; 
 const syncOnline = () => { $('#off').hidden = navigator.onLine; };
 addEventListener('online', syncOnline); addEventListener('offline', syncOnline); syncOnline();
 
+view.market = mkView;
 applySet();
 const splash = $('#splash'), t0 = Date.now();
 let sp = false; try { sp = !sessionStorage.getItem('igsplash'); sessionStorage.setItem('igsplash', '1'); } catch (e) {}
@@ -694,5 +756,6 @@ fetch('/content.json').then(r => r.json()).then(j => { C = j; render(); musicSyn
   .catch(() => { app.textContent = 'Could not load. Please check your connection and try again.'; hideSplash(); });
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 </script>
+
 </body>
 </html>

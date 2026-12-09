@@ -1,4 +1,4 @@
-# IGBINS art assets (app v0.8, assets update 2, 9 Dec 2026)
+# IGBINS art assets (app v0.8, assets update 3, 9 Dec 2026)
 
 Originals (full size) are in `art-originals/`. Web-ready files are in `public/`.
 Rule for all art: no text is baked into images, apart from the IGBINS wordmark in the logo. Titles, buttons, labels and the loading bar are built in the app.
@@ -28,6 +28,13 @@ This pack is cumulative: it includes everything from v0_8.
 | 56 | 56-treasure-chest.jpeg | public/img/rewards/treasure-chest.webp | Rewards | Approved. Background removed (transparent WebP); the original in art-originals/ keeps the white background. Not wired into the app yet. |
 | 09 | 09-explorer-expression-sheet.jpeg | (reference only) | Developer and animation reference | Approved. 8 expressions, 4x2 grid. |
 | 17 | 17-edo-village-environment.jpeg | public/img/brand/village.webp | Home background | Approved. Rectangular red-earth compounds with thatch roofs. Reviewer to confirm. |
+| 36 | 36-pattern-puzzle-cover.jpeg | public/img/games/pattern-puzzle-cover.webp | Pattern Puzzle card, once that game exists | Approved. Plain geometric tiles only. Top 25% is calm for the title. |
+| 38 | 38-tales-around-fire-cover.jpeg | public/img/games/tales-around-fire-cover.webp | Tales Around the Fire card, once that game exists | Approved. All four characters match their masters. |
+| 40 | 40-explore-africa-cover.jpeg | public/img/games/explore-africa-cover.webp | Explore Africa card, once that game exists | Approved. Map has no lettering. Reviewer to check the six landscape scenes. |
+| 52 | 52-knowledge-badge.jpeg | public/img/rewards/badge-knowledge.webp | Rewards (the app calls it Beat Keeper, to be renamed to match the picture) | Approved. Background removed (transparent WebP). |
+| 55 | 55-puzzle-badge.jpeg | public/img/rewards/badge-puzzle.webp | Rewards (the app calls it Story Listener, to be renamed to match the picture) | Approved. Background removed (transparent WebP). |
+| 58 | 58-travel-stamp.jpeg | public/img/rewards/travel-stamp.webp | Rewards | Approved. Background removed (transparent WebP). |
+| 59 | 59-golden-trophy.jpeg | public/img/rewards/trophy-golden.webp | Rewards, challenges | Approved. Background removed (transparent WebP), including the gaps inside the handles. |
 | 46 | 46-welcome-screen.jpeg | public/img/brand/welcome.webp | Welcome and Home background | Approved (3D redo, replaces the placeholder). Characters are large in the corners and the middle is busy, so put a soft overlay behind the message and buttons. |
 | 47 | 47-junior-dashboard.jpeg | public/img/brand/dashboard-junior.webp | Junior home screen | Approved. Centre and lower area clear for cards. |
 | 48 | 48-explorer-dashboard.jpeg | public/img/brand/dashboard-explorer.webp | Explorer home screen | Approved. Map table at the right edge. |
@@ -45,7 +52,7 @@ Painted 2D Inventor versions, the Trickster version with a bare chest and no sho
 
 ## Still to be generated
 
-52 knowledge badge, 55 puzzle badge, 59 golden trophy, 30 Speak Edo cover. After those: 58 travel stamp, 60 confetti, game covers 33, 36, 38, 40.
+30 Speak Edo cover, 33 Edo Market cover, 60 confetti. After those: environments 18-24 and 03, game scenes, Explore the World 42-45, avatar base 50, animation poses 61-65, posters 66-68.
 
 ## Notes for the cultural reviewer
 
@@ -55,6 +62,8 @@ Painted 2D Inventor versions, the Trickster version with a bare chest and no sho
 - Roofs in the loading screen and drum cover mix clay tile and palm thatch.
 - Village image (17) and the dashboards show rectangular compounds with thatch roofs and no round huts. Reviewer to confirm.
 - Drum (57): check the shape against the Missing Royal Drum cover (25).
+- Explore Africa cover (40): check the six landscape scenes and that no single culture stands for the whole continent.
+- Coral ankle beads on the Explorer appear in 38, 46 and 47 but not on his master or pose sheet. Decide whether they are part of his design.
 
 ## Where each image is used in the app (v0.8)
 
@@ -67,5 +76,5 @@ Painted 2D Inventor versions, the Trickster version with a bare chest and no sho
 | badge-explorer.webp | Drum Finder badge (Rewards, Home, mission end) |
 | badge-language.webp | Word Catcher badge (Rewards) |
 | missing-royal-drum-cover.webp | Games list and Details for The Missing Royal Drum |
-| welcome.webp, village.webp, dashboard-junior.webp, dashboard-explorer.webp, game-selection-bg.webp, star-golden.webp, drum-collectible.webp | Added, not wired into the app yet |
+| welcome.webp, badge-knowledge.webp, badge-puzzle.webp, travel-stamp.webp, trophy-golden.webp, pattern-puzzle-cover.webp, tales-around-fire-cover.webp, explore-africa-cover.webp, village.webp, dashboard-junior.webp, dashboard-explorer.webp, game-selection-bg.webp, star-golden.webp, drum-collectible.webp | Added, not wired into the app yet |
 | treasure-chest.webp | Added, not wired into the app yet |

@@ -1,4 +1,4 @@
-# IGBINS art assets (app v0.8, assets update 9 Dec 2026)
+# IGBINS art assets (app v0.8, assets update 2, 9 Dec 2026)
 
 Originals (full size) are in `art-originals/`. Web-ready files are in `public/`.
 Rule for all art: no text is baked into images, apart from the IGBINS wordmark in the logo. Titles, buttons, labels and the loading bar are built in the app.
@@ -26,7 +26,14 @@ This pack is cumulative: it includes everything from v0_8.
 | 15 | 15-wise-guide-pose-sheet.jpeg | (reference only) | Developer and animation reference | Approved. 6 poses, 3x2 grid, staff held in every pose. |
 | 16 | 16-trickster-pose-sheet.jpeg | (reference only) | Developer and animation reference | Approved. 6 poses, 3x2 grid. |
 | 56 | 56-treasure-chest.jpeg | public/img/rewards/treasure-chest.webp | Rewards | Approved. Background removed (transparent WebP); the original in art-originals/ keeps the white background. Not wired into the app yet. |
-| 46 | 46-welcome-screen.jpeg | public/img/brand/welcome.webp | Welcome and Home background | PLACEHOLDER. 2D painted style does not match the 3D characters. To be regenerated. |
+| 09 | 09-explorer-expression-sheet.jpeg | (reference only) | Developer and animation reference | Approved. 8 expressions, 4x2 grid. |
+| 17 | 17-edo-village-environment.jpeg | public/img/brand/village.webp | Home background | Approved. Rectangular red-earth compounds with thatch roofs. Reviewer to confirm. |
+| 46 | 46-welcome-screen.jpeg | public/img/brand/welcome.webp | Welcome and Home background | Approved (3D redo, replaces the placeholder). Characters are large in the corners and the middle is busy, so put a soft overlay behind the message and buttons. |
+| 47 | 47-junior-dashboard.jpeg | public/img/brand/dashboard-junior.webp | Junior home screen | Approved. Centre and lower area clear for cards. |
+| 48 | 48-explorer-dashboard.jpeg | public/img/brand/dashboard-explorer.webp | Explorer home screen | Approved. Map table at the right edge. |
+| 49 | 49-game-selection-background.jpeg | public/img/games/game-selection-bg.webp | Game selection screen | Approved. Six destinations, open centre for game cards. |
+| 51 | 51-golden-star.jpeg | public/img/rewards/star-golden.webp | Points card | Approved. Background removed (transparent WebP). |
+| 57 | 57-collectible-drum.jpeg | public/img/rewards/drum-collectible.webp | Drum Finder badge | Approved. Background removed (transparent WebP). Reviewer to check the drum shape against cover 25. |
 
 ## Reference only (not for the app)
 
@@ -38,7 +45,7 @@ Painted 2D Inventor versions, the Trickster version with a bare chest and no sho
 
 ## Still to be generated
 
-09 Explorer expression sheet, 17 Edo village, 51 golden star, 57 collectible drum, 47 Junior dashboard, 48 Explorer dashboard, 49 game selection background, 52 knowledge badge, 55 puzzle badge, 46 welcome screen (redo in 3D). After those: game covers 30, 33, 36, 38, 40, rewards 58, 59, 60.
+52 knowledge badge, 55 puzzle badge, 59 golden trophy, 30 Speak Edo cover. After those: 58 travel stamp, 60 confetti, game covers 33, 36, 38, 40.
 
 ## Notes for the cultural reviewer
 
@@ -46,7 +53,8 @@ Painted 2D Inventor versions, the Trickster version with a bare chest and no sho
 - App icon: leopard with coral cap and coral bead necklace, open book, compass star.
 - Coral beads on the Explorer and Wise Guide; patterned wrapper on the Wise Guide.
 - Roofs in the loading screen and drum cover mix clay tile and palm thatch.
-- Confirm the final village image (17) shows rectangular compounds and no round huts.
+- Village image (17) and the dashboards show rectangular compounds with thatch roofs and no round huts. Reviewer to confirm.
+- Drum (57): check the shape against the Missing Royal Drum cover (25).
 
 ## Where each image is used in the app (v0.8)
 
@@ -59,5 +67,5 @@ Painted 2D Inventor versions, the Trickster version with a bare chest and no sho
 | badge-explorer.webp | Drum Finder badge (Rewards, Home, mission end) |
 | badge-language.webp | Word Catcher badge (Rewards) |
 | missing-royal-drum-cover.webp | Games list and Details for The Missing Royal Drum |
-| welcome.webp | Not used yet (placeholder) |
-| treasure-chest.webp | Not used yet (added, waiting to be wired in) |
+| welcome.webp, village.webp, dashboard-junior.webp, dashboard-explorer.webp, game-selection-bg.webp, star-golden.webp, drum-collectible.webp | Added, not wired into the app yet |
+| treasure-chest.webp | Added, not wired into the app yet |

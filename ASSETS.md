@@ -1,4 +1,4 @@
-# IGBINS art assets (app v0.8, assets update 4, 9 Dec 2026)
+# IGBINS art assets (app v0.8, assets update 5, 9 Dec 2026)
 
 Originals (full size) are in `art-originals/`. Web-ready files are in `public/`.
 Rule for all art: no text is baked into images, apart from the IGBINS wordmark in the logo. Titles, buttons, labels and the loading bar are built in the app.
@@ -44,6 +44,9 @@ This pack is cumulative: it includes everything from v0_8.
 | 49 | 49-game-selection-background.jpeg | public/img/games/game-selection-bg.webp | Game selection screen | Approved. Six destinations, open centre for game cards. |
 | 51 | 51-golden-star.jpeg | public/img/rewards/star-golden.webp | Points card | Approved. Background removed (transparent WebP). |
 | 57 | 57-collectible-drum.jpeg | public/img/rewards/drum-collectible.webp | Drum Finder badge | Approved. Background removed (transparent WebP). Reviewer to check the drum shape against cover 25. |
+| 20 | 20-village-market.jpeg | public/img/games/village-market.webp | Edo Market scene | Approved. Not wired in yet. |
+| 34 | 34-market-items.jpeg, 34-yams-plantains.jpeg | public/img/market/ (11 transparent items) | Edo Market shopping items | Approved. Plantains accepted as they are. Not wired in yet. |
+| 35 | 35-market-stall.jpeg | public/img/market/stall.webp (transparent) | Edo Market stall | Approved. Not wired in yet. |
 
 ## Reference only (not for the app)
 
@@ -55,7 +58,7 @@ Painted 2D Inventor versions, the Trickster version with a bare chest and no sho
 
 ## Still to be generated
 
-Every prompt from the first plan is done. Later: environments 03 and 18-24, game scenes 26-29, 31-32, 34-35, 37, 39, 41, Explore the World 42-45, avatar base 50, animation poses 61-65, posters 66-68. Optional redo: 33 (see above).
+Every prompt from the first plan is done. Later: environments 03, 18, 19 and 21-24, game scenes 26-29, 31-32, 37, 39, 41, Explore the World 42-45, avatar base 50, animation poses 61-65, posters 66-68. Optional redo: 33 (see above).
 
 ## Notes for the cultural reviewer
 

@@ -89,6 +89,15 @@ input{width:100%;font:inherit;padding:12px;border:2px solid var(--dark);border-r
 html.calm *{animation:none!important;transition:none!important}
 body.nobg #scene i{display:none}
 /* Neon theme: dark base, every colour in use */
+.li{width:24px;height:24px;vertical-align:middle;flex:none}
+nav .li{width:26px;height:26px}.btn .li{margin-right:6px;width:20px;height:20px}.hb .li{width:22px;height:22px}
+nav span{display:flex;justify-content:center;margin-bottom:2px}
+.thumb{height:130px;border-radius:14px;background:center/cover no-repeat;margin-bottom:10px;border:1px solid rgba(255,255,255,.18)}
+.thumb.tall{height:170px}
+.avs{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
+.avatar{width:110px;height:110px;border-radius:50%;margin:0 auto 10px;background:center/cover no-repeat;border:3px solid var(--cy);box-shadow:0 0 18px rgba(34,211,238,.4)}
+.opt.av{aspect-ratio:1;min-height:0;padding:0;border-radius:50%;background-size:cover;background-position:center}
+.opt.av[aria-pressed=true]{box-shadow:0 0 0 4px var(--gr);border-color:#fff}
 .ic{display:block}
 .btn[data-v=junior]{background:var(--or);border-color:#ffd9a3;box-shadow:0 0 16px rgba(255,159,46,.45)}
 .btn[data-v=explorer]{background:var(--pk);border-color:#ffc2e0;box-shadow:0 0 16px rgba(255,79,163,.45)}
@@ -160,7 +169,20 @@ const BADGES = [
   { id: 'beat', t: 'Beat Keeper', d: 'Copy the beat to open the rhythm lock.' },
   { id: 'keeper', t: 'Story Listener', d: 'Listen to all of the Storykeeper’s cards.' }
 ];
-const AVS = ['igbin', 'drum', 'compass', 'keeper', 'badge'];
+const AVS = [['p1', 'Night village', 1], ['p2', 'Storytelling hall', 2], ['p3', 'Bronze workshop', 5], ['p4', 'Palace courtyard', 7], ['p5', 'Market street', 8]];
+const avOf = a => AVS.find(x => x[0] === a) || AVS[0];
+const IC = d => `<svg class="li" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const LI = {
+  home: IC('<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),
+  games: IC('<rect x="3" y="7" width="18" height="11" rx="5"/><path d="M8 10v5M5.5 12.5h5"/><circle cx="16" cy="11.5" r="1"/><circle cx="18" cy="14" r="1"/>'),
+  rewards: IC('<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4v2a4 4 0 0 0 4 4M16 6h4v2a4 4 0 0 1-4 4"/><path d="M12 13v4M8 21h8M10 17h4"/>'),
+  me: IC('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 5-7 8-7s7 2 8 7"/>'),
+  pause: IC('<path d="M8 5v14M16 5v14"/>'),
+  gear: IC('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>'),
+  help: IC('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/>'),
+  heart: IC('<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>')
+};
+LI.heartOn = LI.heart.replace('fill="none"', 'fill="currentColor"');
 const SCREENS = ['home', 'games', 'rewards', 'profile', 'settings', 'help', 'parent'];
 function applySet(){
   document.documentElement.style.setProperty('--ts', ST.ts);
@@ -234,15 +256,15 @@ const view = {
   games(){
     const lv = S.level || 'junior', fav = jget('fav', []), sv = jget('save', null), bd = badges();
     const list = [
-      { id: 'mission', t: 'The Missing Royal Drum', d: 'A mission with clues, Edo words and a rhythm lock.', art: 'drum', done: bd.includes('drum') },
-      { id: 'catch', t: 'Word Catch', d: 'Catch the bubble that matches the Edo word.', art: 'hello', done: bd.includes('catch') },
-      { id: 'drum', t: 'Rhythm Lock', d: 'Copy the drum beat to open the door.', art: 'door', done: bd.includes('beat') }
+      { id: 'mission', t: 'The Missing Royal Drum', d: 'A mission with clues, Edo words and a rhythm lock.', sc: 6, done: bd.includes('drum') },
+      { id: 'catch', t: 'Word Catch', d: 'Catch the bubble that matches the Edo word.', sc: 8, done: bd.includes('catch') },
+      { id: 'drum', t: 'Rhythm Lock', d: 'Copy the drum beat to open the door.', sc: 2, done: bd.includes('beat') }
     ].filter(g => S.gf !== 'fav' || fav.includes(g.id));
     return `<h1>Games</h1>
     <div class="row"><button class="opt" data-act="lv" data-v="junior" aria-pressed="${lv === 'junior'}">Junior<br><span class="small">ages 3–7</span></button><button class="opt" data-act="lv" data-v="explorer" aria-pressed="${lv === 'explorer'}">Explorer<br><span class="small">ages 8–15</span></button></div>
     <div class="row"><button class="opt" data-act="gf" data-v="all" aria-pressed="${S.gf !== 'fav'}">All games</button><button class="opt" data-act="gf" data-v="fav" aria-pressed="${S.gf === 'fav'}">Favourites</button></div>
-    ${list.map(g => `<div class="card"><div class="ic" aria-hidden="true">${icon(g.art)}</div><h2>${g.t}${g.done ? ' ✔' : ''}</h2><p>${g.d}</p>
-    <div class="row"><button class="btn" data-act="gplay" data-v="${g.id}">Play Now</button>${g.id === 'mission' && sv && sv.step ? '<button class="btn alt" data-act="cont">Continue</button>' : ''}<button class="btn alt" data-act="fav" data-v="${g.id}" aria-pressed="${fav.includes(g.id)}">${fav.includes(g.id) ? '♥ Saved' : '♡ Favourite'}</button></div></div>`).join('')}
+    ${list.map(g => `<div class="card"><div class="thumb" style="background-image:url(/art/scene-${g.sc}.jpg)" role="img" aria-label="${g.t}"></div><h2>${g.t}${g.done ? ' ✔' : ''}</h2><p>${g.d}</p>
+    <div class="row"><button class="btn" data-act="gplay" data-v="${g.id}">Play Now</button>${g.id === 'mission' && sv && sv.step ? '<button class="btn alt" data-act="cont">Continue</button>' : ''}<button class="btn alt" data-act="fav" data-v="${g.id}" aria-pressed="${fav.includes(g.id)}">${fav.includes(g.id) ? LI.heartOn + ' Saved' : LI.heart + ' Favourite'}</button></div></div>`).join('')}
     ${list.length ? '' : '<p>No favourites yet. Tap Favourite on a game to keep it here.</p>'}`;
   },
   rewards(){
@@ -253,11 +275,11 @@ const view = {
   profile(){
     const P = prof(), st = jget('stats', { missions: 0 }), lv = S.level || 'junior';
     return `<h1>My Profile</h1>
-    <div class="card"><div class="ic" aria-hidden="true">${icon(P.av)}</div>
+    <div class="card"><div class="avatar" style="background-image:url(/art/scene-${avOf(P.av)[2]}.jpg)" role="img" aria-label="${avOf(P.av)[1]}"></div>
     <label for="nick"><b>Nickname</b></label><input id="nick" maxlength="14" autocomplete="off" value="${esc(P.name)}">
     <p class="small">Use a nickname, never a real full name. It stays on this device.</p>
     <button class="btn" data-act="savenick">Save nickname</button>
-    <h2>My avatar</h2><div class="grid">${AVS.map(a => `<button class="opt" data-act="av" data-v="${a}" aria-label="Avatar ${a}" aria-pressed="${a === P.av}"><span class="ic">${icon(a)}</span></button>`).join('')}</div></div>
+    <h2>My avatar</h2><p class="small">Pick a place from the Edo story.</p><div class="grid avs">${AVS.map(a => `<button class="opt av" style="background-image:url(/art/scene-${a[2]}.jpg)" data-act="av" data-v="${a[0]}" aria-label="Avatar: ${a[1]}" aria-pressed="${a[0] === P.av}"></button>`).join('')}</div></div>
     <div class="card"><h2>My level</h2><div class="row"><button class="opt" data-act="lv" data-v="junior" aria-pressed="${lv === 'junior'}">Junior</button><button class="opt" data-act="lv" data-v="explorer" aria-pressed="${lv === 'explorer'}">Explorer</button></div>
     <h2>My statistics</h2><p>Missions finished: ${st.missions}<br>Badges: ${badges().length} of ${BADGES.length}<br>Points: ${pts()}</p></div>
     <button class="btn alt" data-act="parent">Parent Area</button>`;
@@ -285,11 +307,11 @@ const view = {
   },
   home(){
     const badge = badges().includes('drum'), sv = jget('save', null);
-    return `<div class="igbin" aria-hidden="true">${ART.igbin()}</div>
+    return `<div class="thumb tall" style="background-image:url(/art/scene-4.jpg)" role="img" aria-label="An Edo town at sunset"></div>
     <h1>Igbins</h1><p>Play, speak &amp; discover Edo with Igbin the leopard.</p>
     ${sv && sv.step ? '<button class="btn alt" data-act="cont">Continue your mission</button>' : ''}
-    <button class="btn" data-act="level" data-v="junior"><span class="ic">${ART.igbin()}</span><br>Igbins Junior<br><span class="small">ages 3–7</span></button>
-    <button class="btn" data-act="level" data-v="explorer"><span class="ic">${ART.compass()}</span><br>Igbins Explorer<br><span class="small">ages 8–15</span></button>
+    <button class="btn" data-act="level" data-v="junior">Igbins Junior<br><span class="small">ages 3–7</span></button>
+    <button class="btn" data-act="level" data-v="explorer">Igbins Explorer<br><span class="small">ages 8–15</span></button>
     <p class="small">Grown-ups: pick by ability, not only age. An older beginner can use Junior.</p>
     ${C.words.some(w => w.review !== 'reviewed') || C.story.keeper.cards.some(c => c.review === 'pending') ? '<div class="banner">Preview: the Edo words and history notes are drafts waiting for review by a fluent speaker and a history reviewer. Recordings are coming.</div>' : ''}
     <div class="card"><h2>My Collection</h2>${badge ? '<span class="ic inl">' + ART.badge() + '</span> Drum Finder' : '<span class="small">Finish the mission to earn your first badge.</span>'}<button class="btn alt" data-act="nav" data-v="rewards">All rewards</button></div>`;
@@ -501,13 +523,14 @@ function scene(){
   if (el.dataset.u !== u) { el.dataset.u = u; el.style.backgroundImage = u; }
 }
 function render(){
-  $('#hlogo').innerHTML = ART.igbin();
+  $('#hlogo').innerHTML = '<svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#22d3ee"/><text x="15" y="21.5" text-anchor="middle" font-size="18" font-weight="700" font-family="sans-serif" fill="#0b1020">I</text></svg>';
+  $('#hpause').innerHTML = LI.pause + ' Pause'; $('#hhelp').innerHTML = LI.help; $('#hset').innerHTML = LI.gear;
   scene();
   const inFlow = !!(FLOW[S.level] && FLOW[S.level].includes(S.step) && S.step !== 'reward'), nav = SCREENS.includes(S.step);
   $('#lvl').textContent = inFlow ? (S.level === 'junior' ? 'Junior' : 'Explorer') : '';
   $('#hpause').hidden = !inFlow; $('#hhelp').hidden = inFlow; $('#hset').hidden = inFlow;
   document.body.classList.toggle('hasnav', nav); $('#nav').hidden = !nav;
-  if (nav) $('#nav').innerHTML = [['home', 'Home', '🏠'], ['games', 'Games', '🎮'], ['rewards', 'Rewards', '🏆'], ['profile', 'Me', '👤']]
+  if (nav) $('#nav').innerHTML = [['home', 'Home', LI.home], ['games', 'Games', LI.games], ['rewards', 'Rewards', LI.rewards], ['profile', 'Me', LI.me]]
     .map(([id, t, i]) => `<button data-act="nav" data-v="${id}" ${S.step === id || (id === 'profile' && S.step === 'parent') ? 'aria-current="page"' : ''}><span aria-hidden="true">${i}</span>${t}</button>`).join('');
   app.innerHTML = view[S.step]();
 }

@@ -1,4 +1,4 @@
-const CACHE = 'igbins-v8';
+const CACHE = 'igbins-v9';
 const SHELL = ['/', '/content.json', '/manifest.webmanifest', '/icon.svg'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(

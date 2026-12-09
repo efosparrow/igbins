@@ -1,4 +1,4 @@
-# IGBINS art assets (app v0.8, assets update 3, 9 Dec 2026)
+# IGBINS art assets (app v0.8, assets update 4, 9 Dec 2026)
 
 Originals (full size) are in `art-originals/`. Web-ready files are in `public/`.
 Rule for all art: no text is baked into images, apart from the IGBINS wordmark in the logo. Titles, buttons, labels and the loading bar are built in the app.
@@ -28,6 +28,9 @@ This pack is cumulative: it includes everything from v0_8.
 | 56 | 56-treasure-chest.jpeg | public/img/rewards/treasure-chest.webp | Rewards | Approved. Background removed (transparent WebP); the original in art-originals/ keeps the white background. Not wired into the app yet. |
 | 09 | 09-explorer-expression-sheet.jpeg | (reference only) | Developer and animation reference | Approved. 8 expressions, 4x2 grid. |
 | 17 | 17-edo-village-environment.jpeg | public/img/brand/village.webp | Home background | Approved. Rectangular red-earth compounds with thatch roofs. Reviewer to confirm. |
+| 30 | 30-speak-edo-cover.jpeg | public/img/games/speak-edo-cover.webp | Speak Edo card, once that game exists | Approved. Six picture cards, none with writing. Top 25% is calm for the title. |
+| 33 | 33-edo-market-cover.jpeg | public/img/games/edo-market-cover.webp | Edo Market card, once that game exists | Usable, but flagged. The background buildings are flat-roofed adobe with projecting beams, which looks Sahel or American Southwest, not Edo. Regenerate before launch with pitched thatch roofs, or have the reviewer confirm. |
+| 60 | 60-celebration-confetti.jpeg | public/img/rewards/confetti.webp | Reward celebration effect | Approved. Background removed (transparent WebP). |
 | 36 | 36-pattern-puzzle-cover.jpeg | public/img/games/pattern-puzzle-cover.webp | Pattern Puzzle card, once that game exists | Approved. Plain geometric tiles only. Top 25% is calm for the title. |
 | 38 | 38-tales-around-fire-cover.jpeg | public/img/games/tales-around-fire-cover.webp | Tales Around the Fire card, once that game exists | Approved. All four characters match their masters. |
 | 40 | 40-explore-africa-cover.jpeg | public/img/games/explore-africa-cover.webp | Explore Africa card, once that game exists | Approved. Map has no lettering. Reviewer to check the six landscape scenes. |
@@ -52,7 +55,7 @@ Painted 2D Inventor versions, the Trickster version with a bare chest and no sho
 
 ## Still to be generated
 
-30 Speak Edo cover, 33 Edo Market cover, 60 confetti. After those: environments 18-24 and 03, game scenes, Explore the World 42-45, avatar base 50, animation poses 61-65, posters 66-68.
+Every prompt from the first plan is done. Later: environments 03 and 18-24, game scenes 26-29, 31-32, 34-35, 37, 39, 41, Explore the World 42-45, avatar base 50, animation poses 61-65, posters 66-68. Optional redo: 33 (see above).
 
 ## Notes for the cultural reviewer
 
@@ -63,7 +66,8 @@ Painted 2D Inventor versions, the Trickster version with a bare chest and no sho
 - Village image (17) and the dashboards show rectangular compounds with thatch roofs and no round huts. Reviewer to confirm.
 - Drum (57): check the shape against the Missing Royal Drum cover (25).
 - Explore Africa cover (40): check the six landscape scenes and that no single culture stands for the whole continent.
-- Coral ankle beads on the Explorer appear in 38, 46 and 47 but not on his master or pose sheet. Decide whether they are part of his design.
+- Edo Market cover (33): background buildings look flat-roofed with projecting beams. Reviewer to confirm or regenerate.
+- Coral ankle beads on the Explorer appear in 30, 38, 46 and 47 but not on his master or pose sheet. Decide whether they are part of his design.
 
 ## Where each image is used in the app (v0.8)
 
@@ -76,5 +80,5 @@ Painted 2D Inventor versions, the Trickster version with a bare chest and no sho
 | badge-explorer.webp | Drum Finder badge (Rewards, Home, mission end) |
 | badge-language.webp | Word Catcher badge (Rewards) |
 | missing-royal-drum-cover.webp | Games list and Details for The Missing Royal Drum |
-| welcome.webp, badge-knowledge.webp, badge-puzzle.webp, travel-stamp.webp, trophy-golden.webp, pattern-puzzle-cover.webp, tales-around-fire-cover.webp, explore-africa-cover.webp, village.webp, dashboard-junior.webp, dashboard-explorer.webp, game-selection-bg.webp, star-golden.webp, drum-collectible.webp | Added, not wired into the app yet |
+| welcome.webp, speak-edo-cover.webp, edo-market-cover.webp, confetti.webp, badge-knowledge.webp, badge-puzzle.webp, travel-stamp.webp, trophy-golden.webp, pattern-puzzle-cover.webp, tales-around-fire-cover.webp, explore-africa-cover.webp, village.webp, dashboard-junior.webp, dashboard-explorer.webp, game-selection-bg.webp, star-golden.webp, drum-collectible.webp | Added, not wired into the app yet |
 | treasure-chest.webp | Added, not wired into the app yet |

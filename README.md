@@ -29,3 +29,17 @@ After the drum is found, the Storykeeper tells short cards, one at a time. Every
 
 ## Art
 `public/art/scene-1…8.jpg` are the game backdrops (AI concept art, preview only). All 20 concept images are in `reference/` and are shown only in `/admin` under Reference art, with notes on what to check. The art is not approved and its licence is unknown, so confirm both before launch. Replace a backdrop by overwriting its file and bumping `CACHE` in `public/sw.js`.
+
+## Game app shell (v0.3)
+Added in `public/index.html`, all on-device (no accounts, no new dependencies):
+- **Navigation:** bottom bar (Home, Games, Rewards, Me); Help and Settings in the header.
+- **Games:** library with Favourites and a Junior/Explorer switch. The mission, **Word Catch** and **Rhythm Lock** each play on their own.
+- **Pause / Resume / Restart / Quit** in every mission step and game (Esc also pauses). The mission saves at each step; **Continue** is on Home and in Games.
+- **Rewards:** points plus four badges (Drum Finder, Word Catcher, Beat Keeper, Story Listener). Add badges in the `BADGES` list.
+- **Profile:** nickname and avatar only (no real names), level, statistics.
+- **Settings:** sound, reduced motion, background pictures, text size, reset.
+- **Parent Area** (behind a multiplication check): progress report, level, play-time reminder (15/30/60 min, pauses and needs the check to continue), reset all progress.
+- **Help:** how to play, controls, privacy.
+Not built: leaderboards, store, notifications, cloud sync, downloads manager, language lessons. Bumped `CACHE` to `igbins-v7`.
+
+To add a game: add an entry in `view.games` and a step in `go()`/`acts.gplay`; `pauseGame`/`resumeGame` handle pausing.

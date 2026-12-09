@@ -10,7 +10,7 @@
 <style>
 :root{--bg:#fff6e8;--ink:#2b1608;--brand:#b4461a;--dark:#7a2e0e;--card:#fff;--ok:#1b7a3d;--bad:#b3261e;--line:#e8d3b5}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.45;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:calc(18px*var(--ts,1));line-height:1.45;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 header{background:var(--dark);color:#ffd27a;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:700}
 main{max-width:720px;margin:0 auto;padding:16px}
 h1,h2{line-height:1.2;margin:.3em 0}
@@ -27,7 +27,7 @@ h1,h2{line-height:1.2;margin:.3em 0}
 .banner{background:#fde7b8;border:2px solid #e0b24a;border-radius:12px;padding:10px 12px;font-size:16px}
 .off{background:#2b1608;color:#fff;text-align:center;padding:6px;font-size:15px}
 .fb{min-height:1.6em;font-weight:700}.ok{color:var(--ok)}.no{color:var(--bad)}
-.small{font-size:15px;opacity:.85}
+.small{font-size:calc(15px*var(--ts,1));opacity:.85}
 .found{border-color:var(--ok)}
 .hud{display:flex;justify-content:space-between;font-weight:700}
 .field{position:relative;height:52vh;min-height:280px;overflow:hidden;border:2px solid var(--line);border-radius:18px;background:linear-gradient(#fff,#fde7b8)}
@@ -70,13 +70,32 @@ main{background:rgba(255,246,232,.93);border-radius:20px;margin:12px auto;min-he
 #scene::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(43,22,8,.3),rgba(43,22,8,.6))}
 @keyframes pan{to{transform:scale(1.1) translate(-2%,-1%)}}
 @keyframes bob{50%{transform:translateY(-8px)}}
+.hr{display:flex;align-items:center;gap:6px}
+.hb{min-height:44px;min-width:44px;padding:4px 10px;font:inherit;font-weight:700;font-size:15px;border-radius:12px;border:2px solid #ffd27a;background:transparent;color:#ffd27a;cursor:pointer}
+.hb:focus-visible,nav button:focus-visible,input:focus-visible{outline:4px solid #1a5fd0;outline-offset:2px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--dark);padding:0 0 env(safe-area-inset-bottom);z-index:5}
+nav[hidden]{display:none}
+nav button{flex:1;min-height:60px;border:0;background:transparent;color:#ffd27a;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+nav button[aria-current=page]{background:#a43f16;color:#fff}
+nav span{display:block;font-size:22px}
+body.hasnav main{margin-bottom:84px}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(43,22,8,.8);display:flex;align-items:center;justify-content:center;padding:16px}
+.dlg{background:var(--bg);border-radius:20px;padding:20px;max-width:380px;width:100%;text-align:center}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#2b1608;color:#ffd27a;border-radius:99px;padding:10px 18px;font-weight:700;z-index:30;max-width:90vw;text-align:center}
+input{width:100%;font:inherit;padding:12px;border:2px solid var(--dark);border-radius:12px;margin:6px 0;background:#fff;color:var(--ink)}
+.opt[aria-pressed=true]{border-color:var(--ok);background:#e6f4ea}
+.locked{opacity:.4;filter:grayscale(1)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row .btn,.row .opt{flex:1;min-width:110px}
+html.calm *{animation:none!important;transition:none!important}
+body.nobg #scene i{display:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="off" class="off" hidden>You are offline. Saved activities still work.</div>
-<header><span><span class="hlogo" id="hlogo"></span> Igbins</span><span id="lvl" class="small"></span></header>
+<header><span><span class="hlogo" id="hlogo"></span> Igbins</span><span class="hr"><span id="lvl" class="small"></span><button class="hb" id="hpause" data-act="pause" hidden>⏸ Pause</button><button class="hb" id="hhelp" data-act="nav" data-v="help" aria-label="Help">?</button><button class="hb" id="hset" data-act="nav" data-v="settings" aria-label="Settings">⚙</button></span></header>
 <div id="scene" aria-hidden="true"><i></i></div><main id="app" tabindex="-1" aria-live="polite">Loading…</main>
+<nav id="nav" aria-label="Main" hidden></nav><div id="toast" class="toast" role="status" hidden></div>
 <script>
 const $ = s => document.querySelector(s), app = $('#app');
 const store = {
@@ -85,6 +104,33 @@ const store = {
 };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+const jget = (k, d) => { try { const v = store.get(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const jset = (k, v) => store.set(k, JSON.stringify(v));
+const DEF = { snd: true, ts: 1, calm: false, bg: true, tl: 0 };
+let ST = Object.assign({}, DEF, jget('set', {}));
+const prof = () => Object.assign({ name: 'Igbin friend', av: 'igbin' }, jget('prof', {}));
+const badges = () => { const b = jget('badges', []); if (store.get('badge:drum') && !b.includes('drum')) b.push('drum'); return b; };
+const pts = () => +store.get('pts') || 0;
+const BADGES = [
+  { id: 'drum', t: 'Drum Finder', d: 'Finish The Missing Royal Drum mission.' },
+  { id: 'catch', t: 'Word Catcher', d: 'Catch every bubble in Word Catch.' },
+  { id: 'beat', t: 'Beat Keeper', d: 'Copy the beat to open the rhythm lock.' },
+  { id: 'keeper', t: 'Story Listener', d: 'Listen to all of the Storykeeper’s cards.' }
+];
+const AVS = ['igbin', 'drum', 'compass', 'keeper', 'badge'];
+const SCREENS = ['home', 'games', 'rewards', 'profile', 'settings', 'help', 'parent'];
+function applySet(){
+  document.documentElement.style.setProperty('--ts', ST.ts);
+  document.documentElement.classList.toggle('calm', ST.calm);
+  document.body.classList.toggle('nobg', !ST.bg);
+}
+let TT;
+function toast(m){ const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(TT); TT = setTimeout(() => { t.hidden = true; }, 2600); }
+function award(id, p){
+  const b = badges();
+  if (!b.includes(id)) { b.push(id); jset('badges', b); toast('New badge: ' + BADGES.find(x => x.id === id).t); }
+  if (p) store.set('pts', pts() + p);
+}
 const SV = (body, cls = '') => `<svg class="art ${cls}" viewBox="0 0 120 120" aria-hidden="true" focusable="false">${body}</svg>`;
 const K = '#5a2a0a', SK = '#8a5232';
 const person = k => SV(`<g class="sway"><path d="${k === 'm' ? 'M24 108L33 64Q46 54 59 64L68 108Z' : 'M30 108V66Q46 54 62 66V108Z'}" fill="${k === 'm' ? '#c2477a' : '#2f6fb3'}" stroke="${K}" stroke-width="4" stroke-linejoin="round"/><circle cx="46" cy="40" r="15" fill="${SK}" stroke="${K}" stroke-width="4"/><path d="M31 38a15 15 0 0 1 30 0z" fill="#2b1608"/>${k === 'm' ? '<circle cx="46" cy="22" r="8" fill="#2b1608"/>' : ''}<circle cx="41" cy="42" r="2" fill="#2b1608"/><circle cx="51" cy="42" r="2" fill="#2b1608"/><path d="M41 48q5 4 10 0" stroke="#2b1608" stroke-width="2.5" fill="none" stroke-linecap="round"/></g><g class="hop"><path d="M80 108L84 86Q91 80 98 86L102 108Z" fill="#f2b441" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/><circle cx="91" cy="72" r="10" fill="${SK}" stroke="${K}" stroke-width="3.5"/><circle cx="87.5" cy="73" r="1.6" fill="#2b1608"/><circle cx="94.5" cy="73" r="1.6" fill="#2b1608"/></g>`);
@@ -121,10 +167,11 @@ function speak(t){
 const readBtn = t => `<button class="btn alt" data-act="say" data-v="${esc(t)}">Read aloud</button>`;
 const words = () => C.words.slice(0, S.level === 'junior' ? 3 : 5);
 const flow = () => FLOW[S.level];
-const next = () => { const f = flow(), i = f.indexOf(S.step); go(f[i + 1] || 'home'); };
+const next = () => { if (S.solo) { go('games'); toast('Well done! Pick another game.'); return; } const f = flow(), i = f.indexOf(S.step); go(f[i + 1] || 'home'); };
 
 function go(step){
-  stopGame(); S.step = step;
+  stopGame(); S.paused = false; closeOv(); S.step = step;
+  if (step !== 'play' && step !== 'drum') S.solo = null;
   if (step === 'explore') S.seen = [];
   if (step === 'play') {
     const pool = words();
@@ -133,21 +180,75 @@ function go(step){
   }
   if (step === 'solve') S.ans = null;
   if (step === 'keeper') S.ki = 0;
-  if (step === 'reward') store.set('badge:drum', '1');
+  if (step === 'reward') { award('drum', 100); store.set('badge:drum', '1'); store.set('save', ''); const st = jget('stats', { missions: 0 }); st.missions++; jset('stats', st); }
+  else if (FLOW[S.level] && flow().includes(step) && !S.solo) jset('save', { level: S.level, step });
   render(); app.focus(); window.scrollTo(0, 0);
   if (step === 'play') startCatch(); if (step === 'drum') drumReset();
 }
 
 const view = {
+  games(){
+    const lv = S.level || 'junior', fav = jget('fav', []), sv = jget('save', null), bd = badges();
+    const list = [
+      { id: 'mission', t: 'The Missing Royal Drum', d: 'A mission with clues, Edo words and a rhythm lock.', art: 'drum', done: bd.includes('drum') },
+      { id: 'catch', t: 'Word Catch', d: 'Catch the bubble that matches the Edo word.', art: 'hello', done: bd.includes('catch') },
+      { id: 'drum', t: 'Rhythm Lock', d: 'Copy the drum beat to open the door.', art: 'door', done: bd.includes('beat') }
+    ].filter(g => S.gf !== 'fav' || fav.includes(g.id));
+    return `<h1>Games</h1>
+    <div class="row"><button class="opt" data-act="lv" data-v="junior" aria-pressed="${lv === 'junior'}">Junior<br><span class="small">ages 3–7</span></button><button class="opt" data-act="lv" data-v="explorer" aria-pressed="${lv === 'explorer'}">Explorer<br><span class="small">ages 8–15</span></button></div>
+    <div class="row"><button class="opt" data-act="gf" data-v="all" aria-pressed="${S.gf !== 'fav'}">All games</button><button class="opt" data-act="gf" data-v="fav" aria-pressed="${S.gf === 'fav'}">Favourites</button></div>
+    ${list.map(g => `<div class="card"><div class="ic" aria-hidden="true">${icon(g.art)}</div><h2>${g.t}${g.done ? ' ✔' : ''}</h2><p>${g.d}</p>
+    <div class="row"><button class="btn" data-act="gplay" data-v="${g.id}">Play Now</button>${g.id === 'mission' && sv && sv.step ? '<button class="btn alt" data-act="cont">Continue</button>' : ''}<button class="btn alt" data-act="fav" data-v="${g.id}" aria-pressed="${fav.includes(g.id)}">${fav.includes(g.id) ? '♥ Saved' : '♡ Favourite'}</button></div></div>`).join('')}
+    ${list.length ? '' : '<p>No favourites yet. Tap Favourite on a game to keep it here.</p>'}`;
+  },
+  rewards(){
+    const b = badges();
+    return `<h1>Rewards</h1><div class="card"><h2>★ ${pts()} points</h2><p class="small">Points are added each time you finish a game.</p></div>
+    <h2>My badges</h2><div class="grid">${BADGES.map(x => `<div class="card ${b.includes(x.id) ? 'found' : ''}"><div class="ic ${b.includes(x.id) ? '' : 'locked'}" aria-hidden="true">${ART.badge()}</div><h2>${x.t}</h2><p class="small">${x.d}</p><span class="tag">${b.includes(x.id) ? 'Earned' : 'Not yet'}</span></div>`).join('')}</div>`;
+  },
+  profile(){
+    const P = prof(), st = jget('stats', { missions: 0 }), lv = S.level || 'junior';
+    return `<h1>My Profile</h1>
+    <div class="card"><div class="ic" aria-hidden="true">${icon(P.av)}</div>
+    <label for="nick"><b>Nickname</b></label><input id="nick" maxlength="14" autocomplete="off" value="${esc(P.name)}">
+    <p class="small">Use a nickname, never a real full name. It stays on this device.</p>
+    <button class="btn" data-act="savenick">Save nickname</button>
+    <h2>My avatar</h2><div class="grid">${AVS.map(a => `<button class="opt" data-act="av" data-v="${a}" aria-label="Avatar ${a}" aria-pressed="${a === P.av}"><span class="ic">${icon(a)}</span></button>`).join('')}</div></div>
+    <div class="card"><h2>My level</h2><div class="row"><button class="opt" data-act="lv" data-v="junior" aria-pressed="${lv === 'junior'}">Junior</button><button class="opt" data-act="lv" data-v="explorer" aria-pressed="${lv === 'explorer'}">Explorer</button></div>
+    <h2>My statistics</h2><p>Missions finished: ${st.missions}<br>Badges: ${badges().length} of ${BADGES.length}<br>Points: ${pts()}</p></div>
+    <button class="btn alt" data-act="parent">Parent Area</button>`;
+  },
+  settings(){
+    const T = (k, t) => `<button class="opt" data-act="tog" data-v="${k}" aria-pressed="${ST[k]}">${t}: ${ST[k] ? 'On' : 'Off'}</button>`;
+    return `<h1>Settings</h1>${T('snd', 'Sound effects')}${T('calm', 'Reduced motion')}${T('bg', 'Background pictures')}
+    <div class="card"><h2>Text size</h2><div class="row">${[[1, 'Normal'], [1.2, 'Large'], [1.4, 'Extra large']].map(([v, t]) => `<button class="opt" data-act="ts" data-v="${v}" aria-pressed="${ST.ts === v}">${t}</button>`).join('')}</div></div>
+    <button class="btn alt" data-act="resetset">Reset Settings</button>`;
+  },
+  help(){
+    return `<h1>Help</h1>
+    <div class="card"><h2>How to play</h2><p><b>Games</b> has the mission and two quick games. In the mission, find clues, learn Edo words, catch the right bubble and copy the drum beat.</p><p>Tap <b>Pause</b> at any time. <b>Quit and save</b> lets you carry on later with <b>Continue</b>.</p></div>
+    <div class="card"><h2>Controls</h2><p>Tap or click the buttons. With a keyboard, use Tab and Enter, and press Esc to pause.</p></div>
+    <div class="card"><h2>Privacy</h2><p>There are no accounts, no chat and no tracking. Your nickname, badges and saved mission stay on this device.</p></div>
+    <div class="card"><h2>About</h2><p class="small">Igbins preview 0.3. The Edo words and history notes are drafts until a reviewer approves them.</p></div>`;
+  },
+  parent(){
+    const P = prof(), st = jget('stats', { missions: 0 }), lv = S.level || 'junior';
+    return `<h1>Parent Area</h1>
+    <div class="card"><h2>Progress report</h2><p>${esc(P.name)} · ${lv === 'junior' ? 'Junior' : 'Explorer'}</p><p>Missions finished: ${st.missions}<br>Badges: ${badges().length} of ${BADGES.length}<br>Points: ${pts()}</p><p class="small">Everything is stored on this device only.</p></div>
+    <div class="card"><h2>Level</h2><div class="row"><button class="opt" data-act="lv" data-v="junior" aria-pressed="${lv === 'junior'}">Junior</button><button class="opt" data-act="lv" data-v="explorer" aria-pressed="${lv === 'explorer'}">Explorer</button></div></div>
+    <div class="card"><h2>Play-time reminder</h2><p class="small">After this many minutes, Igbins pauses and asks a grown-up before the game goes on.</p><div class="row">${[[0, 'Off'], [15, '15 min'], [30, '30 min'], [60, '60 min']].map(([v, t]) => `<button class="opt" data-act="tl" data-v="${v}" aria-pressed="${ST.tl === v}">${t}</button>`).join('')}</div></div>
+    <button class="btn alt" data-act="resetall">Reset all progress</button><button class="btn" data-act="nav" data-v="profile">Back</button>`;
+  },
   home(){
-    const badge = store.get('badge:drum');
+    const badge = badges().includes('drum'), sv = jget('save', null);
     return `<div class="igbin" aria-hidden="true">${ART.igbin()}</div>
     <h1>Igbins</h1><p>Play, speak &amp; discover Edo with Igbin the leopard.</p>
+    ${sv && sv.step ? '<button class="btn alt" data-act="cont">Continue your mission</button>' : ''}
     <button class="btn" data-act="level" data-v="junior"><span class="ic">${ART.igbin()}</span><br>Igbins Junior<br><span class="small">ages 3–7</span></button>
     <button class="btn" data-act="level" data-v="explorer"><span class="ic">${ART.compass()}</span><br>Igbins Explorer<br><span class="small">ages 8–15</span></button>
     <p class="small">Grown-ups: pick by ability, not only age. An older beginner can use Junior.</p>
     ${C.words.some(w => w.review !== 'reviewed') || C.story.keeper.cards.some(c => c.review === 'pending') ? '<div class="banner">Preview: the Edo words and history notes are drafts waiting for review by a fluent speaker and a history reviewer. Recordings are coming.</div>' : ''}
-    <div class="card"><h2>My Collection</h2>${badge ? '<span class="ic inl">' + ART.badge() + '</span> Drum Finder' : '<span class="small">Finish the mission to earn your first badge.</span>'}</div>`;
+    <div class="card"><h2>My Collection</h2>${badge ? '<span class="ic inl">' + ART.badge() + '</span> Drum Finder' : '<span class="small">Finish the mission to earn your first badge.</span>'}<button class="btn alt" data-act="nav" data-v="rewards">All rewards</button></div>`;
   },
   welcome(){
     return `<div class="igbin" aria-hidden="true">${ART.igbin()}</div><h1>${esc(C.story.title)}</h1>
@@ -214,9 +315,9 @@ function stopGame(){ if (G) cancelAnimationFrame(G.raf); G = null; D = null; TIM
 function startCatch(){
   stopGame();
   const j = S.level === 'junior', pool = words(), goal = j ? 8 : 12, field = $('#field');
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches ? .6 : 1;
+  const calm = (ST.calm || matchMedia('(prefers-reduced-motion: reduce)').matches) ? .6 : 1;
   field.innerHTML = '';
-  const g = G = { score: 0, lives: 3, target: pool[0], bubs: [], last: performance.now(), next: 0, raf: 0, over: false };
+  const g = G = { score: 0, lives: 3, target: pool[0], bubs: [], last: performance.now(), next: 0, raf: 0, over: false, paused: false, won: false };
   const hud = () => { $('#hs').textContent = '★ ' + g.score + '/' + goal; $('#hl').innerHTML = j ? '' : ART.heart().repeat(Math.max(g.lives, 0)) + ' ' + g.lives + ' lives'; };
   const pick = () => { g.target = pool[Math.random() * pool.length | 0]; $('#gp').innerHTML = `Catch <b>${esc(g.target.edo)}</b>!`; };
   const remove = b => { b.el.remove(); g.bubs = g.bubs.filter(x => x !== b); };
@@ -234,12 +335,12 @@ function startCatch(){
     if (G !== g || g.over) return;
     if (b.w === g.target) {
       g.score++; remove(b); hud();
-      if (g.score >= goal) { $('#gp').textContent = 'You caught them all!'; g.over = true; cancelAnimationFrame(g.raf); setTimeout(() => { if (S.step === 'play') next(); }, 1000); return; }
+      if (g.score >= goal) { $('#gp').textContent = 'You caught them all!'; g.over = true; g.won = true; award('catch', 40); cancelAnimationFrame(g.raf); setTimeout(() => { if (S.step === 'play' && G === g && !S.paused) next(); }, 1000); return; }
       $('#gp').textContent = '✔ Yes!'; later(pick, 500);
     } else { $('#gp').innerHTML = `✘ Not that one. Catch <b>${esc(g.target.edo)}</b>!`; remove(b); hurt(); }
   }
   function tick(t){
-    if (G !== g || g.over) return;
+    if (G !== g || g.over || g.paused) return;
     const dt = Math.min((t - g.last) / 1000, .1); g.last = t; g.next -= dt;
     for (const b of [...g.bubs]) {
       b.y -= b.v * dt; b.el.style.transform = `translateY(${b.y}px)`;
@@ -249,12 +350,13 @@ function startCatch(){
     if (!g.bubs.some(b => b.w === g.target)) spawn(g.target);
     g.raf = requestAnimationFrame(tick);
   }
-  pick(); hud(); spawn(g.target); g.raf = requestAnimationFrame(tick);
+  g.tick = tick; pick(); hud(); spawn(g.target); g.raf = requestAnimationFrame(tick);
 }
 
 // Game 2: copy the drum beat to open the door
 let AC;
 function beep(i){
+  if (!ST.snd) return;
   try { AC = AC || new (window.AudioContext || window.webkitAudioContext)();
     const o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle'; o.frequency.value = [110, 147, 196][i];
     g.gain.setValueAtTime(.5, AC.currentTime); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + .35);
@@ -276,14 +378,67 @@ function drumTap(v){
   if (v !== D.seq[D.pos]) { D.ok = false; padsOn(false); $('#dp').textContent = '✘ Not quite. Listen again…'; later(drumPlay, 1100); return; }
   if (++D.pos < D.seq.length) return;
   D.ok = false; padsOn(false); D.round++;
-  if (D.round >= (j ? 3 : 4)) { $('#dp').textContent = 'The door opens!'; later(next, 1000); }
+  if (D.round >= (j ? 3 : 4)) { $('#dp').textContent = 'The door opens!'; award('beat', 40); later(next, 1000); }
   else { $('#dp').textContent = '✔ Nice! Listen again…'; later(drumPlay, 1000); }
 }
 
+let used = 0, PC = null;
+function overlay(html){
+  closeOv(); const o = document.createElement('div'); o.id = 'ov'; o.className = 'ov';
+  o.innerHTML = `<div class="dlg" role="dialog" aria-modal="true" tabindex="-1">${html}</div>`;
+  document.body.appendChild(o); o.querySelector('.dlg').focus();
+}
+function closeOv(){ const o = $('#ov'); if (o) o.remove(); }
+function parentCheck(cb){
+  const a = 3 + Math.random() * 6 | 0, b = 4 + Math.random() * 5 | 0; PC = { a, b, cb };
+  overlay(`<h2>Grown-up check</h2><p>What is ${a} × ${b}?</p><input id="pa" inputmode="numeric" autocomplete="off" aria-label="Answer"><p id="pe" class="fb no" role="status"></p><button class="btn" data-act="pcok">Open</button><button class="btn alt" data-act="close">Cancel</button>`);
+}
+function pauseGame(){
+  if (S.paused) return; S.paused = true;
+  if (G && !G.over) { cancelAnimationFrame(G.raf); G.paused = true; }
+  if (D) { TIM.forEach(clearTimeout); TIM = []; D.ok = false; padsOn(false); }
+}
+function resumeGame(){
+  if (!S.paused) return; S.paused = false; closeOv();
+  if (G && G.paused) { G.paused = false; G.last = performance.now(); G.raf = requestAnimationFrame(G.tick); }
+  else if (G && G.won) next();
+  else if (D) { if (D.round >= (S.level === 'junior' ? 3 : 4)) next(); else drumPlay(); }
+}
+function pauseDlg(){
+  overlay(`<h2>Paused</h2><button class="btn" data-act="resume">Resume</button><button class="btn alt" data-act="restart">Restart</button><button class="btn alt" data-act="tog" data-v="snd">Sound: ${ST.snd ? 'On' : 'Off'}</button><button class="btn alt" data-act="quit">${S.solo ? 'Quit' : 'Quit and save'}</button>`);
+}
+function showBreak(){
+  S.brk = true; pauseGame();
+  overlay(`<h2>Time for a break</h2><p>You have played for ${ST.tl} minutes. Ask a grown-up to carry on.</p><button class="btn" data-act="brkcont">Grown-up: carry on</button><button class="btn alt" data-act="brkhome">Go to start</button>`);
+}
+
 const acts = {
+  nav(v){ go(v); },
+  cont(){ const sv = jget('save', null); if (!sv || !sv.step) return; S.level = sv.level; store.set('level', sv.level); go(sv.step); },
+  pause(){ pauseGame(); pauseDlg(); },
+  resume(){ resumeGame(); },
+  restart(){ go(S.step); },
+  quit(){ const solo = S.solo; go(solo ? 'games' : 'home'); if (!solo) toast('Progress saved'); },
+  close(){ closeOv(); if (S.brk) showBreak(); },
+  tog(v){ ST[v] = !ST[v]; jset('set', ST); applySet(); if (S.paused) pauseDlg(); else render(); },
+  ts(v){ ST.ts = +v; jset('set', ST); applySet(); render(); },
+  tl(v){ ST.tl = +v; used = 0; jset('set', ST); render(); },
+  resetset(){ ST = Object.assign({}, DEF, { tl: ST.tl }); jset('set', ST); applySet(); render(); toast('Settings reset'); },
+  av(v){ const P = prof(); P.av = v; jset('prof', P); render(); },
+  savenick(){ const P = prof(); P.name = $('#nick').value.trim().slice(0, 14) || 'Igbin friend'; jset('prof', P); render(); toast('Saved'); },
+  lv(v){ S.level = v; store.set('level', v); render(); },
+  fav(v){ const f = jget('fav', []); jset('fav', f.includes(v) ? f.filter(x => x !== v) : [...f, v]); render(); },
+  gf(v){ S.gf = v; render(); },
+  gplay(v){ S.level = S.level || 'junior'; store.set('level', S.level); if (v === 'mission') { S.solo = null; go('welcome'); } else { S.solo = v === 'catch' ? 'play' : 'drum'; go(S.solo); } },
+  parent(){ parentCheck(() => go('parent')); },
+  pcok(){ if (+$('#pa').value === PC.a * PC.b) { const cb = PC.cb; closeOv(); cb(); } else $('#pe').textContent = 'Not quite. Try again.'; },
+  resetall(){ overlay('<h2>Reset all progress?</h2><p>Badges, points, favourites and the saved mission will be deleted from this device.</p><button class="btn" data-act="doreset">Yes, reset</button><button class="btn alt" data-act="close">Cancel</button>'); },
+  doreset(){ ['badges', 'pts', 'stats', 'save', 'fav', 'badge:drum'].forEach(k => store.set(k, '')); closeOv(); render(); toast('Progress reset'); },
+  brkcont(){ parentCheck(() => { used = 0; S.brk = false; resumeGame(); }); },
+  brkhome(){ S.brk = false; used = 0; go('home'); },
   level(v){ S.level = v; store.set('level', v); go('welcome'); },
   next(){ next(); },
-  kn(){ if (S.ki < keeperCards().length - 1) { S.ki++; render(); window.scrollTo(0, 0); } else next(); },
+  kn(){ if (S.ki < keeperCards().length - 1) { S.ki++; render(); window.scrollTo(0, 0); } else { award('keeper', 20); next(); } },
   retry(){ startCatch(); },
   drumgo(){ $('#dgo').hidden = true; drumPlay(); },
   pad(v){ drumTap(+v); },
@@ -295,7 +450,7 @@ const acts = {
   audio(v){ const w = C.words.find(x => x.id === v); if (w && w.audio) new Audio(w.audio).play(); }
 };
 
-const SCENES = { home: 4, welcome: 2, explore: 8, listen: 6, play: 1, solve: 3, drum: 7, discover: 5, keeper: 2, reward: 1 };
+const SCENES = { games: 4, rewards: 1, profile: 2, settings: 4, help: 6, parent: 3, home: 4, welcome: 2, explore: 8, listen: 6, play: 1, solve: 3, drum: 7, discover: 5, keeper: 2, reward: 1 };
 function scene(){
   const el = $('#scene i'), u = `url(/art/scene-${SCENES[S.step] || 4}.jpg)`;
   if (el.dataset.u !== u) { el.dataset.u = u; el.style.backgroundImage = u; }
@@ -303,16 +458,28 @@ function scene(){
 function render(){
   $('#hlogo').innerHTML = ART.igbin();
   scene();
-  $('#lvl').textContent = S.level && S.step !== 'home' ? (S.level === 'junior' ? 'Junior' : 'Explorer') : '';
+  const inFlow = !!(FLOW[S.level] && FLOW[S.level].includes(S.step) && S.step !== 'reward'), nav = SCREENS.includes(S.step);
+  $('#lvl').textContent = inFlow ? (S.level === 'junior' ? 'Junior' : 'Explorer') : '';
+  $('#hpause').hidden = !inFlow; $('#hhelp').hidden = inFlow; $('#hset').hidden = inFlow;
+  document.body.classList.toggle('hasnav', nav); $('#nav').hidden = !nav;
+  if (nav) $('#nav').innerHTML = [['home', 'Home', '🏠'], ['games', 'Games', '🎮'], ['rewards', 'Rewards', '🏆'], ['profile', 'Me', '👤']]
+    .map(([id, t, i]) => `<button data-act="nav" data-v="${id}" ${S.step === id || (id === 'profile' && S.step === 'parent') ? 'aria-current="page"' : ''}><span aria-hidden="true">${i}</span>${t}</button>`).join('');
   app.innerHTML = view[S.step]();
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
   if (b && !b.disabled) acts[b.dataset.act](b.dataset.v);
 });
+addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if ($('#ov')) { if (S.paused && !S.brk) resumeGame(); else if (!S.brk) closeOv(); }
+  else if (!$('#hpause').hidden) acts.pause();
+});
+setInterval(() => { if (document.hidden || !ST.tl || S.brk) return; used += .5; if (used >= ST.tl) showBreak(); }, 30000);
 const syncOnline = () => { $('#off').hidden = navigator.onLine; };
 addEventListener('online', syncOnline); addEventListener('offline', syncOnline); syncOnline();
 
+applySet();
 fetch('/content.json').then(r => r.json()).then(j => { C = j; render(); })
   .catch(() => { app.textContent = 'Could not load. Please check your connection and try again.'; });
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));

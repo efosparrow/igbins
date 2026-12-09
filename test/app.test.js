@@ -83,3 +83,13 @@ test('five wrong passwords lock the login', async () => {
   for (let i = 0; i < 5; i++) assert.equal((await call('/api/admin/login', J('POST', { password: 'x' }))).status, 401);
   assert.equal((await call('/api/admin/login', J('POST', { password: 'test-password-123' }))).status, 429);
 });
+
+test('app shell: every data-act has a handler and the game-app screens exist', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8');
+  const block = html.slice(html.indexOf('const acts = {'), html.indexOf('const SCENES'));
+  const handlers = new Set([...block.matchAll(/^ {2}(\w+)\(/gm)].map(m => m[1]));
+  const used = [...new Set([...html.matchAll(/data-act="(\w+)"/g)].map(m => m[1]))];
+  for (const a of used) assert.ok(handlers.has(a), 'no handler for ' + a);
+  for (const v of ['games', 'rewards', 'profile', 'settings', 'help', 'parent']) assert.match(html, new RegExp('^ {2}' + v + '\\(\\)\\{', 'm'), v);
+  assert.match(html, /function pauseGame/); assert.match(html, /function parentCheck/);
+});

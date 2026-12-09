@@ -1,4 +1,4 @@
-# IGBINS art assets (app v0.8)
+# IGBINS art assets (app v0.8, assets update 9 Dec 2026)
 
 Originals (full size) are in `art-originals/`. Web-ready files are in `public/`.
 Rule for all art: no text is baked into images, apart from the IGBINS wordmark in the logo. Titles, buttons, labels and the loading bar are built in the app.
@@ -18,6 +18,14 @@ This pack is cumulative: it includes everything from v0_8.
 | 25 | 25-missing-royal-drum-cover.jpeg | public/img/games/missing-royal-drum-cover.webp | Missing Royal Drum card | Approved. Top 25% is open for the title. |
 | 53 | 53-explorer-badge.jpeg | public/img/rewards/badge-explorer.webp | Rewards | Approved. Background removed (transparent WebP); the original in art-originals/ keeps the white background. |
 | 54 | 54-language-badge.jpeg | public/img/rewards/badge-language.webp | Rewards | Approved. Background removed (transparent WebP); the original in art-originals/ keeps the white background. |
+| 10 | 10-inventor-expression-sheet.jpeg | (reference only) | Developer and animation reference | Approved. 8 expressions, 4x2 grid. Slightly cooler grey background than sheets 11 and 12. |
+| 11 | 11-wise-guide-expression-sheet.jpeg | (reference only) | Developer and animation reference | Approved. Gold medallion pin on the wrapper is now part of his design. |
+| 12 | 12-trickster-expression-sheet.jpeg | (reference only) | Developer and animation reference | Approved. "Confused" cell reads slightly worried, usable. |
+| 13 | 13-explorer-pose-sheet.jpeg | (reference only) | Developer and animation reference | Approved. 6 poses, 3x2 grid. |
+| 14 | 14-inventor-pose-sheet.jpeg | (reference only) | Developer and animation reference | Approved. 6 poses, 3x2 grid. |
+| 15 | 15-wise-guide-pose-sheet.jpeg | (reference only) | Developer and animation reference | Approved. 6 poses, 3x2 grid, staff held in every pose. |
+| 16 | 16-trickster-pose-sheet.jpeg | (reference only) | Developer and animation reference | Approved. 6 poses, 3x2 grid. |
+| 56 | 56-treasure-chest.jpeg | public/img/rewards/treasure-chest.webp | Rewards | Approved. Background removed (transparent WebP); the original in art-originals/ keeps the white background. Not wired into the app yet. |
 | 46 | 46-welcome-screen.jpeg | public/img/brand/welcome.webp | Welcome and Home background | PLACEHOLDER. 2D painted style does not match the 3D characters. To be regenerated. |
 
 ## Reference only (not for the app)
@@ -30,7 +38,7 @@ Painted 2D Inventor versions, the Trickster version with a bare chest and no sho
 
 ## Still to be generated
 
-09 Explorer expression sheet, 17 Edo village, 51 golden star, 57 collectible drum, 47 Junior dashboard, 48 Explorer dashboard, 49 game selection background, 52 knowledge badge, 55 puzzle badge, 46 welcome screen (redo in 3D). After those: pose sheets 13 to 16, game covers 30, 33, 36, 38, 40, rewards 56, 58, 59.
+09 Explorer expression sheet, 17 Edo village, 51 golden star, 57 collectible drum, 47 Junior dashboard, 48 Explorer dashboard, 49 game selection background, 52 knowledge badge, 55 puzzle badge, 46 welcome screen (redo in 3D). After those: game covers 30, 33, 36, 38, 40, rewards 58, 59, 60.
 
 ## Notes for the cultural reviewer
 
@@ -52,3 +60,4 @@ Painted 2D Inventor versions, the Trickster version with a bare chest and no sho
 | badge-language.webp | Word Catcher badge (Rewards) |
 | missing-royal-drum-cover.webp | Games list and Details for The Missing Royal Drum |
 | welcome.webp | Not used yet (placeholder) |
+| treasure-chest.webp | Not used yet (added, waiting to be wired in) |

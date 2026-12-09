@@ -20,6 +20,12 @@ Share the password only with the reviewer. They type their own name when marking
 ## Backups
 A daily copy of the review data is kept in `/data/backups` (last 7). `/admin` has **Download backup** (review data and log; recordings live in `/data/audio`). Off-site backup is not built yet; download a backup before updates.
 
+## The Storykeeper
+After the drum is found, the Storykeeper tells short cards, one at a time. Every card carries a label: **History**, **Told in stories**, **Made up for this game** or **Think about it**. History and Told-in-stories cards are drafts (`"review": "pending"`, shown to children as "draft, waiting for review") with a `source` for the reviewer. Edit them in `public/content.json` under `story.keeper.cards`; there is no admin screen for them yet. Junior sees cards marked `"for": "all"`, Explorer sees all. The Storykeeper's picture is an original drawing in the app (not AI art). The wording of cards k4 and k5 (dates and the exile tradition) must be confirmed by an Edo history reviewer before launch.
+
 ## Notes
 - Story text lives in `public/content.json`. The mission uses its first five words.
 - Bump `CACHE` in `public/sw.js` when you change public files.
+
+## Art
+`public/art/scene-1…8.jpg` are the game backdrops (AI concept art, preview only). All 20 concept images are in `reference/` and are shown only in `/admin` under Reference art, with notes on what to check. The art is not approved and its licence is unknown, so confirm both before launch. Replace a backdrop by overwriting its file and bumping `CACHE` in `public/sw.js`.

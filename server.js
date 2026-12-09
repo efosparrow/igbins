@@ -15,7 +15,7 @@ const save = () => { fs.writeFileSync(FILE + '.tmp', JSON.stringify(store)); fs.
 try { store = JSON.parse(fs.readFileSync(FILE, 'utf8')); }
 catch { store = { words: SEED.words.map(w => ({ ...w, variety: '', source: '', reviewer: '', reviewedAt: '', audioMeta: null })), log: [] }; save(); }
 const addLog = (who, action, id, detail) => { store.log.unshift({ t: new Date().toISOString(), who, action, id, detail }); store.log = store.log.slice(0, 500); };
-const publicContent = () => ({ ...SEED, words: store.words.map(w => ({ id: w.id, edo: w.edo, en: w.en, icon: w.icon, review: w.review,
+const publicContent = () => ({ ...SEED, words: store.words.map(w => ({ id: w.id, edo: w.edo, en: w.en, icon: (SEED.words.find(x => x.id === w.id) || w).icon, review: w.review,
   audio: w.review === 'reviewed' && w.audioMeta ? `/audio/${w.id}.${w.audioMeta.ext}?v=${w.audioMeta.v}` : null })) });
 function backup() { // daily copy, last 7 kept
   const f = path.join(DATA, 'backups', 'store-' + new Date().toISOString().slice(0, 10) + '.json');
@@ -84,6 +84,12 @@ async function adminRoute(req, res, u, seg) {
   if (seg[0] === 'words') return send(res, 200, store.words);
   if (seg[0] === 'log') return send(res, 200, store.log.slice(0, 100));
   if (seg[0] === 'backup') { res.writeHead(200, { 'content-type': 'application/json', 'content-disposition': 'attachment; filename="igbins-backup.json"', 'cache-control': 'no-store' }); return res.end(JSON.stringify(store, null, 1)); }
+  if (seg[0] === 'ref') { // private reference art, only for signed-in reviewers
+    const idx = JSON.parse(fs.readFileSync(path.join(__dirname, 'reference', 'index.json'), 'utf8'));
+    if (!seg[1]) return send(res, 200, idx);
+    const it = idx.find(x => x.file === seg[1]);
+    return it ? sendFile(res, path.join(__dirname, 'reference', it.file), 'image/jpeg', 'private, max-age=3600') : send(res, 404, { error: 'not_found' });
+  }
   const w = seg[0] === 'word' && store.words.find(x => x.id === seg[1]);
   if (!w) return send(res, 404, { error: 'not_found' });
   if (seg[2] === 'audio' && m === 'GET') return w.audioMeta ? sendFile(res, audioFile(w), MIME[w.audioMeta.ext], 'no-store') : send(res, 404, { error: 'no_audio' });

@@ -9,6 +9,7 @@ button{padding:10px 14px;margin:4px 4px 4px 0;font:inherit;font-weight:700;borde
 button.alt{background:#fff;color:#7a2e0e}label{font-size:14px;font-weight:600;display:block}
 .st{display:inline-block;border-radius:99px;padding:2px 10px;font-size:14px;font-weight:700}.ok{background:#d7f0df;color:#14542a}.pe{background:#fde7b8;color:#6b4300}
 .warn{background:#ffd9d6;border:2px solid #b3261e;border-radius:10px;padding:10px}.msg{font-weight:700;min-height:1.3em}.sm{font-size:14px;opacity:.85}
+summary{cursor:pointer}.rg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:10px}.rg figure{margin:0}.rg img{width:100%;border-radius:8px;display:block}
 table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #e8d3b5;padding:4px;text-align:left;vertical-align:top}
 </style></head><body><main id="app"></main>
 <script>
@@ -19,11 +20,11 @@ async function api(p,o={}){const r=await fetch('/api/admin/'+p,{credentials:'sam
 const say=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t};
 function login(){app.innerHTML=`<div class="card"><h1>Igbins review</h1><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"><button data-a="login">Sign in</button><p class="msg" id="m" role="status"></p></div>`}
 async function main(){
- const [me,words,log]=await Promise.all([api('me'),api('words'),api('log')]);
+ const [me,words,log,ref]=await Promise.all([api('me'),api('words'),api('log'),api('ref')]);
  app.innerHTML=`<h1>Igbins review</h1><button class="alt" data-a="out">Sign out</button> <a href="/api/admin/backup">Download backup</a>
  ${me.persistent?'':'<div class="warn"><b>No permanent storage.</b> Attach a Railway volume, or reviews and recordings vanish on the next deploy.</div>'}
  <p class="sm">A word shows as “reviewed” to children only after a fluent speaker has checked the spelling and tone marks. Changing the spelling, English or recording sends it back to pending. Recordings stay hidden until the word is reviewed.</p>
- ${words.map(w=>`<div class="card" data-id="${w.id}"><h2>${esc(w.icon)} ${esc(w.edo)} <span class="st ${w.review==='reviewed'?'ok':'pe'}">${w.review==='reviewed'?'reviewed by '+esc(w.reviewer)+' on '+esc(w.reviewedAt.slice(0,10)):'pending'}</span></h2>
+ ${words.map(w=>`<div class="card" data-id="${w.id}"><h2>${esc(w.edo)} <span class="st ${w.review==='reviewed'?'ok':'pe'}">${w.review==='reviewed'?'reviewed by '+esc(w.reviewer)+' on '+esc(w.reviewedAt.slice(0,10)):'pending'}</span></h2>
  <label>Edo spelling (with tone marks)</label><input type="text" data-f="edo" value="${esc(w.edo)}">
  <label>English</label><input type="text" data-f="en" value="${esc(w.en)}">
  <label>Edo variety / community</label><input type="text" data-f="variety" value="${esc(w.variety)}">
@@ -34,6 +35,7 @@ async function main(){
  <label><input type="checkbox" data-f="consent"> The speaker agreed to this recording being used in Igbins</label><button class="alt" data-a="up">Upload recording</button>
  <h3>Review</h3><label>Your name (reviewer)</label><input type="text" data-f="reviewer" value="${esc(w.reviewer)}">
  <button data-a="rev">Mark reviewed</button><button class="alt" data-a="pen">Mark pending</button><p class="msg" role="status"></p></div>`).join('')}
+ <details class="card"><summary><b>Reference art (${ref.length})</b></summary><p class="sm">AI-generated concept art, kept for reference only. It is not approved, its licence is unknown and several cultural details are flagged. Tap a picture to open it full size.</p><div class="rg">${ref.map(r=>`<figure><a href="/api/admin/ref/${esc(r.file)}" target="_blank" rel="noopener"><img loading="lazy" alt="${esc(r.title)}" src="/api/admin/ref/${esc(r.file)}"></a><figcaption class="sm"><b>${esc(r.n)}. ${esc(r.title)}</b><br>${esc(r.style)}${r.group?' · '+esc(r.group):''}<br>${esc(r.note)}</figcaption></figure>`).join('')}</div></details>
  <div class="card"><h2>Change log</h2><table><tr><th>When</th><th>Who</th><th>What</th></tr>${log.map(l=>`<tr><td>${esc(l.t.slice(0,16).replace('T',' '))}</td><td>${esc(l.who)}</td><td>${esc(l.action)} ${esc(l.id)} ${esc(l.detail)}</td></tr>`).join('')}</table></div>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(a==='login'){try{await api('login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:document.getElementById('pw').value})});main()}catch(x){say('m',x.message)}return}

@@ -2,28 +2,142 @@
   "version": "0.1.0",
   "note": "All Edo spellings and tone marks are DRAFTS. Set review to 'reviewed' and add an audio path only after a fluent speaker has checked each word.",
   "words": [
-    { "id": "koyo", "edo": "Kóyo", "en": "Hello", "icon": "👋", "audio": null, "review": "pending" },
-    { "id": "iye",  "edo": "Iye",  "en": "Mother", "icon": "👩", "audio": null, "review": "pending" },
-    { "id": "erha", "edo": "Érhá", "en": "Father", "icon": "👨", "audio": null, "review": "pending" },
-    { "id": "eva",  "edo": "Eva",  "en": "Two", "icon": "✌️", "audio": null, "review": "pending" },
-    { "id": "eha",  "edo": "Eha",  "en": "Three", "icon": "🤟", "audio": null, "review": "pending" }
+    {
+      "id": "koyo",
+      "edo": "Kóyo",
+      "en": "Hello",
+      "icon": "hello",
+      "audio": null,
+      "review": "pending"
+    },
+    {
+      "id": "iye",
+      "edo": "Iye",
+      "en": "Mother",
+      "icon": "mother",
+      "audio": null,
+      "review": "pending"
+    },
+    {
+      "id": "erha",
+      "edo": "Érhá",
+      "en": "Father",
+      "icon": "father",
+      "audio": null,
+      "review": "pending"
+    },
+    {
+      "id": "eva",
+      "edo": "Eva",
+      "en": "Two",
+      "icon": "two",
+      "audio": null,
+      "review": "pending"
+    },
+    {
+      "id": "eha",
+      "edo": "Eha",
+      "en": "Three",
+      "icon": "three",
+      "audio": null,
+      "review": "pending"
+    }
   ],
   "story": {
     "title": "The Missing Royal Drum",
     "intro": "Oh no! The royal drum has vanished from the palace exhibition. Will you help me find it?",
     "clues": [
-      { "id": "c1", "icon": "🐾", "label": "Footprints", "text": "Small footprints lead from the empty case towards the music room." },
-      { "id": "c2", "icon": "📝", "label": "A note", "text": "A note says: “Back soon! Rehearsing for the festival. – T”" },
-      { "id": "c3", "icon": "🥢", "label": "Drumsticks", "text": "The drumsticks are gone too, but nothing else is missing." }
+      {
+        "id": "c1",
+        "icon": "paw",
+        "label": "Footprints",
+        "text": "Small footprints lead from the empty case towards the music room."
+      },
+      {
+        "id": "c2",
+        "icon": "note",
+        "label": "A note",
+        "text": "A note says: “Back soon! Rehearsing for the festival. – T”"
+      },
+      {
+        "id": "c3",
+        "icon": "sticks",
+        "label": "Drumsticks",
+        "text": "The drumsticks are gone too, but nothing else is missing."
+      }
     ],
     "question": "Who has the drum, and why?",
     "answers": [
-      { "text": "A stranger stole it to sell.", "ok": false },
-      { "text": "The Trickster borrowed it to rehearse.", "ok": true },
-      { "text": "It was never in the hall.", "ok": false }
+      {
+        "text": "A stranger stole it to sell.",
+        "ok": false
+      },
+      {
+        "text": "The Trickster borrowed it to rehearse.",
+        "ok": true
+      },
+      {
+        "text": "It was never in the hall.",
+        "ok": false
+      }
     ],
     "reveal": "You found it! The Trickster was practising for the festival and forgot to ask. Igbin is laughing so hard that his spots are wobbling.",
     "fiction": "This adventure is a made-up story.",
-    "history": "A real history note about drums and music at the Benin court will go here once a reviewer has checked it."
+    "keeper": {
+      "name": "The Storykeeper",
+      "note": "Every History and Told-in-stories card is a DRAFT until an Edo history reviewer approves it. Set review to 'reviewed' only then. Cards marked for 'all' show on Junior and Explorer; 'explorer' cards show on Explorer only.",
+      "cards": [
+        {
+          "id": "k1",
+          "for": "all",
+          "kind": "fiction",
+          "text": "Hello, young detective! I am the Storykeeper. I keep stories safe. Some are true. Some are told by families. Some are made up. I will always tell you which."
+        },
+        {
+          "id": "k2",
+          "for": "all",
+          "kind": "history",
+          "review": "pending",
+          "source": "Kingdom of Benin, Cambridge Museum of Archaeology and Anthropology (https://maa.cam.ac.uk/node/1872); National Museums Scotland (https://www.nms.ac.uk/discover-catalogue/the-court-arts-and-history-of-the-kingdom-of-benin)",
+          "text": "The Kingdom of Benin was a great kingdom of the Edo people, in what is now southern Nigeria."
+        },
+        {
+          "id": "k3",
+          "for": "all",
+          "kind": "history",
+          "review": "pending",
+          "source": "Kingdom of Benin, Cambridge Museum of Archaeology and Anthropology (https://maa.cam.ac.uk/node/1872)",
+          "text": "Edo artists became famous for beautiful work in brass, ivory and wood."
+        },
+        {
+          "id": "k4",
+          "for": "explorer",
+          "kind": "history",
+          "review": "pending",
+          "source": "Kingdom of Benin, Cambridge Museum of Archaeology and Anthropology (https://maa.cam.ac.uk/node/1872) gives Oba Ewuare's reign as 1440-1473; confirm the dates with the history reviewer.",
+          "text": "Oba Ewuare ruled Benin from about 1440 to 1473."
+        },
+        {
+          "id": "k5",
+          "for": "explorer",
+          "kind": "oral",
+          "review": "pending",
+          "source": "Wording from the Ewuare production script v7.0 educational segment. Not independently checked; the history reviewer must confirm which traditions to tell.",
+          "text": "Stories about Ewuare's early life and exile have been passed down by Edo storytellers. Different tellers remember different details."
+        },
+        {
+          "id": "k6",
+          "for": "explorer",
+          "kind": "fiction",
+          "text": "The missing drum, the Trickster and my talking are made up for this game. They help you imagine the world. They are not history."
+        },
+        {
+          "id": "k7",
+          "for": "explorer",
+          "kind": "think",
+          "text": "Why do you think a future king needs to understand ordinary people's lives?"
+        }
+      ]
+    }
   }
 }

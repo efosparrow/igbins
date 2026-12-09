@@ -1,0 +1,182 @@
+[
+ {
+  "n": 1,
+  "file": "ref-01.jpg",
+  "title": "Night village from the wall",
+  "kind": "Environment",
+  "style": "Realistic render",
+  "group": "",
+  "note": "Mud-walled compounds under moonlight. Good for quiet or closing scenes."
+ },
+ {
+  "n": 2,
+  "file": "ref-02.jpg",
+  "title": "Elder telling stories to children",
+  "kind": "Environment",
+  "style": "Realistic render",
+  "group": "",
+  "note": "Storytelling hall. The children’s wraps and the carved pillars need a cultural check."
+ },
+ {
+  "n": 3,
+  "file": "ref-03.jpg",
+  "title": "Council hall",
+  "kind": "Environment",
+  "style": "Realistic render",
+  "group": "",
+  "note": "Red coral-bead regalia, tusks and a throne. Coral beads signal rank at the Benin court as far as I know, so check who may be shown wearing them."
+ },
+ {
+  "n": 4,
+  "file": "ref-04.jpg",
+  "title": "Sunset over the town",
+  "kind": "Environment",
+  "style": "Realistic render",
+  "group": "",
+  "note": "Long street seen from a carved veranda. Good home-screen backdrop."
+ },
+ {
+  "n": 5,
+  "file": "ref-05.jpg",
+  "title": "Bronze-casting workshop",
+  "kind": "Environment",
+  "style": "2D comic style",
+  "group": "",
+  "note": "Lost-wax pouring, leopards and a head. Fits the guild story; check the process details against a source."
+ },
+ {
+  "n": 6,
+  "file": "ref-06.jpg",
+  "title": "Throne hall with leopards",
+  "kind": "Environment",
+  "style": "2D comic style",
+  "group": "",
+  "note": "Leopards flank the throne. The carved symbols look invented, so don’t present them as real."
+ },
+ {
+  "n": 7,
+  "file": "ref-07.jpg",
+  "title": "Palace courtyard",
+  "kind": "Environment",
+  "style": "2D comic style",
+  "group": "",
+  "note": "Drummers, guards, a bird on a pole. The oval shields with rows of holes may not be Benin style; check."
+ },
+ {
+  "n": 8,
+  "file": "ref-08.jpg",
+  "title": "Market street",
+  "kind": "Environment",
+  "style": "Realistic render",
+  "group": "",
+  "note": "Stalls, smelting and a tower. The blue and yellow strip-woven cloths look like Akan kente, not Edo; check before using."
+ },
+ {
+  "n": 9,
+  "file": "ref-09.jpg",
+  "title": "Elder with gourd staff (full)",
+  "kind": "Character",
+  "style": "Stylised 3D",
+  "group": "Elder",
+  "note": "Candidate storyteller. Dress is generic, with no Edo-specific details to confirm."
+ },
+ {
+  "n": 10,
+  "file": "ref-10.jpg",
+  "title": "Elder with gourd staff (close)",
+  "kind": "Character",
+  "style": "Stylised 3D",
+  "group": "Elder",
+  "note": "Same character, close-up."
+ },
+ {
+  "n": 11,
+  "file": "ref-11.jpg",
+  "title": "Man in maroon cloth (full)",
+  "kind": "Character",
+  "style": "2D comic style",
+  "group": "Man in maroon",
+  "note": "The geometric cloth looks closer to Malian mudcloth than Edo cloth, and the coral necklace needs the rank check."
+ },
+ {
+  "n": 12,
+  "file": "ref-12.jpg",
+  "title": "Man in maroon cloth (half)",
+  "kind": "Character",
+  "style": "2D comic style",
+  "group": "Man in maroon",
+  "note": "Same character, half-length."
+ },
+ {
+  "n": 13,
+  "file": "ref-13.jpg",
+  "title": "Boy in cream wrap (full)",
+  "kind": "Character",
+  "style": "Stylised 3D",
+  "group": "Boy",
+  "note": "Plain wrap, a safe choice for a main child character."
+ },
+ {
+  "n": 14,
+  "file": "ref-14.jpg",
+  "title": "Teen with staff and coral beads (full)",
+  "kind": "Character",
+  "style": "Stylised 3D",
+  "group": "Teen",
+  "note": "Coral beads and strip-woven cloth: same checks as above, more so on a young character."
+ },
+ {
+  "n": 15,
+  "file": "ref-15.jpg",
+  "title": "Boy in cream wrap (half)",
+  "kind": "Character",
+  "style": "Stylised 3D",
+  "group": "Boy",
+  "note": "Same character, half-length."
+ },
+ {
+  "n": 16,
+  "file": "ref-16.jpg",
+  "title": "Man in maroon cloth (face)",
+  "kind": "Character",
+  "style": "2D comic style",
+  "group": "Man in maroon",
+  "note": "Same character, face close-up."
+ },
+ {
+  "n": 17,
+  "file": "ref-17.jpg",
+  "title": "Teen with coral beads (half)",
+  "kind": "Character",
+  "style": "Stylised 3D",
+  "group": "Teen",
+  "note": "Same character, half-length."
+ },
+ {
+  "n": 18,
+  "file": "ref-18.jpg",
+  "title": "Elder in the village",
+  "kind": "Character",
+  "style": "Stylised 3D",
+  "group": "Elder",
+  "note": "Same character, village background."
+ },
+ {
+  "n": 19,
+  "file": "ref-19.jpg",
+  "title": "Teen with coral beads (face)",
+  "kind": "Character",
+  "style": "Stylised 3D",
+  "group": "Teen",
+  "note": "Same character, face close-up."
+ },
+ {
+  "n": 20,
+  "file": "ref-20.jpg",
+  "title": "Boy in cream wrap (face)",
+  "kind": "Character",
+  "style": "Stylised 3D",
+  "group": "Boy",
+  "note": "Same character, face close-up."
+ }
+]

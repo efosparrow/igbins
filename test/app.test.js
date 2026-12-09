@@ -16,6 +16,19 @@ test('seed: five words, all pending, no audio', async () => {
   assert.equal(seed.words.length, 5);
   for (const w of (await (await call('/content.json')).json()).words) { assert.equal(w.review, 'pending'); assert.equal(w.audio, null); }
 });
+test('storykeeper: every card labelled; history and oral cards are sourced drafts; no placeholder text', async () => {
+  const c = await (await call('/content.json')).json(), cards = c.story.keeper.cards;
+  assert.equal(c.story.history, undefined);
+  assert.equal(new Set(cards.map(x => x.id)).size, cards.length);
+  for (const x of cards) {
+    assert.ok(['history', 'oral', 'fiction', 'think'].includes(x.kind), x.id);
+    assert.ok(['all', 'explorer'].includes(x.for), x.id);
+    assert.ok(x.text.length > 5, x.id);
+    if (x.kind === 'history' || x.kind === 'oral') { assert.equal(x.review, 'pending', x.id + ' must stay pending until reviewed'); assert.ok(x.source, x.id + ' needs a source'); }
+  }
+  assert.ok(cards.filter(x => x.for === 'all').length >= 3);
+  assert.ok(cards.some(x => x.kind === 'fiction' && x.for === 'all'), 'junior must see a made-up label');
+});
 test('pages, health, 404 and traversal', async () => {
   for (const p of ['/', '/healthz', '/sw.js', '/admin']) assert.equal((await call(p)).status, 200);
   assert.equal((await call('/nope')).status, 404);
@@ -55,6 +68,15 @@ test('change log and backup', async () => {
   assert.ok(log.some(l => l.action === 'reviewed' && l.who === 'Ada Test'));
   assert.ok(!JSON.stringify(log).includes('test-password-123'));
   assert.equal((await call('/api/admin/backup')).status, 200);
+});
+test('reference art is private; scene art is public', async () => {
+  assert.equal((await fetch(base + '/api/admin/ref')).status, 401);
+  assert.equal((await fetch(base + '/api/admin/ref/ref-01.jpg')).status, 401);
+  assert.equal((await fetch(base + '/reference/ref-01.jpg')).status, 404);
+  assert.equal((await call('/api/admin/ref')).status, 200);
+  assert.equal((await call('/api/admin/ref/ref-20.jpg')).status, 200);
+  assert.equal((await call('/api/admin/ref/..%2fserver.js')).status, 404);
+  assert.equal((await fetch(base + '/art/scene-4.jpg')).status, 200);
 });
 test('five wrong passwords lock the login', async () => {
   cookie = '';

@@ -93,3 +93,16 @@ test('app shell: every data-act has a handler and the game-app screens exist', (
   for (const v of ['games', 'rewards', 'profile', 'settings', 'help', 'parent']) assert.match(html, new RegExp('^ {2}' + v + '\\(\\)\\{', 'm'), v);
   assert.match(html, /function pauseGame/); assert.match(html, /function parentCheck/);
 });
+
+test('art: every /img, icon and splash file the app and service worker use exists and is served as an image', async () => {
+  const fs = require('fs'), path = require('path');
+  const files = new Set();
+  for (const f of ['public/index.html', 'public/sw.js', 'public/manifest.webmanifest'])
+    for (const m of fs.readFileSync(path.join(__dirname, '..', f), 'utf8').matchAll(/['"(=](\/(?:img\/[\w\/.-]+|[\w-]+\.(?:png|webp|svg)))/g)) files.add(m[1]);
+  assert.ok(files.size >= 12, 'found ' + files.size);
+  for (const f of files) {
+    const r = await fetch(base + f);
+    assert.equal(r.status, 200, f);
+    assert.match(r.headers.get('content-type'), /^image\//, f);
+  }
+});

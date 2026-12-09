@@ -6,7 +6,8 @@
 <title>Igbins: Play, Speak & Discover Edo</title>
 <meta name="theme-color" content="#0b1020">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" href="/icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
 :root{--bg:#0f1626;--ink:#e9eefc;--brand:#1fd1a5;--dark:#0b1020;--card:#0f1626;--ok:#2ee66b;--bad:#ff4d6d;--line:#243252}
 *{box-sizing:border-box}
@@ -134,16 +135,36 @@ input{background:#0a1020;color:var(--ink);border-color:var(--cy)}
 .hb{border-color:var(--ye);color:var(--ye)}
 nav{background:rgba(7,11,20,.96);border-top:2px solid #243252}
 nav button{--c:var(--cy);color:#9fb0d6;border-top:3px solid transparent}
-nav button:nth-child(2){--c:var(--ye)}nav button:nth-child(3){--c:var(--pk)}nav button:nth-child(4){--c:var(--gr)}
+nav button:nth-child(2){--c:var(--ye)}nav button:nth-child(3){--c:var(--pk)}nav button:nth-child(4){--c:var(--gr)}nav button:nth-child(5){--c:var(--pu)}
 nav button[aria-current=page]{background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);border-top-color:var(--c)}
 .dlg{background:#0f1626;border:2px solid var(--cy);box-shadow:0 0 30px rgba(34,211,238,.3);color:var(--ink)}
 .toast{background:#0f1626;color:var(--gr);border:2px solid var(--gr)}
 .art{filter:drop-shadow(0 0 5px rgba(255,255,255,.2))}
 .btn:focus-visible,.opt:focus-visible,.bub:focus-visible,.pad:focus-visible,.hb:focus-visible,nav button:focus-visible,input:focus-visible{outline:4px solid var(--ye);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* art v0.8 */
+.hlogo img{width:30px;height:30px;border-radius:8px;display:block}
+.brandlogo{display:block;width:min(260px,70%);height:auto;margin:6px auto 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ic img{width:100%;height:100%;object-fit:contain;display:block}
+.ic.locked img{filter:grayscale(1)}
+.ic.sm,.ic.inl{}
+.igbin.char{width:auto;height:auto}.igbin.char img{height:230px;width:auto;max-width:100%;object-fit:contain;border-radius:18px;display:block;margin:0 auto}
+.igbin.badgeimg{height:150px;width:auto}.igbin.badgeimg img{height:150px;width:auto;display:block;margin:0 auto}
+.team{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}.team figure{margin:0}.team img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 8%;border-radius:12px;background:#243252;display:block}.team figcaption{font-size:13px;margin-top:4px}
+.opt.av.ch,.avatar.ch{background-size:cover;background-position:50% 6%;background-color:#243252}
+#splash{position:fixed;inset:0;z-index:50;background:#0b1020 center/cover no-repeat url(/img/brand/loading.webp);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;transition:opacity .5s}
+#splash::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(11,16,32,.45),rgba(11,16,32,0) 35%,rgba(11,16,32,0) 60%,rgba(11,16,32,.9))}
+#splash img{position:absolute;top:calc(env(safe-area-inset-top) + 14px);left:50%;transform:translateX(-50%);width:min(240px,55%);height:auto}
+#splash .bar{position:relative;width:min(420px,78%);height:12px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden;margin-bottom:calc(env(safe-area-inset-bottom) + 22px)}
+#splash .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#ffd27a,#ff7a3d);animation:ld 1.4s ease-out forwards}
+@keyframes ld{to{width:100%}}
+#splash[hidden]{display:none}@media (orientation:portrait){#splash{background-size:contain;background-position:center 46%}#splash::before{background:linear-gradient(rgba(11,16,32,0),rgba(11,16,32,0))}}html.calm #splash .bar i{animation:none;width:100%}@media (prefers-reduced-motion:reduce){#splash .bar i{animation:none;width:100%}}
 </style>
 </head>
 <body>
+<div id="splash" role="status" aria-label="Loading Igbins" hidden><img src="/img/brand/logo.webp" alt="Igbins"><div class="bar"><i></i></div></div>
 <div id="off" class="off" hidden>You are offline. Saved activities still work.</div>
 <header><span><span class="hlogo" id="hlogo"></span> Igbins</span><span class="hr"><span id="lvl" class="small"></span><button class="hb" id="hpause" data-act="pause" hidden>⏸ Pause</button><button class="hb" id="hhelp" data-act="nav" data-v="help" aria-label="Help">?</button><button class="hb" id="hset" data-act="nav" data-v="settings" aria-label="Settings">⚙</button></span></header>
 <div id="scene" aria-hidden="true"><i></i></div><main id="app" tabindex="-1" aria-live="polite">Loading…</main>
@@ -158,7 +179,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 const jget = (k, d) => { try { const v = store.get(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
 const jset = (k, v) => store.set(k, JSON.stringify(v));
-const DEF = { snd: true, ts: 1, calm: false, bg: true, tl: 0 };
+const DEF = { snd: true, ts: 1, calm: false, bg: true, tl: 0, music: false, mv: 2, sv: 3 };
 let ST = Object.assign({}, DEF, jget('set', {}));
 const prof = () => Object.assign({ name: 'Igbin friend', av: 'igbin' }, jget('prof', {}));
 const badges = () => { const b = jget('badges', []); if (store.get('badge:drum') && !b.includes('drum')) b.push('drum'); return b; };
@@ -169,7 +190,12 @@ const BADGES = [
   { id: 'beat', t: 'Beat Keeper', d: 'Copy the beat to open the rhythm lock.' },
   { id: 'keeper', t: 'Story Listener', d: 'Listen to all of the Storykeeper’s cards.' }
 ];
-const AVS = [['p1', 'Night village', 1], ['p2', 'Storytelling hall', 2], ['p3', 'Bronze workshop', 5], ['p4', 'Palace courtyard', 7], ['p5', 'Market street', 8]];
+const CHARS = [['explorer', 'The Explorer', '/img/characters/explorer.webp'], ['inventor', 'The Inventor', '/img/characters/inventor.webp'], ['wise', 'The Wise Guide', '/img/characters/wise-guide.webp'], ['trickster', 'The Trickster', '/img/characters/trickster.webp']];
+const AVS = [...CHARS.map(c => ['c-' + c[0], c[1], null, c[2]]), ['p1', 'Night village', 1], ['p2', 'Storytelling hall', 2], ['p3', 'Bronze workshop', 5], ['p4', 'Palace courtyard', 7], ['p5', 'Market street', 8]];
+const avUrl = a => a[3] || '/art/scene-' + a[2] + '.jpg', avCls = a => a[3] ? ' ch' : '';
+const BIMG = { drum: '/img/rewards/badge-explorer.webp', catch: '/img/rewards/badge-language.webp' };
+const badgeArt = id => BIMG[id] ? `<img src="${BIMG[id]}" alt="" width="64" height="64" loading="lazy">` : ART.badge();
+const gimg = g => g.img || '/art/scene-' + g.sc + '.jpg';
 const avOf = a => AVS.find(x => x[0] === a) || AVS[0];
 const IC = d => `<svg class="li" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const LI = {
@@ -180,10 +206,11 @@ const LI = {
   pause: IC('<path d="M8 5v14M16 5v14"/>'),
   gear: IC('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>'),
   help: IC('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/>'),
+  learn: IC('<path d="M4 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6"/><path d="M20 5v13h-6"/>'),
   heart: IC('<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>')
 };
 LI.heartOn = LI.heart.replace('fill="none"', 'fill="currentColor"');
-const SCREENS = ['home', 'games', 'rewards', 'profile', 'settings', 'help', 'parent'];
+const SCREENS = ['home', 'games', 'gdetail', 'saves', 'learn', 'rewards', 'profile', 'settings', 'help', 'parent', 'notifs', 'history'];
 function applySet(){
   document.documentElement.style.setProperty('--ts', ST.ts);
   document.documentElement.classList.toggle('calm', ST.calm);
@@ -194,7 +221,7 @@ function toast(m){ const t = $('#toast'); t.textContent = m; t.hidden = false; c
 function award(id, p){
   const b = badges();
   if (!b.includes(id)) { b.push(id); jset('badges', b); toast('New badge: ' + BADGES.find(x => x.id === id).t); }
-  if (p) store.set('pts', pts() + p);
+  if (p) { store.set('pts', pts() + p); logRH(BADGES.find(x => x.id === id).t, p); }
 }
 const SV = (body, cls = '') => `<svg class="art ${cls}" viewBox="0 0 120 120" aria-hidden="true" focusable="false">${body}</svg>`;
 const K = '#0b1020', SK = '#c98a5e';
@@ -225,6 +252,59 @@ let C, S = { level: store.get('level'), step: 'home', seen: [], qs: [], qi: 0, r
 const keeperCards = () => C.story.keeper.cards.filter(c => c.for === 'all' || S.level === 'explorer');
 const KIND = { history: 'History', oral: 'Told in stories', fiction: 'Made up for this game', think: 'Think about it' };
 
+
+const NEWS = [
+  { id: 'n1', t: 'Welcome to Igbins', d: 'Play, speak and discover Edo with Igbin the leopard.' },
+  { id: 'n2', t: 'New: Learn tab', d: 'Practise Edo words and read Storykeeper cards any time.' },
+  { id: 'n3', t: 'New: hints, music and challenges', d: 'Tap Hint when stuck. Try the Daily Challenge in Rewards.' }
+];
+const unread = () => { const r = jget('nread', []), c = jget('nclr', []), n = NEWS.filter(x => !r.includes(x.id) && !c.includes(x.id)).length; return n ? ' (' + n + ')' : ''; };
+const dayKey = d => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+function wkKey(d){ const x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), n = x.getUTCDay() || 7; x.setUTCDate(x.getUTCDate() + 4 - n); const y = new Date(Date.UTC(x.getUTCFullYear(), 0, 1)); return x.getUTCFullYear() + '-W' + Math.ceil(((x - y) / 864e5 + 1) / 7); }
+const CH = [{ k: 'd', t: 'Daily Challenge', d: 'Play 2 games today.', n: 2, p: 30 }, { k: 'w', t: 'Weekly Challenge', d: 'Play 5 games this week.', n: 5, p: 100 }];
+function chInfo(c){
+  const now = new Date(), h = jget('hist', []), same = c.k === 'd' ? x => dayKey(new Date(x.ts)) === dayKey(now) : x => wkKey(new Date(x.ts)) === wkKey(now);
+  const cnt = h.filter(same).length, key = c.k + ':' + (c.k === 'd' ? dayKey(now) : wkKey(now));
+  return { cnt: Math.min(cnt, c.n), done: cnt >= c.n, key, claimed: !!jget('claims', {})[key] };
+}
+function logRH(t, p){ const r = jget('rh', []); r.unshift({ t, p, ts: Date.now() }); jset('rh', r.slice(0, 30)); }
+function logPlay(id){ const h = jget('hist', []); h.unshift({ id, ts: Date.now() }); jset('hist', h.slice(0, 40)); }
+const fmt = ts => new Date(ts).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+const GAMES = [
+  { id: 'mission', t: 'The Missing Royal Drum', d: 'A mission with clues, Edo words and a rhythm lock.', sc: 6, img: '/img/games/missing-royal-drum-cover.webp', cat: 'Adventure', diff: 1, age: 'Ages 3–15', badge: 'drum', how: 'Search the exhibition hall for three clues, learn Edo words, catch the matching word bubbles, open the rhythm lock and meet the Storykeeper. Pause any time; the mission saves at every step.' },
+  { id: 'catch', t: 'Word Catch', d: 'Catch the bubble that matches the Edo word.', sc: 8, cat: 'Words', diff: 1, age: 'Ages 3–15', badge: 'catch', how: 'Tap the bubble that matches the Edo word before it floats away. Do not run out of lives.' },
+  { id: 'drum', t: 'Rhythm Lock', d: 'Copy the drum beat to open the door.', sc: 2, cat: 'Music', diff: 2, age: 'Ages 3–15', badge: 'beat', how: 'Listen to Igbin’s drum beat, then tap the pads in the same order. Junior needs 3 rounds, Explorer needs 4.' }
+];
+const DIFF = ['', 'Easy', 'Medium'], CATS = ['Adventure', 'Words', 'Music'];
+const OBJ = { welcome: 'Meet Igbin and hear about the missing drum.', explore: 'Find all 3 clues in the exhibition hall.', listen: 'Look at the Edo words. You will need them next.', play: 'Tap the bubble that matches the Edo word.', solve: 'Use the clues to decide who has the drum.', drum: 'Copy the drum beat to open the door.', discover: 'See what happened to the drum.', keeper: 'Listen to every card from the Storykeeper.' };
+const HINT = { welcome: 'Tap Read aloud to hear the story, then Let’s go!', explore: 'Tap each picture. A ✔ shows the clues you found. Find all 3 to go on.', listen: 'Say each word out loud. The pictures help you remember.', play: 'Wait for the word, then tap the bubble that matches it before it floats away.', solve: 'Think about the note and the drumsticks. Was anything else taken?', drum: 'Watch the pads light up, then tap them in the same order. You can try again.', discover: 'Tap the button to carry on.', keeper: 'Tap Next to read the next card.' };
+const STEPN = { welcome: 'Start of the mission', explore: 'Searching the hall', listen: 'Learning the words', play: 'Word Catch', solve: 'Solving the mystery', drum: 'Rhythm Lock', discover: 'Found the drum', keeper: 'With the Storykeeper' };
+const TUT = [['Pick your path', 'Choose Junior (ages 3–7) or Explorer (ages 8–15). A grown-up can change it any time in Me.'], ['Solve the mystery', 'Search for clues, learn Edo words and help Igbin find the royal drum.'], ['Stop any time', 'Tap Pause. Your mission is saved, and Continue brings you back.'], ['Collect badges', 'Finish games to earn points and badges in Rewards.']];
+const VOL = [0, .12, .3, .6], SVOL = [0, .25, .5, 1];
+function tutDlg(i){ overlay(`<h2>${TUT[i][0]}</h2><p>${TUT[i][1]}</p><p class="small">${i + 1} of ${TUT.length}</p><button class="btn" data-act="tut" data-v="${i + 1}">${i === TUT.length - 1 ? 'Done' : 'Next'}</button><button class="btn alt" data-act="tut" data-v="end">Skip</button>`); }
+function gcards(){
+  const fav = jget('fav', []), sv = jget('save', null), bd = badges(), q = (S.q || '').trim().toLowerCase();
+  let l = GAMES.filter(g => (S.gf !== 'fav' || fav.includes(g.id)) && (!S.gc || S.gc === g.cat) && (!q || (g.t + ' ' + g.d + ' ' + g.cat).toLowerCase().includes(q)));
+  if (S.gs === 'easy') l = l.slice().sort((a, b) => a.diff - b.diff); else if (S.gs === 'az') l = l.slice().sort((a, b) => a.t.localeCompare(b.t));
+  return l.map(g => `<div class="card"><div class="thumb" style="background-image:url(${gimg(g)})" role="img" aria-label="${g.t}"></div><h2>${g.t}${bd.includes(g.badge) ? ' ✔' : ''}</h2><p>${g.d}</p>
+    <p><span class="tag">${g.cat}</span> <span class="tag">${DIFF[g.diff]}</span> <span class="tag">${g.age}</span></p>
+    <div class="row"><button class="btn" data-act="gplay" data-v="${g.id}">Play Now</button>${g.id === 'mission' && sv && sv.step ? '<button class="btn alt" data-act="cont">Continue</button>' : ''}<button class="btn alt" data-act="gd" data-v="${g.id}">Details</button><button class="btn alt" data-act="fav" data-v="${g.id}" aria-pressed="${fav.includes(g.id)}">${fav.includes(g.id) ? LI.heartOn + ' Saved' : LI.heart + ' Favourite'}</button></div></div>`).join('')
+    || `<p>${S.gf === 'fav' && !fav.length ? 'No favourites yet. Tap Favourite on a game to keep it here.' : 'No games match. Try a different search or filter.'}</p>`;
+}
+let MU = null, MI = 0;
+function musicTick(){
+  if (!ST.music || document.hidden || S.paused || !AC || AC.state !== 'running') return;
+  try { const f = [262, 294, 330, 392, 440][[0, 2, 4, 2, 1, 3, 4, 3][MI++ % 8]], o = AC.createOscillator(), g = AC.createGain(), v = VOL[ST.mv];
+    o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(v, AC.currentTime); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + .9);
+    o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + .9); } catch (e) {}
+}
+function musicSync(){
+  if (ST.music && ST.mv) {
+    try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {}
+    if (!MU) MU = setInterval(musicTick, 700);
+  } else if (MU) { clearInterval(MU); MU = null; }
+}
+
 function speak(t){
   if (!('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
@@ -254,48 +334,74 @@ function go(step){
 
 const view = {
   games(){
-    const lv = S.level || 'junior', fav = jget('fav', []), sv = jget('save', null), bd = badges();
-    const list = [
-      { id: 'mission', t: 'The Missing Royal Drum', d: 'A mission with clues, Edo words and a rhythm lock.', sc: 6, done: bd.includes('drum') },
-      { id: 'catch', t: 'Word Catch', d: 'Catch the bubble that matches the Edo word.', sc: 8, done: bd.includes('catch') },
-      { id: 'drum', t: 'Rhythm Lock', d: 'Copy the drum beat to open the door.', sc: 2, done: bd.includes('beat') }
-    ].filter(g => S.gf !== 'fav' || fav.includes(g.id));
+    const lv = S.level || 'junior', B = (a, v, t, on) => `<button class="opt" data-act="${a}" data-v="${v}" aria-pressed="${on}">${t}</button>`;
     return `<h1>Games</h1>
     <div class="row"><button class="opt" data-act="lv" data-v="junior" aria-pressed="${lv === 'junior'}">Junior<br><span class="small">ages 3–7</span></button><button class="opt" data-act="lv" data-v="explorer" aria-pressed="${lv === 'explorer'}">Explorer<br><span class="small">ages 8–15</span></button></div>
-    <div class="row"><button class="opt" data-act="gf" data-v="all" aria-pressed="${S.gf !== 'fav'}">All games</button><button class="opt" data-act="gf" data-v="fav" aria-pressed="${S.gf === 'fav'}">Favourites</button></div>
-    ${list.map(g => `<div class="card"><div class="thumb" style="background-image:url(/art/scene-${g.sc}.jpg)" role="img" aria-label="${g.t}"></div><h2>${g.t}${g.done ? ' ✔' : ''}</h2><p>${g.d}</p>
-    <div class="row"><button class="btn" data-act="gplay" data-v="${g.id}">Play Now</button>${g.id === 'mission' && sv && sv.step ? '<button class="btn alt" data-act="cont">Continue</button>' : ''}<button class="btn alt" data-act="fav" data-v="${g.id}" aria-pressed="${fav.includes(g.id)}">${fav.includes(g.id) ? LI.heartOn + ' Saved' : LI.heart + ' Favourite'}</button></div></div>`).join('')}
-    ${list.length ? '' : '<p>No favourites yet. Tap Favourite on a game to keep it here.</p>'}`;
+    <label for="gq"><b>Search</b></label><input id="gq" type="search" autocomplete="off" placeholder="Search games" value="${esc(S.q || '')}">
+    <div class="row">${B('gf', 'all', 'All games', S.gf !== 'fav')}${B('gf', 'fav', 'Favourites', S.gf === 'fav')}</div>
+    <div class="row">${B('gc', '', 'Any type', !S.gc)}${CATS.map(c => B('gc', c, c, S.gc === c)).join('')}</div>
+    <div class="row"><span class="small">Sort:</span>${B('gs', 'az', 'A–Z', S.gs === 'az')}${B('gs', 'easy', 'Easiest first', S.gs === 'easy')}</div>
+    <div id="glist">${gcards()}</div>
+    <button class="btn alt" data-act="nav" data-v="saves">Saved Games</button>`;
+  },
+  gdetail(){
+    const g = GAMES.find(x => x.id === S.gd) || GAMES[0], fav = jget('fav', []), b = BADGES.find(x => x.id === g.badge);
+    return `<div class="thumb tall" style="background-image:url(${gimg(g)})" role="img" aria-label="${g.t}"></div><h1>${g.t}</h1>
+    <p><span class="tag">${g.cat}</span> <span class="tag">${DIFF[g.diff]}</span> <span class="tag">${g.age}</span></p><p>${g.d}</p>
+    <div class="card"><h2>How to Play</h2><p>${g.how}</p></div>
+    <div class="card"><h2>Badge to earn</h2><p>${b.t}: ${b.d}</p></div>
+    <button class="btn" data-act="gplay" data-v="${g.id}">Play Now</button>
+    <button class="btn alt" data-act="fav" data-v="${g.id}" aria-pressed="${fav.includes(g.id)}">${fav.includes(g.id) ? LI.heartOn + ' Saved' : LI.heart + ' Favourite'}</button>
+    <button class="btn alt" data-act="nav" data-v="games">Back to Games</button>`;
+  },
+  saves(){
+    const sv = jget('save', null), has = sv && sv.step;
+    return `<h1>Saved Games</h1>${has ? `<div class="card"><h2>The Missing Royal Drum</h2><p>${sv.level === 'junior' ? 'Junior' : 'Explorer'} · ${STEPN[sv.step] || 'In progress'}</p>
+    <div class="row"><button class="btn" data-act="cont">Continue</button><button class="btn alt" data-act="delsave">Delete Save</button></div></div>` : '<p>No saved games yet. Start the mission and tap Pause, then Quit and save.</p>'}
+    <p class="small">Saves stay on this device only.</p><button class="btn alt" data-act="nav" data-v="games">Back to Games</button>`;
+  },
+  learn(){
+    const cs = keeperCards().filter(c => c.kind !== 'fiction');
+    return `<h1>Learn</h1><h2>Language</h2><p class="small">Edo words from the mission. Spellings are drafts until a fluent reviewer approves them.</p>
+    <div class="grid">${C.words.map(w => `<div class="card"><div class="ic" aria-hidden="true">${icon(w.icon)}</div><h2>${esc(w.edo)}</h2><p>${esc(w.en)}</p>${w.review === 'reviewed' ? '<span class="tag">✔ reviewed</span>' : '<span class="tag">draft spelling</span>'}
+    <button class="btn alt" data-act="audio" data-v="${w.id}" ${w.audio ? '' : 'disabled'}>${w.audio ? 'Hear it' : 'Recording coming soon'}</button></div>`).join('')}</div>
+    <h2>History &amp; Heritage</h2><p class="small">Cards from the Storykeeper. ${S.level === 'explorer' ? '' : 'Pick Explorer in Me to see more.'}</p>
+    ${cs.map(c => `<div class="card"><span class="tag">${KIND[c.kind]}</span>${c.review === 'pending' ? ' <span class="tag">draft, waiting for review</span>' : ''}<p>${esc(c.text)}</p>${S.level !== 'explorer' ? readBtn(c.text) : ''}</div>`).join('') || '<p>Nothing here yet.</p>'}`;
   },
   rewards(){
     const b = badges();
     return `<h1>Rewards</h1><div class="card"><h2>★ ${pts()} points</h2><p class="small">Points are added each time you finish a game.</p></div>
-    <h2>My badges</h2><div class="grid">${BADGES.map(x => `<div class="card ${b.includes(x.id) ? 'found' : ''}"><div class="ic ${b.includes(x.id) ? '' : 'locked'}" aria-hidden="true">${ART.badge()}</div><h2>${x.t}</h2><p class="small">${x.d}</p><span class="tag">${b.includes(x.id) ? 'Earned' : 'Not yet'}</span></div>`).join('')}</div>`;
+    <h2>My badges</h2><div class="grid">${BADGES.map(x => `<div class="card ${b.includes(x.id) ? 'found' : ''}"><div class="ic ${b.includes(x.id) ? '' : 'locked'}" aria-hidden="true">${badgeArt(x.id)}</div><h2>${x.t}</h2><p class="small">${x.d}</p><span class="tag">${b.includes(x.id) ? 'Earned' : 'Not yet'}</span></div>`).join('')}</div>`;
   },
   profile(){
     const P = prof(), st = jget('stats', { missions: 0 }), lv = S.level || 'junior';
     return `<h1>My Profile</h1>
-    <div class="card"><div class="avatar" style="background-image:url(/art/scene-${avOf(P.av)[2]}.jpg)" role="img" aria-label="${avOf(P.av)[1]}"></div>
+    <div class="card"><div class="avatar${avCls(avOf(P.av))}" style="background-image:url(${avUrl(avOf(P.av))})" role="img" aria-label="${avOf(P.av)[1]}"></div>
     <label for="nick"><b>Nickname</b></label><input id="nick" maxlength="14" autocomplete="off" value="${esc(P.name)}">
     <p class="small">Use a nickname, never a real full name. It stays on this device.</p>
     <button class="btn" data-act="savenick">Save nickname</button>
-    <h2>My avatar</h2><p class="small">Pick a place from the Edo story.</p><div class="grid avs">${AVS.map(a => `<button class="opt av" style="background-image:url(/art/scene-${a[2]}.jpg)" data-act="av" data-v="${a[0]}" aria-label="Avatar: ${a[1]}" aria-pressed="${a[0] === P.av}"></button>`).join('')}</div></div>
+    <h2>My avatar</h2><p class="small">Pick a friend or a place from the Edo story.</p><div class="grid avs">${AVS.map(a => `<button class="opt av${avCls(a)}" style="background-image:url(${avUrl(a)})" data-act="av" data-v="${a[0]}" aria-label="Avatar: ${a[1]}" aria-pressed="${a[0] === P.av}"></button>`).join('')}</div></div>
     <div class="card"><h2>My level</h2><div class="row"><button class="opt" data-act="lv" data-v="junior" aria-pressed="${lv === 'junior'}">Junior</button><button class="opt" data-act="lv" data-v="explorer" aria-pressed="${lv === 'explorer'}">Explorer</button></div>
     <h2>My statistics</h2><p>Missions finished: ${st.missions}<br>Badges: ${badges().length} of ${BADGES.length}<br>Points: ${pts()}</p></div>
-    <button class="btn alt" data-act="parent">Parent Area</button>`;
+    <button class="btn alt" data-act="nav" data-v="history">Game History</button><button class="btn alt" data-act="nav" data-v="saves">Saved Games</button><button class="btn alt" data-act="parent">Parent Area</button>`;
   },
   settings(){
     const T = (k, t) => `<button class="opt" data-act="tog" data-v="${k}" aria-pressed="${ST[k]}">${t}: ${ST[k] ? 'On' : 'Off'}</button>`;
-    return `<h1>Settings</h1>${T('snd', 'Sound effects')}${T('calm', 'Reduced motion')}${T('bg', 'Background pictures')}
+    const LV = ['Off', 'Low', 'Medium', 'High'], VB = k => `<div class="row">${LV.map((t, i) => `<button class="opt" data-act="vol" data-v="${k}:${i}" aria-pressed="${ST[k] === i}">${t}</button>`).join('')}</div>`;
+    return `<h1>Settings</h1>${T('snd', 'Sound effects')}<div class="card"><h2>Sound volume</h2>${VB('sv')}</div>${T('music', 'Background music')}<div class="card"><h2>Music volume</h2>${VB('mv')}</div>${T('calm', 'Reduced motion')}${T('bg', 'Background pictures')}
     <div class="card"><h2>Text size</h2><div class="row">${[[1, 'Normal'], [1.2, 'Large'], [1.4, 'Extra large']].map(([v, t]) => `<button class="opt" data-act="ts" data-v="${v}" aria-pressed="${ST.ts === v}">${t}</button>`).join('')}</div></div>
-    <button class="btn alt" data-act="resetset">Reset Settings</button>`;
+    <button class="btn alt" data-act="fs">Full Screen</button><button class="btn alt" data-act="resetset">Reset Settings</button>`;
   },
   help(){
     return `<h1>Help</h1>
     <div class="card"><h2>How to play</h2><p><b>Games</b> has the mission and two quick games. In the mission, find clues, learn Edo words, catch the right bubble and copy the drum beat.</p><p>Tap <b>Pause</b> at any time. <b>Quit and save</b> lets you carry on later with <b>Continue</b>.</p></div>
     <div class="card"><h2>Controls</h2><p>Tap or click the buttons. With a keyboard, use Tab and Enter, and press Esc to pause.</p></div>
+    <div class="card"><h2>FAQ</h2><p><b>Do I need an account?</b><br>No. Everything stays on this device.</p><p><b>Where did my progress go?</b><br>Progress lives in this browser. Clearing site data or Reset all progress removes it.</p><p><b>Why do words say “draft”?</b><br>A fluent Edo speaker has not approved them yet.</p><p><b>Can I play offline?</b><br>Yes, after one visit with a connection.</p></div>
+    <div class="card"><h2>Terms</h2><p class="small">Draft: needs legal review before launch. Igbins is for learning and fun. Stories marked “made up” are fiction. Grown-ups choose the level and play-time limit in the Parent Area.</p></div>
+    <div class="card"><h2>Privacy Policy</h2><p class="small">Draft: needs legal review before launch. No accounts, no chat, no ads and no tracking. Nickname, badges, points and saved games stay on this device. The grown-up area only changes settings on this device.</p></div>
+    <div class="card"><h2>Tutorial</h2><button class="btn alt" data-act="tutorial">${store.get('tut') ? 'Replay Tutorial' : 'Tutorial'}</button></div>
     <div class="card"><h2>Privacy</h2><p>There are no accounts, no chat and no tracking. Your nickname, badges and saved mission stay on this device.</p></div>
-    <div class="card"><h2>About</h2><p class="small">Igbins preview 0.3. The Edo words and history notes are drafts until a reviewer approves them.</p></div>`;
+    <div class="card"><h2>About</h2><p class="small">Igbins preview 0.5. The Edo words and history notes are drafts until a reviewer approves them.</p></div>`;
   },
   parent(){
     const P = prof(), st = jget('stats', { missions: 0 }), lv = S.level || 'junior';
@@ -307,14 +413,16 @@ const view = {
   },
   home(){
     const badge = badges().includes('drum'), sv = jget('save', null);
-    return `<div class="thumb tall" style="background-image:url(/art/scene-4.jpg)" role="img" aria-label="An Edo town at sunset"></div>
-    <h1>Igbins</h1><p>Play, speak &amp; discover Edo with Igbin the leopard.</p>
+    return `<div class="thumb tall" style="background-image:url(/img/brand/loading.webp)" role="img" aria-label="The four Igbins friends looking over an Edo-inspired valley"></div>
+    <img class="brandlogo" src="/img/brand/logo.webp" alt="" width="260" height="195"><h1 class="sr">Igbins</h1><p>Play, speak &amp; discover Edo with Igbin the leopard.</p>
     ${sv && sv.step ? '<button class="btn alt" data-act="cont">Continue your mission</button>' : ''}
     <button class="btn" data-act="level" data-v="junior">Igbins Junior<br><span class="small">ages 3–7</span></button>
     <button class="btn" data-act="level" data-v="explorer">Igbins Explorer<br><span class="small">ages 8–15</span></button>
     <p class="small">Grown-ups: pick by ability, not only age. An older beginner can use Junior.</p>
     ${C.words.some(w => w.review !== 'reviewed') || C.story.keeper.cards.some(c => c.review === 'pending') ? '<div class="banner">Preview: the Edo words and history notes are drafts waiting for review by a fluent speaker and a history reviewer. Recordings are coming.</div>' : ''}
-    <div class="card"><h2>My Collection</h2>${badge ? '<span class="ic inl">' + ART.badge() + '</span> Drum Finder' : '<span class="small">Finish the mission to earn your first badge.</span>'}<button class="btn alt" data-act="nav" data-v="rewards">All rewards</button></div>`;
+    <div class="card"><h2>Meet the friends</h2><div class="team">${CHARS.map(c => `<figure><img src="${c[2]}" alt="${c[1]}" loading="lazy"><figcaption>${c[1].replace("The ", "")}</figcaption></figure>`).join("")}</div></div>
+    <div class="card"><h2>My Collection</h2>${badge ? '<span class="ic inl">' + badgeArt('drum') + '</span> Drum Finder' : '<span class="small">Finish the mission to earn your first badge.</span>'}<button class="btn alt" data-act="nav" data-v="rewards">All rewards</button></div>
+    <button class="btn alt" data-act="nav" data-v="notifs">What’s New${unread()}</button>`;
   },
   welcome(){
     return `<div class="igbin" aria-hidden="true">${ART.igbin()}</div><h1>${esc(C.story.title)}</h1>
@@ -361,14 +469,14 @@ const view = {
   },
   keeper(){
     const cs = keeperCards(), c = cs[S.ki], last = S.ki === cs.length - 1;
-    return `<div class="igbin" aria-hidden="true">${ART.keeper()}</div><h2>${esc(C.story.keeper.name)}</h2>
+    return `<div class="igbin char" aria-hidden="true"><img src="/img/characters/wise-guide.webp" alt=""></div><h2>${esc(C.story.keeper.name)}</h2>
     <div class="card"><span class="tag">${KIND[c.kind]}</span>${c.review === 'pending' ? ' <span class="tag">draft, waiting for review</span>' : ''}<p>${esc(c.text)}</p></div>
     ${S.level === 'junior' ? readBtn(c.text) : ''}
     <p class="small">${S.ki + 1} of ${cs.length}</p>
     <button class="btn" data-act="kn">${last ? 'Get my badge' : 'Next'}</button>`;
   },
   reward(){
-    return `<div class="igbin" aria-hidden="true">${ART.badge()}</div><h1>Drum Finder!</h1><p>You earned your first Igbins badge and learned ${words().length} Edo words.</p>
+    return `<div class="igbin badgeimg" aria-hidden="true">${BIMG.drum ? `<img src="${BIMG.drum}" alt="">` : ART.badge()}</div><h1>Drum Finder!</h1><p>You earned your first Igbins badge and learned ${words().length} Edo words.</p>
     <button class="btn" data-act="next">Back to start</button>`;
   }
 };
@@ -423,10 +531,10 @@ function startCatch(){
 // Game 2: copy the drum beat to open the door
 let AC;
 function beep(i){
-  if (!ST.snd) return;
+  if (!ST.snd || !SVOL[ST.sv]) return;
   try { AC = AC || new (window.AudioContext || window.webkitAudioContext)();
     const o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle'; o.frequency.value = [110, 147, 196][i];
-    g.gain.setValueAtTime(.5, AC.currentTime); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + .35);
+    g.gain.setValueAtTime(.5 * SVOL[ST.sv], AC.currentTime); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + .35);
     o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + .35); } catch (e) {}
 }
 const padsOn = on => document.querySelectorAll('.pad').forEach(p => p.disabled = !on);
@@ -471,6 +579,7 @@ function resumeGame(){
   else if (G && G.won) next();
   else if (D) { if (D.round >= (S.level === 'junior' ? 3 : 4)) next(); else drumPlay(); }
 }
+function gameHold(){ if (S.step === 'play' || S.step === 'drum') pauseGame(); }
 function pauseDlg(){
   overlay(`<h2>Paused</h2><button class="btn" data-act="resume">Resume</button><button class="btn alt" data-act="restart">Restart</button><button class="btn alt" data-act="tog" data-v="snd">Sound: ${ST.snd ? 'On' : 'Off'}</button><button class="btn alt" data-act="quit">${S.solo ? 'Quit' : 'Quit and save'}</button>`);
 }
@@ -481,13 +590,30 @@ function showBreak(){
 
 const acts = {
   nav(v){ go(v); },
+  claim(v){ const c = CH.find(x => x.k === v), i = chInfo(c); if (!i.done || i.claimed) return; const cl = jget('claims', {}); cl[i.key] = 1; jset('claims', cl); store.set('pts', pts() + c.p); logRH(c.t, c.p); render(); toast('+' + c.p + ' points!'); },
+  nread(v){ const r = jget('nread', []); if (!r.includes(v)) jset('nread', [...r, v]); render(); },
+  nall(){ jset('nread', NEWS.map(x => x.id)); render(); },
+  nclr(){ jset('nclr', NEWS.map(x => x.id)); render(); },
+  fs(){ try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} },
+  gc(v){ S.gc = v || null; render(); },
+  gs(v){ S.gs = S.gs === v ? null : v; render(); },
+  gd(v){ S.gd = v; go('gdetail'); },
+  delsave(){ overlay('<h2>Delete this saved game?</h2><p>The mission will start from the beginning next time.</p><button class="btn" data-act="dodel">Yes, delete</button><button class="btn alt" data-act="close">Cancel</button>'); },
+  dodel(){ store.set('save', ''); closeOv(); render(); toast('Save deleted'); },
+  vol(v){ const [k, i] = v.split(':'); ST[k] = +i; jset('set', ST); musicSync(); render(); },
+  tutorial(){ tutDlg(0); },
+  tut(v){ if (v === 'end' || +v >= TUT.length) { closeOv(); store.set('tut', '1'); } else tutDlg(+v); },
+  obj(){ gameHold(); overlay(`<h2>Objectives</h2><p>${OBJ[S.step] || ''}</p><button class="btn" data-act="hclose">Close</button>`); },
+  hint(){ gameHold(); overlay(`<h2>Hint</h2><p>${HINT[S.step] || ''}</p><button class="btn" data-act="hclose">Close</button>`); },
+  hclose(){ if (S.step === 'play' || S.step === 'drum') resumeGame(); else closeOv(); },
+
   cont(){ const sv = jget('save', null); if (!sv || !sv.step) return; S.level = sv.level; store.set('level', sv.level); go(sv.step); },
   pause(){ pauseGame(); pauseDlg(); },
   resume(){ resumeGame(); },
   restart(){ go(S.step); },
   quit(){ const solo = S.solo; go(solo ? 'games' : 'home'); if (!solo) toast('Progress saved'); },
   close(){ closeOv(); if (S.brk) showBreak(); },
-  tog(v){ ST[v] = !ST[v]; jset('set', ST); applySet(); if (S.paused) pauseDlg(); else render(); },
+  tog(v){ ST[v] = !ST[v]; jset('set', ST); applySet(); musicSync(); if (S.paused) pauseDlg(); else render(); },
   ts(v){ ST.ts = +v; jset('set', ST); applySet(); render(); },
   tl(v){ ST.tl = +v; used = 0; jset('set', ST); render(); },
   resetset(){ ST = Object.assign({}, DEF, { tl: ST.tl }); jset('set', ST); applySet(); render(); toast('Settings reset'); },
@@ -496,11 +622,11 @@ const acts = {
   lv(v){ S.level = v; store.set('level', v); render(); },
   fav(v){ const f = jget('fav', []); jset('fav', f.includes(v) ? f.filter(x => x !== v) : [...f, v]); render(); },
   gf(v){ S.gf = v; render(); },
-  gplay(v){ S.level = S.level || 'junior'; store.set('level', S.level); if (v === 'mission') { S.solo = null; go('welcome'); } else { S.solo = v === 'catch' ? 'play' : 'drum'; go(S.solo); } },
+  gplay(v){ logPlay(v); S.level = S.level || 'junior'; store.set('level', S.level); if (v === 'mission') { S.solo = null; go('welcome'); } else { S.solo = v === 'catch' ? 'play' : 'drum'; go(S.solo); } },
   parent(){ parentCheck(() => go('parent')); },
   pcok(){ if (+$('#pa').value === PC.a * PC.b) { const cb = PC.cb; closeOv(); cb(); } else $('#pe').textContent = 'Not quite. Try again.'; },
   resetall(){ overlay('<h2>Reset all progress?</h2><p>Badges, points, favourites and the saved mission will be deleted from this device.</p><button class="btn" data-act="doreset">Yes, reset</button><button class="btn alt" data-act="close">Cancel</button>'); },
-  doreset(){ ['badges', 'pts', 'stats', 'save', 'fav', 'badge:drum'].forEach(k => store.set(k, '')); closeOv(); render(); toast('Progress reset'); },
+  doreset(){ ['badges', 'pts', 'stats', 'save', 'fav', 'badge:drum', 'hist', 'rh', 'claims', 'nread', 'nclr'].forEach(k => store.set(k, '')); closeOv(); render(); toast('Progress reset'); },
   brkcont(){ parentCheck(() => { used = 0; S.brk = false; resumeGame(); }); },
   brkhome(){ S.brk = false; used = 0; go('home'); },
   level(v){ S.level = v; store.set('level', v); go('welcome'); },
@@ -517,27 +643,39 @@ const acts = {
   audio(v){ const w = C.words.find(x => x.id === v); if (w && w.audio) new Audio(w.audio).play(); }
 };
 
-const SCENES = { games: 4, rewards: 1, profile: 2, settings: 4, help: 6, parent: 3, home: 4, welcome: 2, explore: 8, listen: 6, play: 1, solve: 3, drum: 7, discover: 5, keeper: 2, reward: 1 };
+view.rewards0 = view.rewards;
+view.rewards = () => view.rewards0() + `<h2>Challenges</h2>${CH.map(c => { const i = chInfo(c); return `<div class="card ${i.claimed ? 'found' : ''}"><h2>${c.t}</h2><p>${c.d} (${i.cnt} of ${c.n})</p><button class="btn" data-act="claim" data-v="${c.k}" ${i.done && !i.claimed ? '' : 'disabled'}>${i.claimed ? 'Claimed' : 'Claim ' + c.p + ' points'}</button></div>`; }).join('')}
+  <p class="small">Completed challenges: ${Object.keys(jget('claims', {})).length}</p>
+  <h2>Reward History</h2>${jget('rh', []).slice(0, 10).map(r => `<p class="small">${fmt(r.ts)} · ${esc(r.t)} · +${r.p}</p>`).join('') || '<p class="small">Nothing yet.</p>'}`;
+view.notifs = () => { const r = jget('nread', []), c = jget('nclr', []), l = NEWS.filter(x => !c.includes(x.id));
+  return `<h1>What’s New</h1>${l.map(x => `<div class="card"><h2>${x.t}${r.includes(x.id) ? '' : ' •'}</h2><p>${x.d}</p>${r.includes(x.id) ? '' : `<button class="btn alt" data-act="nread" data-v="${x.id}">Mark as Read</button>`}</div>`).join('') || '<p>No messages.</p>'}
+  ${l.length ? '<div class="row"><button class="btn alt" data-act="nall">Mark all as read</button><button class="btn alt" data-act="nclr">Clear All</button></div>' : ''}<button class="btn" data-act="nav" data-v="home">Home</button>`; };
+view.history = () => { const h = jget('hist', []);
+  return `<h1>Game History</h1>${h.slice(0, 20).map(x => `<p>${(GAMES.find(g => g.id === x.id) || { t: x.id }).t} <span class="small">· ${fmt(x.ts)}</span></p>`).join('') || '<p>No games played yet.</p>'}<p class="small">Stored on this device only.</p><button class="btn" data-act="nav" data-v="profile">Back</button>`; };
+
+const SCENES = { notifs: 4, history: 4, gdetail: 4, saves: 4, learn: 6, games: 4, rewards: 1, profile: 2, settings: 4, help: 6, parent: 3, home: 4, welcome: 2, explore: 8, listen: 6, play: 1, solve: 3, drum: 7, discover: 5, keeper: 2, reward: 1 };
 function scene(){
   const el = $('#scene i'), u = `url(/art/scene-${SCENES[S.step] || 4}.jpg)`;
   if (el.dataset.u !== u) { el.dataset.u = u; el.style.backgroundImage = u; }
 }
 function render(){
-  $('#hlogo').innerHTML = '<svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#22d3ee"/><text x="15" y="21.5" text-anchor="middle" font-size="18" font-weight="700" font-family="sans-serif" fill="#0b1020">I</text></svg>';
+  $('#hlogo').innerHTML = '<img src="/icon-192.png" alt="" width="30" height="30">';
   $('#hpause').innerHTML = LI.pause + ' Pause'; $('#hhelp').innerHTML = LI.help; $('#hset').innerHTML = LI.gear;
   scene();
   const inFlow = !!(FLOW[S.level] && FLOW[S.level].includes(S.step) && S.step !== 'reward'), nav = SCREENS.includes(S.step);
   $('#lvl').textContent = inFlow ? (S.level === 'junior' ? 'Junior' : 'Explorer') : '';
   $('#hpause').hidden = !inFlow; $('#hhelp').hidden = inFlow; $('#hset').hidden = inFlow;
   document.body.classList.toggle('hasnav', nav); $('#nav').hidden = !nav;
-  if (nav) $('#nav').innerHTML = [['home', 'Home', LI.home], ['games', 'Games', LI.games], ['rewards', 'Rewards', LI.rewards], ['profile', 'Me', LI.me]]
-    .map(([id, t, i]) => `<button data-act="nav" data-v="${id}" ${S.step === id || (id === 'profile' && S.step === 'parent') ? 'aria-current="page"' : ''}><span aria-hidden="true">${i}</span>${t}</button>`).join('');
-  app.innerHTML = view[S.step]();
+  if (nav) $('#nav').innerHTML = [['home', 'Home', LI.home], ['games', 'Games', LI.games], ['learn', 'Learn', LI.learn], ['rewards', 'Rewards', LI.rewards], ['profile', 'Me', LI.me]]
+    .map(([id, t, i]) => `<button data-act="nav" data-v="${id}" ${S.step === id || (id === 'profile' && ['parent', 'saves', 'history'].includes(S.step)) || (id === 'home' && S.step === 'notifs') || (id === 'games' && S.step === 'gdetail') ? 'aria-current="page"' : ''}><span aria-hidden="true">${i}</span>${t}</button>`).join('');
+  app.innerHTML = view[S.step]() + (inFlow && OBJ[S.step] ? '<div class="row"><button class="btn alt" data-act="obj">Objectives</button><button class="btn alt" data-act="hint">Hint</button></div>' : '');
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
   if (b && !b.disabled) acts[b.dataset.act](b.dataset.v);
 });
+document.addEventListener('input', e => { if (e.target.id === 'gq') { S.q = e.target.value; const l = $('#glist'); if (l) l.innerHTML = gcards(); } });
+addEventListener('click', musicSync);
 addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if ($('#ov')) { if (S.paused && !S.brk) resumeGame(); else if (!S.brk) closeOv(); }
@@ -548,8 +686,12 @@ const syncOnline = () => { $('#off').hidden = navigator.onLine; };
 addEventListener('online', syncOnline); addEventListener('offline', syncOnline); syncOnline();
 
 applySet();
-fetch('/content.json').then(r => r.json()).then(j => { C = j; render(); })
-  .catch(() => { app.textContent = 'Could not load. Please check your connection and try again.'; });
+const splash = $('#splash'), t0 = Date.now();
+let sp = false; try { sp = !sessionStorage.getItem('igsplash'); sessionStorage.setItem('igsplash', '1'); } catch (e) {}
+if (sp) splash.hidden = false;
+const hideSplash = cb => setTimeout(() => { splash.style.opacity = 0; setTimeout(() => { splash.hidden = true; if (cb) cb(); }, sp ? 500 : 0); }, sp ? Math.max(0, 1500 - (Date.now() - t0)) : 0);
+fetch('/content.json').then(r => r.json()).then(j => { C = j; render(); musicSync(); hideSplash(() => { if (!store.get('tut')) tutDlg(0); }); })
+  .catch(() => { app.textContent = 'Could not load. Please check your connection and try again.'; hideSplash(); });
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 </script>
 </body>

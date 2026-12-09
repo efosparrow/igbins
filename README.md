@@ -43,3 +43,36 @@ Neon multi-colour theme: a theme layer at the end of the CSS in `public/index.ht
 Not built: leaderboards, store, notifications, cloud sync, downloads manager, language lessons. Bumped `CACHE` to `igbins-v7`.
 
 To add a game: add an entry in `view.games` and a step in `go()`/`acts.gplay`; `pauseGame`/`resumeGame` handle pausing.
+
+## v0.4 additions (Stage 1 gaps)
+All in `public/index.html`, on-device, no new dependencies. Cache is now `igbins-v10`.
+- **Games:** search box, type filter (Adventure / Words / Music), sort (A–Z, Easiest first), and a **Details** screen per game with How to Play, difficulty, age and the badge it earns. Game data is the `GAMES` list.
+- **In-mission help:** **Objectives** and **Hint** buttons under every mission step and mini-game (`OBJ`, `HINT`). Games pause while they are open.
+- **Settings:** background music (simple on-device notes, no audio files), music volume and sound volume (Off / Low / Medium / High).
+- **Tutorial:** shown once on first visit; **Tutorial / Replay Tutorial** in Help (`TUT`).
+- **Saved Games:** list with Continue and **Delete Save** (from Games and Me).
+- **Learn** (new nav tab): Language (the five draft Edo words) and History & Heritage (Storykeeper cards, drafts labelled).
+Still not built: Age Groups filter, change difficulty, notifications, daily challenges, leaderboard, downloads manager, FAQ, Report Issue, Contact, Terms, admin CMS for games, and the other checklist sections (Adventure, Entertainment, Creative Studio, Challenge Arena, Explore the World).
+
+## v0.5 additions
+Cache `igbins-v11`. All on-device.
+- **What's New:** in-app messages (`NEWS`) with Mark as Read, Mark all and Clear All; unread count on Home.
+- **Challenges:** Daily (play 2 games) and Weekly (play 5 games) in Rewards, with Claim, completed count and Reward History (`CH`).
+- **Game History** (from Me) lists recent plays.
+- **Help:** FAQ, Terms and Privacy Policy (both DRAFT, need legal review before launch).
+- **Settings:** Full Screen button.
+Needs a decision or a backend, so not built: Report Issue / Contact (needs an email or inbox), notifications that arrive when the app is closed, cloud sync, admin CMS for games, leaderboard (children's safety), store (you chose to skip), accounts/login (by design).
+
+## v0.8 art wiring
+Cache `igbins-v12`. See `ASSETS.md` for the full list of images, their status and the notes for the cultural reviewer. Full-size originals are in `art-originals/` (not served).
+- **App icon:** `public/icon-192.png`, `icon-512.png`, `apple-touch-icon.png`, `favicon-32.png` (manifest and head updated; `icon.svg` kept as a fallback).
+- **Logo:** `public/img/brand/logo.webp` on Home (the page keeps a hidden `h1`). The header uses the app icon.
+- **Loading screen:** `#splash` shows `img/brand/loading.webp`, the logo and a progress bar once per browser session (about 1.5 s, no animation when Reduce motion is on). Phones in portrait show the picture letterboxed so all four friends are visible. Home also uses it as the hero picture.
+- **Characters:** `public/img/characters/` (explorer, inventor, wise-guide, trickster). They appear in Home "Meet the friends", as profile avatar choices (the Explorer is the default avatar), and the Wise Guide is the Storykeeper's picture. Edit `CHARS` in `index.html` to change them.
+- **Badges:** `public/img/rewards/badge-explorer.webp` is used for Drum Finder and `badge-language.webp` for Word Catcher (`BIMG` in `index.html`). Beat Keeper and Story Listener still use the old drawn badge until their art exists. Swap Drum Finder to the royal-drum badge (prompt 57) when it is made.
+- **Game covers:** add `img: '/img/...'` to a game in `GAMES` to override its backdrop picture. The mission uses `missing-royal-drum-cover.webp`.
+- **Not wired yet:** `img/brand/welcome.webp` (placeholder in the wrong 2D style, to be regenerated). The mission still has Igbin the leopard as narrator; the Explorer is a different character, so decide whether they should be the same.
+- The older README line that the Storykeeper picture is not AI art no longer applies. All art is AI-generated; confirm approval and licence before launch.
+- The server now sends the right content type for `.webp`, `.jpg` and `.jpeg`.
+
+- The prompt library with progress and next steps is in `docs/Igbins_Image_Generation_Prompt_Library.docx`.

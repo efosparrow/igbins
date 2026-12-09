@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Igbins: Play, Speak & Discover Edo</title>
-<meta name="theme-color" content="#7a2e0e">
+<meta name="theme-color" content="#0b1020">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg">
 <style>
-:root{--bg:#fff6e8;--ink:#2b1608;--brand:#b4461a;--dark:#7a2e0e;--card:#fff;--ok:#1b7a3d;--bad:#b3261e;--line:#e8d3b5}
+:root{--bg:#0f1626;--ink:#e9eefc;--brand:#1fd1a5;--dark:#0b1020;--card:#0f1626;--ok:#2ee66b;--bad:#ff4d6d;--line:#243252}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:calc(18px*var(--ts,1));line-height:1.45;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 header{background:var(--dark);color:#ffd27a;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:700}
@@ -88,6 +88,49 @@ input{width:100%;font:inherit;padding:12px;border:2px solid var(--dark);border-r
 .row{display:flex;gap:8px;flex-wrap:wrap}.row .btn,.row .opt{flex:1;min-width:110px}
 html.calm *{animation:none!important;transition:none!important}
 body.nobg #scene i{display:none}
+/* Neon theme: dark base, every colour in use */
+.ic{display:block}
+.btn[data-v=junior]{background:var(--or);border-color:#ffd9a3;box-shadow:0 0 16px rgba(255,159,46,.45)}
+.btn[data-v=explorer]{background:var(--pk);border-color:#ffc2e0;box-shadow:0 0 16px rgba(255,79,163,.45)}
+:root{--cy:#22d3ee;--gr:#2ee66b;--ye:#ffd23f;--or:#ff9f2e;--pk:#ff4fa3;--pu:#a66bff;--rd:#ff4d6d;--rb:linear-gradient(90deg,#22d3ee,#2ee66b,#ffd23f,#ff9f2e,#ff4fa3,#a66bff)}
+html{background:#070b14}
+#scene::after{background:linear-gradient(rgba(7,11,20,.6),rgba(7,11,20,.9))}
+main{background:rgba(9,13,24,.9);border:1px solid #243252;box-shadow:0 0 0 1px rgba(34,211,238,.15),0 12px 40px rgba(0,0,0,.5)}
+header{background:rgba(7,11,20,.94);color:var(--ye);border-bottom:3px solid transparent;border-image:var(--rb) 1}
+h1{background:var(--rb);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1::after{content:"";display:block;height:4px;width:96px;margin:8px 0 4px;border-radius:4px;background:var(--rb)}
+h2{color:var(--cy)}
+.card{--c:var(--cy);background:#0f1626;border:2px solid color-mix(in srgb,var(--c) 70%,#0f1626);box-shadow:0 0 14px color-mix(in srgb,var(--c) 22%,transparent)}
+.card:nth-child(6n+2){--c:var(--or)}.card:nth-child(6n+3){--c:var(--pk)}.card:nth-child(6n+4){--c:var(--gr)}.card:nth-child(6n+5){--c:var(--pu)}.card:nth-child(6n){--c:var(--ye)}
+.card h2{color:var(--c)}
+.opt{--c:var(--cy);background:#111a2e;color:var(--ink);border:2px solid var(--c)}
+.grid>.opt:nth-child(6n+2),.row>.opt:nth-child(6n+2){--c:var(--or)}.grid>.opt:nth-child(6n+3){--c:var(--pk)}.grid>.opt:nth-child(6n+4){--c:var(--gr)}.grid>.opt:nth-child(6n+5){--c:var(--pu)}.grid>.opt:nth-child(6n){--c:var(--ye)}
+.opt:hover{box-shadow:0 0 14px color-mix(in srgb,var(--c) 45%,transparent)}
+.card.found,.opt.found{border-color:var(--gr);box-shadow:0 0 14px rgba(46,230,107,.4)}
+.opt[aria-pressed=true]{background:color-mix(in srgb,var(--gr) 18%,#111a2e);border-color:var(--gr)}
+.btn{background:var(--brand);color:#04141a;border:2px solid #7ff3d5;box-shadow:0 0 16px rgba(31,209,165,.4)}
+.btn.alt{background:transparent;color:var(--or);border-color:var(--or);box-shadow:none}
+.btn.alt[aria-pressed=true]{background:rgba(255,159,46,.18)}
+.tag{background:transparent;color:var(--ye);border:1px solid var(--ye)}
+.banner{background:rgba(255,159,46,.12);border:2px solid var(--or);color:#ffe3bd}
+.off{background:#1a0f12;color:#ffb3c1;border-bottom:2px solid var(--rd)}
+.field{background:radial-gradient(circle at 30% 20%,#14233f,#0a1020);border:2px solid var(--cy);box-shadow:inset 0 0 40px rgba(34,211,238,.1)}
+.bub{color:var(--ink);background:radial-gradient(circle at 30% 26%,rgba(255,255,255,.35) 0 10%,rgba(255,255,255,.08) 40%,rgba(10,16,32,.9) 100%)}
+.bub.txt{background:#111a2e}
+.over{background:#0a1020;color:var(--ink)}
+.pad{background:#111a2e}.pad.lit{background:#2a3a63}
+.hud{color:var(--ye)}
+.ok{color:var(--gr)}.no{color:var(--rd)}
+input{background:#0a1020;color:var(--ink);border-color:var(--cy)}
+.hb{border-color:var(--ye);color:var(--ye)}
+nav{background:rgba(7,11,20,.96);border-top:2px solid #243252}
+nav button{--c:var(--cy);color:#9fb0d6;border-top:3px solid transparent}
+nav button:nth-child(2){--c:var(--ye)}nav button:nth-child(3){--c:var(--pk)}nav button:nth-child(4){--c:var(--gr)}
+nav button[aria-current=page]{background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);border-top-color:var(--c)}
+.dlg{background:#0f1626;border:2px solid var(--cy);box-shadow:0 0 30px rgba(34,211,238,.3);color:var(--ink)}
+.toast{background:#0f1626;color:var(--gr);border:2px solid var(--gr)}
+.art{filter:drop-shadow(0 0 5px rgba(255,255,255,.2))}
+.btn:focus-visible,.opt:focus-visible,.bub:focus-visible,.pad:focus-visible,.hb:focus-visible,nav button:focus-visible,input:focus-visible{outline:4px solid var(--ye);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -132,27 +175,28 @@ function award(id, p){
   if (p) store.set('pts', pts() + p);
 }
 const SV = (body, cls = '') => `<svg class="art ${cls}" viewBox="0 0 120 120" aria-hidden="true" focusable="false">${body}</svg>`;
-const K = '#5a2a0a', SK = '#8a5232';
-const person = k => SV(`<g class="sway"><path d="${k === 'm' ? 'M24 108L33 64Q46 54 59 64L68 108Z' : 'M30 108V66Q46 54 62 66V108Z'}" fill="${k === 'm' ? '#c2477a' : '#2f6fb3'}" stroke="${K}" stroke-width="4" stroke-linejoin="round"/><circle cx="46" cy="40" r="15" fill="${SK}" stroke="${K}" stroke-width="4"/><path d="M31 38a15 15 0 0 1 30 0z" fill="#2b1608"/>${k === 'm' ? '<circle cx="46" cy="22" r="8" fill="#2b1608"/>' : ''}<circle cx="41" cy="42" r="2" fill="#2b1608"/><circle cx="51" cy="42" r="2" fill="#2b1608"/><path d="M41 48q5 4 10 0" stroke="#2b1608" stroke-width="2.5" fill="none" stroke-linecap="round"/></g><g class="hop"><path d="M80 108L84 86Q91 80 98 86L102 108Z" fill="#f2b441" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/><circle cx="91" cy="72" r="10" fill="${SK}" stroke="${K}" stroke-width="3.5"/><circle cx="87.5" cy="73" r="1.6" fill="#2b1608"/><circle cx="94.5" cy="73" r="1.6" fill="#2b1608"/></g>`);
+const K = '#0b1020', SK = '#c98a5e';
+const person = k => SV(`<g class="sway"><path d="${k === 'm' ? 'M24 108L33 64Q46 54 59 64L68 108Z' : 'M30 108V66Q46 54 62 66V108Z'}" fill="${k === 'm' ? '#ff4fa3' : '#4d8dff'}" stroke="${K}" stroke-width="4" stroke-linejoin="round"/><circle cx="46" cy="40" r="15" fill="${SK}" stroke="${K}" stroke-width="4"/><path d="M31 38a15 15 0 0 1 30 0z" fill="#2b1608"/>${k === 'm' ? '<circle cx="46" cy="22" r="8" fill="#2b1608"/>' : ''}<circle cx="41" cy="42" r="2" fill="#2b1608"/><circle cx="51" cy="42" r="2" fill="#2b1608"/><path d="M41 48q5 4 10 0" stroke="#2b1608" stroke-width="2.5" fill="none" stroke-linecap="round"/></g><g class="hop"><path d="M80 108L84 86Q91 80 98 86L102 108Z" fill="#f2b441" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/><circle cx="91" cy="72" r="10" fill="${SK}" stroke="${K}" stroke-width="3.5"/><circle cx="87.5" cy="73" r="1.6" fill="#2b1608"/><circle cx="94.5" cy="73" r="1.6" fill="#2b1608"/></g>`);
 const dots = (xs, cs) => SV(xs.map((x, i) => `<circle class="dot" style="animation-delay:${i * .18}s" cx="${x}" cy="70" r="${xs.length === 2 ? 20 : 15}" fill="${cs[i]}" stroke="${K}" stroke-width="4"/>`).join(''));
 const ART = {
-  igbin: () => SV(`<g stroke="${K}" stroke-width="4"><circle class="ear" cx="27" cy="30" r="16" fill="#e8a53a"/><circle class="ear r" cx="93" cy="30" r="16" fill="#e8a53a"/><ellipse cx="60" cy="66" rx="44" ry="42" fill="#f2b441"/><path d="M24 40q36-22 72 0" fill="none" stroke="#b4461a" stroke-width="8"/><ellipse cx="60" cy="84" rx="20" ry="15" fill="#fff3dc" stroke-width="3"/></g><circle cx="27" cy="30" r="7" fill="#f6c9a0"/><circle cx="93" cy="30" r="7" fill="#f6c9a0"/><g fill="${K}"><circle cx="30" cy="64" r="4"/><circle cx="37" cy="80" r="3.5"/><circle cx="90" cy="64" r="4"/><circle cx="83" cy="80" r="3.5"/><circle cx="60" cy="48" r="3"/></g><path d="M53 76h14l-7 8z" fill="${K}"/><path d="M60 84v5M60 89q-6 6-12 1M60 89q6 6 12 1" stroke="${K}" stroke-width="3" fill="none" stroke-linecap="round"/><g class="eyes"><ellipse cx="42" cy="62" rx="8" ry="9" fill="#fff" stroke="${K}" stroke-width="3"/><ellipse cx="78" cy="62" rx="8" ry="9" fill="#fff" stroke="${K}" stroke-width="3"/><circle cx="44" cy="64" r="4.5" fill="#2b1608"/><circle cx="76" cy="64" r="4.5" fill="#2b1608"/></g>`),
-  drum: (c = '#b4461a', cls = '') => SV(`<g class="drum"><path d="M20 40v44c0 9 18 17 40 17s40-8 40-17V40z" fill="${c}" stroke="${K}" stroke-width="4"/><ellipse cx="60" cy="40" rx="40" ry="14" fill="#f6dfb0" stroke="${K}" stroke-width="4"/><path d="M24 54L42 96L60 58L78 96L96 54" fill="none" stroke="#f6dfb0" stroke-width="4" stroke-linejoin="round"/></g><path class="stick" d="M26 10l24 22" stroke="#8a5a2a" stroke-width="7" stroke-linecap="round"/><path class="stick r" d="M94 10L70 32" stroke="#8a5a2a" stroke-width="7" stroke-linecap="round"/>`, cls),
+  igbin: () => SV(`<g stroke="${K}" stroke-width="4"><circle class="ear" cx="27" cy="30" r="16" fill="#e8a53a"/><circle class="ear r" cx="93" cy="30" r="16" fill="#e8a53a"/><ellipse cx="60" cy="66" rx="44" ry="42" fill="#f2b441"/><path d="M24 40q36-22 72 0" fill="none" stroke="#ff7a3d" stroke-width="8"/><ellipse cx="60" cy="84" rx="20" ry="15" fill="#fff3dc" stroke-width="3"/></g><circle cx="27" cy="30" r="7" fill="#f6c9a0"/><circle cx="93" cy="30" r="7" fill="#f6c9a0"/><g fill="${K}"><circle cx="30" cy="64" r="4"/><circle cx="37" cy="80" r="3.5"/><circle cx="90" cy="64" r="4"/><circle cx="83" cy="80" r="3.5"/><circle cx="60" cy="48" r="3"/></g><path d="M53 76h14l-7 8z" fill="${K}"/><path d="M60 84v5M60 89q-6 6-12 1M60 89q6 6 12 1" stroke="${K}" stroke-width="3" fill="none" stroke-linecap="round"/><g class="eyes"><ellipse cx="42" cy="62" rx="8" ry="9" fill="#fff" stroke="${K}" stroke-width="3"/><ellipse cx="78" cy="62" rx="8" ry="9" fill="#fff" stroke="${K}" stroke-width="3"/><circle cx="44" cy="64" r="4.5" fill="#2b1608"/><circle cx="76" cy="64" r="4.5" fill="#2b1608"/></g>`),
+  drum: (c = '#ff7a3d', cls = '') => SV(`<g class="drum"><path d="M20 40v44c0 9 18 17 40 17s40-8 40-17V40z" fill="${c}" stroke="${K}" stroke-width="4"/><ellipse cx="60" cy="40" rx="40" ry="14" fill="#f6dfb0" stroke="${K}" stroke-width="4"/><path d="M24 54L42 96L60 58L78 96L96 54" fill="none" stroke="#f6dfb0" stroke-width="4" stroke-linejoin="round"/></g><path class="stick" d="M26 10l24 22" stroke="#8a5a2a" stroke-width="7" stroke-linecap="round"/><path class="stick r" d="M94 10L70 32" stroke="#8a5a2a" stroke-width="7" stroke-linecap="round"/>`, cls),
   door: () => SV(`<path d="M24 114V52a36 36 0 0 1 72 0v62z" fill="#8a4a1c" stroke="${K}" stroke-width="4"/><path d="M48 18v96M72 18v96" stroke="${K}" stroke-width="3" opacity=".5"/><g class="sway"><circle cx="60" cy="74" r="12" fill="#f5c518" stroke="${K}" stroke-width="4"/><path d="M60 70v9" stroke="${K}" stroke-width="4" stroke-linecap="round"/></g>`),
-  badge: () => SV(`<path d="M40 76L28 114L50 104L60 116ZM80 76L92 114L70 104L60 116Z" fill="#b4461a" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><g class="spin"><circle cx="60" cy="52" r="42" fill="none" stroke="#f5c518" stroke-width="3" stroke-dasharray="4 8"/></g><circle cx="60" cy="52" r="34" fill="#f5c518" stroke="${K}" stroke-width="4"/><path class="pulse" d="M60 28l8 17 19 2-14 13 4 19-17-10-17 10 4-19-14-13 19-2z" fill="#fff3c0" stroke="${K}" stroke-width="3" stroke-linejoin="round"/>`),
-  compass: () => SV(`<circle cx="60" cy="60" r="46" fill="#fff3dc" stroke="${K}" stroke-width="5"/><g class="needle"><path d="M60 22l10 38H50z" fill="#b4461a" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M60 98L50 60h20z" fill="#2f6fb3" stroke="${K}" stroke-width="3" stroke-linejoin="round"/></g><circle cx="60" cy="60" r="5" fill="${K}"/>`),
-  keeper: () => SV(`<g class="sway"><path d="M28 112L36 62Q60 50 84 62L92 112Z" fill="#f3e6c8" stroke="${K}" stroke-width="4" stroke-linejoin="round"/><path d="M38 64Q60 80 82 64" fill="none" stroke="#b4461a" stroke-width="6" stroke-linecap="round"/><circle cx="60" cy="38" r="16" fill="${SK}" stroke="${K}" stroke-width="4"/><path d="M44 36a16 16 0 0 1 32 0q-16-8-32 0z" fill="#e9e4da" stroke="${K}" stroke-width="3"/><circle cx="55" cy="40" r="2" fill="#2b1608"/><circle cx="65" cy="40" r="2" fill="#2b1608"/><path d="M54 47q6 4 12 0" stroke="#2b1608" stroke-width="2.5" fill="none" stroke-linecap="round"/></g><path d="M102 114V32" stroke="#8a5a2a" stroke-width="6" stroke-linecap="round"/><circle cx="102" cy="26" r="9" fill="#d9a441" stroke="${K}" stroke-width="3.5"/>`),
-  heart: () => '<svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="#d4343a" stroke="#5a2a0a" stroke-width="1.5"/></svg>',
+  badge: () => SV(`<path d="M40 76L28 114L50 104L60 116ZM80 76L92 114L70 104L60 116Z" fill="#ff7a3d" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><g class="spin"><circle cx="60" cy="52" r="42" fill="none" stroke="#f5c518" stroke-width="3" stroke-dasharray="4 8"/></g><circle cx="60" cy="52" r="34" fill="#f5c518" stroke="${K}" stroke-width="4"/><path class="pulse" d="M60 28l8 17 19 2-14 13 4 19-17-10-17 10 4-19-14-13 19-2z" fill="#fff3c0" stroke="${K}" stroke-width="3" stroke-linejoin="round"/>`),
+  compass: () => SV(`<circle cx="60" cy="60" r="46" fill="#fff3dc" stroke="${K}" stroke-width="5"/><g class="needle"><path d="M60 22l10 38H50z" fill="#ff7a3d" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M60 98L50 60h20z" fill="#4d8dff" stroke="${K}" stroke-width="3" stroke-linejoin="round"/></g><circle cx="60" cy="60" r="5" fill="${K}"/>`),
+  keeper: () => SV(`<g class="sway"><path d="M28 112L36 62Q60 50 84 62L92 112Z" fill="#f3e6c8" stroke="${K}" stroke-width="4" stroke-linejoin="round"/><path d="M38 64Q60 80 82 64" fill="none" stroke="#ff7a3d" stroke-width="6" stroke-linecap="round"/><circle cx="60" cy="38" r="16" fill="${SK}" stroke="${K}" stroke-width="4"/><path d="M44 36a16 16 0 0 1 32 0q-16-8-32 0z" fill="#e9e4da" stroke="${K}" stroke-width="3"/><circle cx="55" cy="40" r="2" fill="#2b1608"/><circle cx="65" cy="40" r="2" fill="#2b1608"/><path d="M54 47q6 4 12 0" stroke="#2b1608" stroke-width="2.5" fill="none" stroke-linecap="round"/></g><path d="M102 114V32" stroke="#8a5a2a" stroke-width="6" stroke-linecap="round"/><circle cx="102" cy="26" r="9" fill="#d9a441" stroke="${K}" stroke-width="3.5"/>`),
+  heart: () => '<svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="#d4343a" stroke="#0b1020" stroke-width="1.5"/></svg>',
   hello: () => SV(`<g class="wave" fill="${SK}" stroke="${K}" stroke-width="4" stroke-linejoin="round"><rect x="32" y="26" width="13" height="44" rx="6.5"/><rect x="46" y="16" width="13" height="50" rx="6.5"/><rect x="60" y="20" width="13" height="48" rx="6.5"/><rect x="74" y="30" width="13" height="40" rx="6.5"/><rect x="82" y="58" width="13" height="32" rx="6.5" transform="rotate(-35 88 74)"/><rect x="30" y="54" width="58" height="52" rx="22"/></g>`),
   mother: () => person('m'), father: () => person('f'),
-  two: () => dots([38, 82], ['#b4461a', '#2f6fb3']),
-  three: () => dots([26, 60, 94], ['#b4461a', '#2f6fb3', '#1b7a3d']),
+  two: () => dots([38, 82], ['#ff7a3d', '#4d8dff']),
+  three: () => dots([26, 60, 94], ['#ff7a3d', '#4d8dff', '#2ee66b']),
   paw: () => SV(`<g class="pulse" fill="${K}"><ellipse cx="60" cy="80" rx="23" ry="19"/><circle cx="33" cy="54" r="9"/><circle cx="50" cy="40" r="9"/><circle cx="70" cy="40" r="9"/><circle cx="87" cy="54" r="9"/></g>`),
-  note: () => SV(`<g class="sway"><rect x="26" y="16" width="68" height="88" rx="6" fill="#fff8e6" stroke="${K}" stroke-width="4"/><path d="M38 40h44M38 56h44M38 72h28" stroke="#b4461a" stroke-width="5" stroke-linecap="round"/></g>`),
+  note: () => SV(`<g class="sway"><rect x="26" y="16" width="68" height="88" rx="6" fill="#fff8e6" stroke="${K}" stroke-width="4"/><path d="M38 40h44M38 56h44M38 72h28" stroke="#ff7a3d" stroke-width="5" stroke-linecap="round"/></g>`),
   sticks: () => SV(`<path class="stick" d="M24 106L74 28" stroke="#8a5a2a" stroke-width="9" stroke-linecap="round"/><path class="stick r" d="M96 106L46 28" stroke="#8a5a2a" stroke-width="9" stroke-linecap="round"/>`, 'play')
 };
 const icon = k => (ART[k] || (() => ''))();
-const PADC = ['#b4461a', '#2f6fb3', '#1b7a3d'];
+const BC = ['#22d3ee', '#2ee66b', '#ffd23f', '#ff9f2e', '#ff4fa3', '#a66bff'];
+const PADC = ['#ff4fa3', '#22d3ee', '#2ee66b'];
 const FLOW = { junior: ['welcome','explore','listen','play','drum','discover','keeper','reward'],
                explorer: ['welcome','explore','listen','play','solve','drum','discover','keeper','reward'] };
 let C, S = { level: store.get('level'), step: 'home', seen: [], qs: [], qi: 0, res: null, ans: null, ki: 0 };
@@ -276,7 +320,7 @@ const view = {
   drum(){
     return `<div class="igbin" aria-hidden="true">${ART.door()}</div><h2>The rhythm lock</h2>
     <p>The music room door is locked. Copy Igbin’s beat to open it.</p><p id="dp" class="fb" role="status"></p>
-    <div class="pads">${[0,1,2].map(i => `<button class="pad" data-act="pad" data-v="${i}" aria-label="Drum pad ${i + 1}" disabled>${ART.drum(PADC[i])}</button>`).join('')}</div>
+    <div class="pads">${[0,1,2].map(i => `<button class="pad" style="border-color:${PADC[i]};box-shadow:0 0 14px ${PADC[i]}88" data-act="pad" data-v="${i}" aria-label="Drum pad ${i + 1}" disabled>${ART.drum(PADC[i])}</button>`).join('')}</div>
     <button class="btn" id="dgo" data-act="drumgo">Listen to Igbin</button>
     <p class="small">These sounds are simple placeholder tones, not real Edo instruments.</p>`;
   },
@@ -289,7 +333,7 @@ const view = {
     <button class="btn" data-act="next" ${a ? '' : 'disabled'}>Next</button>`;
   },
   discover(){
-    return `<div class="igbin" aria-hidden="true">${ART.drum('#b4461a', 'play')}</div><h1>Found it!</h1>
+    return `<div class="igbin" aria-hidden="true">${ART.drum('#ff7a3d', 'play')}</div><h1>Found it!</h1>
     <div class="card"><p>${esc(C.story.reveal)}</p><span class="tag">${esc(C.story.fiction)}</span></div>
     ${readBtn(C.story.reveal)}<button class="btn" data-act="next">Meet the Storykeeper</button>`;
   },
@@ -327,6 +371,7 @@ function startCatch(){
     const el = document.createElement('button'), bw = j ? 80 : 120;
     el.className = 'bub' + (j ? '' : ' txt'); el.setAttribute('aria-label', w.en); el.innerHTML = j ? icon(w.icon) : esc(w.en);
     el.style.left = Math.random() * Math.max(10, field.clientWidth - bw) + 'px';
+    const col = BC[Math.random() * BC.length | 0]; el.style.borderColor = col; el.style.boxShadow = `0 0 14px ${col}`;
     const b = { el, w, y: field.clientHeight, v: (j ? 45 : 80 + g.score * 5) * calm };
     el.style.transform = `translateY(${b.y}px)`; el.onclick = () => hit(b);
     field.appendChild(el); g.bubs.push(b);

@@ -21,7 +21,11 @@ $('go').onclick=async()=>{ if(!$('ok').checked||!$('code').value){say('Enter the
   if(INAPP){say('You are inside another app (Facebook, WhatsApp, Instagram…). Those block the microphone. Copy this page address and open it in Chrome or Safari.');return}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){say('This browser cannot record. Use a recent Chrome, Edge, Firefox or Safari (14.1 or newer).');return}
   try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}); }
-  catch(e){ say(e.name==='NotFoundError'?'No microphone was found on this device.':e.name==='NotReadableError'?'The microphone is busy. Close other apps that use it and try again.':'Microphone blocked. Tap the lock icon beside the address, set Microphone to Allow, then reload this page.'); return }
+  catch(e){ const n=e&&e.name||'Error', iph=/iPhone|iPad/.test(navigator.userAgent);
+    say(n==='NotFoundError'?'No microphone was found on this device.'
+      :n==='NotReadableError'||n==='AbortError'?'The microphone is busy or could not start ('+n+'). Close other apps using it (calls, Voice Memos, screen recording), then reload and try again.'
+      :n==='NotAllowedError'||n==='SecurityError'?(iph?'Microphone permission was refused ('+n+'). Tap the aA icon in the address bar, then Website Settings, set Microphone to Allow, then reload. Also check Settings > Privacy & Security > Microphone > Safari is on.':'Microphone blocked ('+n+'). Click the lock icon beside the address, set Microphone to Allow, then reload this page.')
+      :'Could not open the microphone ('+n+(e&&e.message?': '+e.message:'')+').'); console.error(e); return }
   try{ const c=await (await fetch('/content.json')).json(), all=c.words.concat(c.bank||[]);
     list=all.filter(numOf).sort((x,y)=>numOf(x)-numOf(y)).concat(all.filter(w=>!numOf(w)),[{id:'other',edo:'Any other word',en:'Say something not on the list'},{id:'noise',edo:'Stay quiet',en:'Record the room'}]);
     $('start').hidden=true;$('rec').hidden=false;say('');show();

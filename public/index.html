@@ -431,8 +431,8 @@ function bqView(){
   if (BQ.type === 'say') body = `<h2>Say “${bqAns(w)}” in Bini</h2>${bqBtn('rec', BQ.rec ? 'Stop recording' : 'Record my voice')}${BQ.mine ? bqBtn('mine', 'Hear myself', 1) : ''}
     ${BQ.shown ? `<h2>${esc(w.edo)}</h2>${hear}<p>Did you say it like that?</p>${bqBtn('yes', 'Yes, I got it')}${bqBtn('no', 'Not yet', 1)}` : bqBtn('show', 'Check answer', 1)}`;
   else body = (BQ.type === 'hear' ? `<h2>What does the speaker say?</h2>${hear}${w.audio ? '' : `<h2>${esc(w.edo)}</h2>`}` : `<h2>Which is “${bqAns(w)}” in Bini?</h2>`)
-    + BQ.opts.map((o, i) => `<button class="opt" data-act="bq" data-v="o${i}">${BQ.type === 'hear' ? bqAns(o) : esc(o.edo)}</button>`).join('')
-    + `<p role="status">${BQ.msg}</p>` + (BQ.done ? bqBtn('next', 'Next') : '');
+    + BQ.opts.map((o, i) => `<button class="opt" data-act="bq" data-v="o${i}" ${BQ.done ? 'disabled' : ''}>${BQ.type === 'hear' ? bqAns(o) : esc(o.edo)}</button>`).join('')
+    + `<p role="status">${BQ.msg}</p>`;
   return head + body + bqBtn('exit', 'Exit', 1);
 }
 async function bqRec(){
@@ -455,10 +455,11 @@ function bqAct(v){
   else if (v === 'yes' || v === 'no') { if (v === 'yes') BQ.score++; BQ.i++; bqQ(); }
   else if (v === 'next') { BQ.i++; bqQ(); }
   else if (v === 'stage') bqStage();
-  else if (!BQ.done) { const ok = BQ.opts[+v.slice(1)] === w; BQ.done = true; if (ok) BQ.score++; BQ.msg = ok ? 'Correct!' : `Not quite: ${esc(w.edo)} means ${bqAns(w)}.`; }
+  else if (!BQ.done) { const ok = BQ.opts[+v.slice(1)] === w; BQ.done = true; if (ok) BQ.score++; BQ.msg = ok ? '✔ Correct!' : `✖ Miss! ${esc(w.edo)} means ${bqAns(w)}.`; tell(ok ? 'Correct!' : 'Miss!');
+    const g = BQ, i = BQ.i; setTimeout(() => { if (BQ === g && g.i === i && g.done) bqAct('next'); }, ok ? 1500 : 3000); }
   if (!BQ.q[BQ.i] && BQ.score >= 4 && v !== 'stage') { jset('bq_' + BQ.kind, ++BQ.lv); award('bini', 10); }
   render();
-  if (['next', 'yes', 'no', 'stage'].includes(v)) bqSay(); else if (v === 'show' || v[0] === 'o') playRec(BQ.q[BQ.i]);
+  if (['next', 'yes', 'no', 'stage'].includes(v)) bqSay(); else if (v === 'show') playRec(BQ.q[BQ.i]);
 }
 
 // player accounts and timed guest play
@@ -513,6 +514,7 @@ const navBar = () => `<div class="row" style="flex-wrap:nowrap;gap:6px">${[['bac
 const playRec = w => { if (ST.snd && w && w.audio) new Audio(w.audio).play().catch(() => {}); };
 const tell = t => { if (ST.snd) speak(t); };
 function bqSay(){
+  if (S.step !== 'bq') return;
   const w = BQ.q[BQ.i]; if (!w) return tell(BQ.score >= 4 ? 'Stage passed!' : 'Try again.');
   if (BQ.type === 'hear') return playRec(w);
   tell(BQ.type === 'say' ? `Say ${bqNum(w) || w.en} in Bini` : `Which is ${bqNum(w) || w.en} in Bini?`);

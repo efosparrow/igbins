@@ -12,7 +12,7 @@ const $=i=>document.getElementById(i), speaker='s'+Array.from(crypto.getRandomVa
 const NUM=['n1','eva','eha','n4','n5','n6','n7','n8','n9','n10'];
 let list=[],i=0,blob=null,stream;
 function show(){ blob=null; $('a').hidden=$('keep').hidden=true; const w=list[i];
-  if(!w){$('rec').hidden=true;$('m').textContent='All done. Thank you! Your speaker code is '+speaker;stream.getTracks().forEach(t=>t.stop());return}
+  if(!w){$('rec').hidden=true;$('m').textContent='All done. Thank you! Your speaker code is '+speaker;if(stream)stream.getTracks().forEach(t=>t.stop());return}
   $('n').textContent=(i+1)+' of '+list.length+' · speaker code '+speaker; $('word').textContent=w.edo; $('en').textContent=w.en; }
 const say=t=>$('m').textContent=t, INAPP=/FBAN|FBAV|Instagram|MicroMessenger|WhatsApp|Snapchat|TikTok|Line\//i.test(navigator.userAgent);
 const numOf=w=>NUM.indexOf(w.id)+1||w.num||0;
@@ -20,7 +20,7 @@ $('go').onclick=async()=>{ if(!$('ok').checked||!$('code').value){say('Enter the
   if(!window.isSecureContext){say('This page must be opened with https:// (your live website address), not http. The microphone is blocked on plain http.');return}
   if(INAPP){say('You are inside another app (Facebook, WhatsApp, Instagram…). Those block the microphone. Copy this page address and open it in Chrome or Safari.');return}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){say('This browser cannot record. Use a recent Chrome, Edge, Firefox or Safari (14.1 or newer).');return}
-  try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}); }
+  try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}); stream.getTracks().forEach(t=>t.stop()); }
   catch(e){ const n=e&&e.name||'Error', iph=/iPhone|iPad/.test(navigator.userAgent);
     say(n==='NotFoundError'?'No microphone was found on this device.'
       :n==='NotReadableError'||n==='AbortError'?'The microphone is busy or could not start ('+n+'). Close other apps using it (calls, Voice Memos, screen recording), then reload and try again.'
@@ -31,10 +31,18 @@ $('go').onclick=async()=>{ if(!$('ok').checked||!$('code').value){say('Enter the
     $('start').hidden=true;$('rec').hidden=false;say('');show();
   }catch(e){ stream.getTracks().forEach(t=>t.stop()); say('The microphone works, but the word list did not load. Check your connection and try again.') } };
 let R=null,T=null;
-$('b').onclick=()=>{ if(R&&R.state==='recording'){R.stop();return}
-  const parts=[]; R=new MediaRecorder(stream); R.ondataavailable=e=>parts.push(e.data);
-  R.onstop=()=>{clearTimeout(T);blob=new Blob(parts,{type:R.mimeType});$('a').src=URL.createObjectURL(blob);$('a').hidden=$('keep').hidden=false;$('b').textContent='Record again'};
-  $('b').textContent='Speak now… (tap to stop)';R.start();T=setTimeout(()=>{if(R.state==='recording')R.stop()},6000) };
+$('b').onclick=async()=>{ if(R&&R.state==='recording'){R.stop();return}
+  try{
+    if(stream)stream.getTracks().forEach(t=>t.stop());
+    stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const parts=[], mt=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
+    R=mt?new MediaRecorder(stream,{mimeType:mt}):new MediaRecorder(stream);
+    R.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
+    R.onstop=()=>{clearTimeout(T);stream.getTracks().forEach(t=>t.stop());
+      if(!parts.length){say('Nothing was recorded. Please tap Record and try again.');$('b').textContent='Record';return}
+      blob=new Blob(parts,{type:R.mimeType||mt||'audio/mp4'});$('a').src=URL.createObjectURL(blob);$('a').hidden=$('keep').hidden=false;$('b').textContent='Record again';say('')};
+    $('b').textContent='Speak now… (tap to stop)';R.start();T=setTimeout(()=>{if(R.state==='recording')R.stop()},6000);
+  }catch(e){ console.error(e); $('b').textContent='Record'; say('Could not record ('+(e&&e.name||'Error')+'). Close other audio apps, then tap Record again.') } };
 $('keep').onclick=async()=>{ $('keep').disabled=true;
   try{const q=new URLSearchParams({word:list[i].id,text:list[i].edo,speaker,age:$('age').value,consent:1});
     const r=await fetch('/api/voice?'+q,{method:'PUT',headers:{'x-code':encodeURIComponent($('code').value.trim())},body:blob});

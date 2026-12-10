@@ -1,0 +1,2451 @@
+{
+ "about": "Bini-English word list checked against Agheyisi, An Edo-English Dictionary (1986). Words come from the Wikivoyage Bini phrasebook (CC BY-SA). Library words stay hidden from children until a reviewer marks them reviewed.",
+ "source": "Agheyisi, R. N. (1986) An Edo-English Dictionary. Benin City: Ethiope Publishing.",
+ "words": [
+  {
+   "id": "d001",
+   "edo": "Obiluu",
+   "en": "Thank you",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d003",
+   "edo": "kọọ",
+   "en": "Hello (alternative)",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d004",
+   "edo": "Vbèè óye hé?",
+   "en": "How are you?",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d005",
+   "edo": "Òkhíen òwie.",
+   "en": "Good night / until tomorrow morning",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d006",
+   "edo": "ọbowiẹ",
+   "en": "Good morning",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d007",
+   "edo": "ọbavan",
+   "en": "Good afternoon",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d008",
+   "edo": "ọbota",
+   "en": "Good evening",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d009",
+   "edo": "ọrọnmwẹn",
+   "en": "Marriage",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d010",
+   "edo": "Ìsélógbé",
+   "en": "Seasonal compliments",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d011",
+   "edo": "Uzébu",
+   "en": "Great",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d012",
+   "edo": "I horen",
+   "en": "Greetings accepted",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d013",
+   "edo": "ọbokhian",
+   "en": "Welcome",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d014",
+   "edo": "Osa no fangbe u wa hia",
+   "en": "God blesses you all",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d025",
+   "edo": "owọrọ",
+   "en": "Eleven",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null,
+   "num": 11
+  },
+  {
+   "id": "d026",
+   "edo": "iweeva",
+   "en": "Twelve",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null,
+   "num": 12
+  },
+  {
+   "id": "d027",
+   "edo": "iweeha",
+   "en": "Thirteen",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null,
+   "num": 13
+  },
+  {
+   "id": "d028",
+   "edo": "iweenẹ",
+   "en": "Fourteen",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null,
+   "num": 14
+  },
+  {
+   "id": "d029",
+   "edo": "ekesugie",
+   "en": "Fifteen",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null,
+   "num": 15
+  },
+  {
+   "id": "d030",
+   "edo": "enẹirrọvbugie",
+   "en": "Sixteen",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null,
+   "num": 16
+  },
+  {
+   "id": "d031",
+   "edo": "eva yan ekesugie",
+   "en": "Seventeen",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null,
+   "num": 17
+  },
+  {
+   "id": "d032",
+   "edo": "eha yan ekesugie",
+   "en": "Eighteen",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null,
+   "num": 18
+  },
+  {
+   "id": "d033",
+   "edo": "enẹ yan ekesugie",
+   "en": "Nineteen",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null,
+   "num": 19
+  },
+  {
+   "id": "d034",
+   "edo": "ugie",
+   "en": "Twenty",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null,
+   "num": 20
+  },
+  {
+   "id": "d035",
+   "edo": "ọgban",
+   "en": "Thirty",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null,
+   "num": 30
+  },
+  {
+   "id": "d036",
+   "edo": "iyeva",
+   "en": "Forty",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null,
+   "num": 40
+  },
+  {
+   "id": "d037",
+   "edo": "ekigbesiyeha",
+   "en": "Fifty",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null,
+   "num": 50
+  },
+  {
+   "id": "d038",
+   "edo": "iyeha",
+   "en": "Sixty",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null,
+   "num": 60
+  },
+  {
+   "id": "d039",
+   "edo": "ekigbesiyenẹ",
+   "en": "Seventy",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null,
+   "num": 70
+  },
+  {
+   "id": "d040",
+   "edo": "isẹn yan ekigbesiyenẹ",
+   "en": "Seventy-five",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null,
+   "num": 75
+  },
+  {
+   "id": "d041",
+   "edo": "iyenẹ",
+   "en": "Eighty",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null,
+   "num": 80
+  },
+  {
+   "id": "d042",
+   "edo": "isẹn yan iyenẹ",
+   "en": "Eighty-five",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null,
+   "num": 85
+  },
+  {
+   "id": "d043",
+   "edo": "ekigbesiyisẹn",
+   "en": "Ninety",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null,
+   "num": 90
+  },
+  {
+   "id": "d044",
+   "edo": "isẹn yan ekigbesiyisẹn",
+   "en": "Ninety-five",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null,
+   "num": 95
+  },
+  {
+   "id": "d045",
+   "edo": "iyisẹn",
+   "en": "One hundred",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null,
+   "num": 100
+  },
+  {
+   "id": "d046",
+   "edo": "uri",
+   "en": "Two hundred",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null,
+   "num": 200
+  },
+  {
+   "id": "d047",
+   "edo": "ẹduzọla",
+   "en": "Sunday",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d048",
+   "edo": "emọnde",
+   "en": "Monday",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d049",
+   "edo": "Èdè ogieva vbe Uzóla",
+   "en": "Tuesday",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d050",
+   "edo": "Èdè ogieha vbe Uzóla",
+   "en": "Wednesday",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d051",
+   "edo": "Ede ogiene vbe Uzóla",
+   "en": "Thursday",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d052",
+   "edo": "efiaide",
+   "en": "Friday",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d053",
+   "edo": "esatọde",
+   "en": "Saturday",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d054",
+   "edo": "Uki Ague",
+   "en": "January",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d055",
+   "edo": "Uki Ifie",
+   "en": "February",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d056",
+   "edo": "Uki Egbo",
+   "en": "March",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d057",
+   "edo": "Uki Ekhuen",
+   "en": "April",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d058",
+   "edo": "Uki Egua",
+   "en": "May",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d059",
+   "edo": "Uki Ikpesi",
+   "en": "June",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d060",
+   "edo": "Uki Iviema",
+   "en": "July",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d061",
+   "edo": "Uki Ohie",
+   "en": "August",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d062",
+   "edo": "Uki Eho",
+   "en": "September",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d063",
+   "edo": "Uki Emorho",
+   "en": "October",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d064",
+   "edo": "Uki Ewe",
+   "en": "November",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d065",
+   "edo": "Uki Igue",
+   "en": "December",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d066",
+   "edo": "uyunmwun",
+   "en": "Dry season",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d068",
+   "edo": "orhọ",
+   "en": "Rainy season",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d069",
+   "edo": "orhọ",
+   "en": "Harvest season",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d070",
+   "edo": "nọfua",
+   "en": "White",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d071",
+   "edo": "nekhui",
+   "en": "Black",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d072",
+   "edo": "ọlilẹ",
+   "en": "Red",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d073",
+   "edo": "ọmebe",
+   "en": "Green",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d074",
+   "edo": "ọdane",
+   "en": "Blue",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d075",
+   "edo": "ọnivọ",
+   "en": "Yellow",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d076",
+   "edo": "ọbiebie",
+   "en": "Purple",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d077",
+   "edo": "uhunmwun",
+   "en": "Head",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d078",
+   "edo": "ehọ",
+   "en": "Ear",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d079",
+   "edo": "eto",
+   "en": "Hair",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d080",
+   "edo": "àro",
+   "en": "Eyes",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d081",
+   "edo": "ihue",
+   "en": "Nose",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d082",
+   "edo": "áranmwẹn",
+   "en": "Tongue",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d083",
+   "edo": "akhuarhamwunnu",
+   "en": "Lips",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d084",
+   "edo": "irere",
+   "en": "Armpit",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d085",
+   "edo": "ewẹn",
+   "en": "Breast",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d086",
+   "edo": "atata-obọ",
+   "en": "Palm",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d087",
+   "edo": "ekuawẹ",
+   "en": "Thigh",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d088",
+   "edo": "ikpihianwẹ",
+   "en": "Toes",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d089",
+   "edo": "ikpihianbọ",
+   "en": "Fingers",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d090",
+   "edo": "akọn",
+   "en": "Teeth",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d091",
+   "edo": "ígbọn",
+   "en": "Knee",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d092",
+   "edo": "unu",
+   "en": "Mouth",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d093",
+   "edo": "owẹ",
+   "en": "Foot",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d094",
+   "edo": "àro",
+   "en": "Face",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d095",
+   "edo": "iyeke",
+   "en": "Back",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d096",
+   "edo": "ẹkọ",
+   "en": "Belly",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d097",
+   "edo": "izabọ",
+   "en": "Shoulder",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d100",
+   "edo": "ọmọ",
+   "en": "Child",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d101",
+   "edo": "erha-nọkhua",
+   "en": "Grandfather",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d102",
+   "edo": "akasan",
+   "en": "Native pudding",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d103",
+   "edo": "eka",
+   "en": "Bean fritter",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d104",
+   "edo": "Imieki / emieki",
+   "en": "Baked plantain cake",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d105",
+   "edo": "ọ́ka",
+   "en": "Corn / maize",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d106",
+   "edo": "izẹ",
+   "en": "Rice",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d107",
+   "edo": "ére",
+   "en": "Beans",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d108",
+   "edo": "iyenbo",
+   "en": "Sweet potato",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d109",
+   "edo": "ekaebo",
+   "en": "Biscuits",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d110",
+   "edo": "ikpogi",
+   "en": "Melon soup",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d111",
+   "edo": "Uwonmwen ohere",
+   "en": "Ogbolor soup",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d112",
+   "edo": "ema",
+   "en": "Pounded yam",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d113",
+   "edo": "iyan",
+   "en": "Yam",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d114",
+   "edo": "igiorua",
+   "en": "Water yam",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d115",
+   "edo": "iyokho",
+   "en": "Cocoyam",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d116",
+   "edo": "akarha iyokho",
+   "en": "Purple cocoyam",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d117",
+   "edo": "ọghẹdẹ",
+   "en": "Plantain",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d118",
+   "edo": "ogi",
+   "en": "Melon",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d119",
+   "edo": "ekokoo",
+   "en": "Cocoa",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d120",
+   "edo": "ẹkọ",
+   "en": "Maize pudding",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d121",
+   "edo": "usi",
+   "en": "Starch",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d122",
+   "edo": "umwẹn",
+   "en": "Salt",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d123",
+   "edo": "Emagi",
+   "en": "Seasoning cube (Maggi)",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d124",
+   "edo": "ofigbọn",
+   "en": "Palm oil",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d125",
+   "edo": "etamatosi",
+   "en": "Tomatoes",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d126",
+   "edo": "ikhiavbo",
+   "en": "Okra",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d127",
+   "edo": "alubarha",
+   "en": "Onion",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d128",
+   "edo": "Evbarhie",
+   "en": "Locust bean seasoning",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d129",
+   "edo": "alimoi",
+   "en": "Orange",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d130",
+   "edo": "egirrepi",
+   "en": "Grape",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d131",
+   "edo": "alimo negiẹrẹ",
+   "en": "Lime",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d132",
+   "edo": "áko",
+   "en": "Pepper fruit",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d133",
+   "edo": "ebanana",
+   "en": "Banana",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d134",
+   "edo": "ẹdin",
+   "en": "Palm fruits",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d135",
+   "edo": "ẹdienbo",
+   "en": "Pineapple",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d136",
+   "edo": "ekasiu",
+   "en": "Cashew",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d137",
+   "edo": "etengari",
+   "en": "Tangerine",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d138",
+   "edo": "orruru",
+   "en": "Cherry",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d139",
+   "edo": "ikpẹdin",
+   "en": "Palm nut",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d140",
+   "edo": "uhoro",
+   "en": "Pawpaw",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d141",
+   "edo": "ogui",
+   "en": "Bush mango",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  },
+  {
+   "id": "d142",
+   "edo": "orunmwun",
+   "en": "Pear",
+   "icon": "hello",
+   "review": "pending",
+   "lib": true,
+   "audio": null
+  }
+ ],
+ "notes": {
+  "d001": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "Obiluu",
+   "note": "No headword found. Agheyisi lists a verb for \"to thank\" (p. 91) and a thanks formula used by women to elders (p. 15); reviewer to choose.",
+   "category": "greetings"
+  },
+  "koyo": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "koyọ",
+   "page": 83,
+   "wikivoyage": "Kọyọ",
+   "note": "Agheyisi: koyọ (underdot on final o only), tone [kóyò]. App currently has Kóyo.",
+   "category": "greetings"
+  },
+  "d003": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "kọọ",
+   "note": "\"koo\" in Agheyisi (p. 83) is a verb about setting bones, not a greeting.",
+   "category": "greetings"
+  },
+  "d004": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "Vbèè óye hé?",
+   "note": "Phrase not found as an entry.",
+   "category": "greetings"
+  },
+  "d005": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "Òkhíen òwie.",
+   "note": "Phrase not found as an entry.",
+   "category": "greetings"
+  },
+  "d006": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "ọbowiẹ",
+   "page": 118,
+   "wikivoyage": "Ọbowiẹ",
+   "note": "",
+   "category": "greetings"
+  },
+  "d007": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "ọbavan",
+   "page": 118,
+   "wikivoyage": "Ọbavan",
+   "note": "",
+   "category": "greetings"
+  },
+  "d008": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "ọbota",
+   "page": 118,
+   "wikivoyage": "Ọbota",
+   "note": "",
+   "category": "greetings"
+  },
+  "d009": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "ọrọnmwẹn",
+   "page": 112,
+   "wikivoyage": "Oronmwen",
+   "note": "Means \"state of marriage\"; it is not a greeting, so it should move out of Greetings.",
+   "category": "greetings"
+  },
+  "d010": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "Ìsélógbé",
+   "note": "",
+   "category": "greetings"
+  },
+  "d011": {
+   "status": "meaning_differs",
+   "label": "Dictionary gives a different meaning",
+   "agheyisi": "",
+   "page": 156,
+   "wikivoyage": "Uzébu",
+   "note": "Agheyisi \"uzẹbu\" means counterfeit money / a quarter of Benin City, not \"great\". Do not use.",
+   "category": "greetings"
+  },
+  "d012": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "I horen",
+   "note": "",
+   "category": "greetings"
+  },
+  "d013": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "ọbokhian",
+   "page": 118,
+   "wikivoyage": "Obo kia",
+   "note": "Agheyisi gives ọbokhian \"welcome!\", not \"obo kia\".",
+   "category": "greetings"
+  },
+  "d014": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": 113,
+   "wikivoyage": "Osa no fangbe u wa hia",
+   "note": "Phrase not in dictionary. Osa = the Supreme God (p. 113).",
+   "category": "greetings"
+  },
+  "n1": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "ọ́kpa",
+   "page": 121,
+   "wikivoyage": "owo / ọkpa",
+   "note": "Use ọ́kpa. \"owo\" in Agheyisi (p. 124) is a kind of bat; remove it.",
+   "category": "numbers"
+  },
+  "eva": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "eva",
+   "page": 35,
+   "wikivoyage": "eva",
+   "note": "",
+   "category": "numbers"
+  },
+  "eha": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "eha",
+   "page": 24,
+   "wikivoyage": "eha",
+   "note": "",
+   "category": "numbers"
+  },
+  "n4": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "enẹ",
+   "page": 31,
+   "wikivoyage": "enẹ",
+   "note": "",
+   "category": "numbers"
+  },
+  "n5": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "isẹn",
+   "page": 75,
+   "wikivoyage": "isẹn",
+   "note": "",
+   "category": "numbers"
+  },
+  "n6": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "ehan",
+   "page": 24,
+   "wikivoyage": "ehan",
+   "note": "",
+   "category": "numbers"
+  },
+  "n7": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "ihinrọn",
+   "page": 68,
+   "wikivoyage": "ihinrọn",
+   "note": "",
+   "category": "numbers"
+  },
+  "n8": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "erẹnrẹn",
+   "page": 32,
+   "wikivoyage": "erẹnrẹn",
+   "note": "",
+   "category": "numbers"
+  },
+  "n9": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "ihinrin",
+   "page": 68,
+   "wikivoyage": "ihinrin",
+   "note": "",
+   "category": "numbers"
+  },
+  "n10": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "igbe",
+   "page": 66,
+   "wikivoyage": "igbe",
+   "note": "",
+   "category": "numbers"
+  },
+  "d025": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "owọrọ",
+   "page": 117,
+   "wikivoyage": "owọọrọ",
+   "note": "Agheyisi spelling owọrọ (Wikivoyage had owọọrọ).",
+   "category": "numbers"
+  },
+  "d026": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "iweeva",
+   "note": "",
+   "category": "numbers"
+  },
+  "d027": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "iweeha",
+   "note": "",
+   "category": "numbers"
+  },
+  "d028": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "iweenẹ",
+   "note": "",
+   "category": "numbers"
+  },
+  "d029": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "ekesugie",
+   "page": 25,
+   "wikivoyage": "ekesugie",
+   "note": "",
+   "category": "numbers"
+  },
+  "d030": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "enẹirrọvbugie",
+   "page": 31,
+   "wikivoyage": "ọkpa yan ekesugie",
+   "note": "Agheyisi: sixteen = \"four missing from twenty\". Wikivoyage form not found.",
+   "category": "numbers"
+  },
+  "d031": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "eva yan ekesugie",
+   "note": "Not checked; likely built like sixteen (counting back from twenty). Reviewer to confirm.",
+   "category": "numbers"
+  },
+  "d032": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "eha yan ekesugie",
+   "note": "As above.",
+   "category": "numbers"
+  },
+  "d033": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "enẹ yan ekesugie",
+   "note": "As above.",
+   "category": "numbers"
+  },
+  "d034": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "ugie",
+   "page": 147,
+   "wikivoyage": "ugie",
+   "note": "",
+   "category": "numbers"
+  },
+  "d035": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "ọgban",
+   "page": 119,
+   "wikivoyage": "ọgban",
+   "note": "",
+   "category": "numbers"
+  },
+  "d036": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "iyeva",
+   "note": "",
+   "category": "numbers"
+  },
+  "d037": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "ekigbesiyeha",
+   "page": 26,
+   "wikivoyage": "ekigbesiyeha",
+   "note": "",
+   "category": "numbers"
+  },
+  "d038": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "iyeha",
+   "note": "",
+   "category": "numbers"
+  },
+  "d039": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "ekigbesiyenẹ",
+   "page": 26,
+   "wikivoyage": "ekigbesiyenẹ",
+   "note": "",
+   "category": "numbers"
+  },
+  "d040": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "isẹn yan ekigbesiyenẹ",
+   "note": "",
+   "category": "numbers"
+  },
+  "d041": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "iyenẹ",
+   "note": "",
+   "category": "numbers"
+  },
+  "d042": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "isẹn yan iyenẹ",
+   "note": "",
+   "category": "numbers"
+  },
+  "d043": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "ekigbesiyisẹn",
+   "page": 26,
+   "wikivoyage": "ekigbesiyisẹn",
+   "note": "",
+   "category": "numbers"
+  },
+  "d044": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "isẹn yan ekigbesiyisẹn",
+   "note": "",
+   "category": "numbers"
+  },
+  "d045": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "iyisẹn",
+   "note": "",
+   "category": "numbers"
+  },
+  "d046": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "uri",
+   "page": 153,
+   "wikivoyage": "uri",
+   "note": "",
+   "category": "numbers"
+  },
+  "d047": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "ẹduzọla",
+   "page": 39,
+   "wikivoyage": "Uzóla-nokhua",
+   "note": "Agheyisi: ẹduzọla \"day of the week\": Sunday (also ẹduzọla nọkhua; esonde from English). uzọla = week (p. 156).",
+   "category": "calendar_seasons"
+  },
+  "d048": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "emọnde",
+   "page": 30,
+   "wikivoyage": "Èdè okaro vbe Uzóla",
+   "note": "Agheyisi lists emọnde (from English). Wikivoyage phrase not found.",
+   "category": "calendar_seasons"
+  },
+  "d049": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "Èdè ogieva vbe Uzóla",
+   "note": "",
+   "category": "calendar_seasons"
+  },
+  "d050": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "Èdè ogieha vbe Uzóla",
+   "note": "",
+   "category": "calendar_seasons"
+  },
+  "d051": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "Ede ogiene vbe Uzóla",
+   "note": "",
+   "category": "calendar_seasons"
+  },
+  "d052": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "efiaide",
+   "page": 22,
+   "wikivoyage": "Ede ogisen Uzóla",
+   "note": "Agheyisi lists efiaide (from English). Wikivoyage phrase not found.",
+   "category": "calendar_seasons"
+  },
+  "d053": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "esatọde",
+   "page": 33,
+   "wikivoyage": "Uzóla-nekhere",
+   "note": "Agheyisi lists esatọde (from English).",
+   "category": "calendar_seasons"
+  },
+  "d054": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": 150,
+   "wikivoyage": "Uki Ague",
+   "note": "uki = moon; month (p. 150). Month names not listed; reviewer to confirm all 12.",
+   "category": "calendar_seasons"
+  },
+  "d055": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "Uki Ifie",
+   "note": "",
+   "category": "calendar_seasons"
+  },
+  "d056": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "Uki Egbo",
+   "note": "",
+   "category": "calendar_seasons"
+  },
+  "d057": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "Uki Ekhuen",
+   "note": "",
+   "category": "calendar_seasons"
+  },
+  "d058": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "Uki Egua",
+   "note": "",
+   "category": "calendar_seasons"
+  },
+  "d059": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "Uki Ikpesi",
+   "note": "",
+   "category": "calendar_seasons"
+  },
+  "d060": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "Uki Iviema",
+   "note": "",
+   "category": "calendar_seasons"
+  },
+  "d061": {
+   "status": "meaning_differs",
+   "label": "Dictionary gives a different meaning",
+   "agheyisi": "",
+   "page": 106,
+   "wikivoyage": "Uki Ohie",
+   "note": "Agheyisi \"ohie\" = a short break in the rains, usually in August. Not checked as a month name.",
+   "category": "calendar_seasons"
+  },
+  "d062": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "Uki Eho",
+   "note": "",
+   "category": "calendar_seasons"
+  },
+  "d063": {
+   "status": "meaning_differs",
+   "label": "Dictionary gives a different meaning",
+   "agheyisi": "",
+   "page": 30,
+   "wikivoyage": "Uki Emorho",
+   "note": "Agheyisi \"emorho\" = new yam (\"yam of the rainy season\"), not October.",
+   "category": "calendar_seasons"
+  },
+  "d064": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "Uki Ewe",
+   "note": "",
+   "category": "calendar_seasons"
+  },
+  "d065": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "Uki Igue",
+   "note": "",
+   "category": "calendar_seasons"
+  },
+  "d066": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "uyunmwun",
+   "page": 156,
+   "wikivoyage": "Uyunmwu",
+   "note": "Wikivoyage dropped the final n.",
+   "category": "calendar_seasons"
+  },
+  "d068": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "orhọ",
+   "page": 113,
+   "wikivoyage": "Orho",
+   "note": "orhọ = 1. rainy season; 2. harvest season.",
+   "category": "calendar_seasons"
+  },
+  "d069": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "orhọ",
+   "page": 113,
+   "wikivoyage": "Erho",
+   "note": "Agheyisi uses orhọ (sense 2) for harvest season; \"erho\" not found.",
+   "category": "calendar_seasons"
+  },
+  "d070": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "nọfua",
+   "page": 102,
+   "wikivoyage": "ọfasẹ",
+   "note": "Agheyisi: nọfua \"white\" (adjective).",
+   "category": "colours"
+  },
+  "d071": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "nekhui",
+   "page": 100,
+   "wikivoyage": "nekhui / ọbishi",
+   "note": "\"ọbishi\" not checked.",
+   "category": "colours"
+  },
+  "d072": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "ọlilẹ",
+   "note": "",
+   "category": "colours"
+  },
+  "d073": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "ọmebe",
+   "note": "",
+   "category": "colours"
+  },
+  "d074": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "ọdane",
+   "note": "",
+   "category": "colours"
+  },
+  "d075": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "ọnivọ",
+   "note": "",
+   "category": "colours"
+  },
+  "d076": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "ọbiebie",
+   "note": "",
+   "category": "colours"
+  },
+  "d077": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "uhunmwun",
+   "page": 150,
+   "wikivoyage": "Uhun",
+   "note": "Wikivoyage \"Uhun\" is shortened.",
+   "category": "body_parts"
+  },
+  "d078": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "ehọ",
+   "page": 25,
+   "wikivoyage": "Ehor",
+   "note": "Agheyisi: ehọ = 1. ear; 2. edge.",
+   "category": "body_parts"
+  },
+  "d079": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "eto",
+   "page": 35,
+   "wikivoyage": "Eto",
+   "note": "",
+   "category": "body_parts"
+  },
+  "d080": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "àro",
+   "page": 8,
+   "wikivoyage": "Aro",
+   "note": "àro = 1. eye; 2. face.",
+   "category": "body_parts"
+  },
+  "d081": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "ihue",
+   "page": 69,
+   "wikivoyage": "Ihue",
+   "note": "",
+   "category": "body_parts"
+  },
+  "d082": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "áranmwẹn",
+   "page": 8,
+   "wikivoyage": "Arramwen",
+   "note": "Tone mark matters: àranmwẹn is \"animal\".",
+   "category": "body_parts"
+  },
+  "d083": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "akhuarhamwunnu",
+   "page": 6,
+   "wikivoyage": "Ukpunu",
+   "note": "Agheyisi word for lips; \"ukpunu\" not found.",
+   "category": "body_parts"
+  },
+  "d084": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "irere",
+   "page": 73,
+   "wikivoyage": "Ihere",
+   "note": "Wikivoyage had \"ihere\".",
+   "category": "body_parts"
+  },
+  "d085": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "ewẹn",
+   "page": 36,
+   "wikivoyage": "Ewęn",
+   "note": "Fixes broken letter (ę → ẹ).",
+   "category": "body_parts"
+  },
+  "d086": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "atata-obọ",
+   "page": 10,
+   "wikivoyage": "Atata obọ",
+   "note": "",
+   "category": "body_parts"
+  },
+  "d087": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "ekuawẹ",
+   "page": 27,
+   "wikivoyage": "Ekuaowẹ",
+   "note": "",
+   "category": "body_parts"
+  },
+  "d088": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "ikpihianwẹ",
+   "page": 71,
+   "wikivoyage": "Ikpian’owẹ",
+   "note": "Big toe: ikpihianwẹ-nogie.",
+   "category": "body_parts"
+  },
+  "d089": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "ikpihianbọ",
+   "page": 71,
+   "wikivoyage": "Ikpian’bọ",
+   "note": "",
+   "category": "body_parts"
+  },
+  "d090": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "akọn",
+   "page": 5,
+   "wikivoyage": "Akọn",
+   "note": "",
+   "category": "body_parts"
+  },
+  "d091": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "ígbọn",
+   "page": 67,
+   "wikivoyage": "Igbọn",
+   "note": "Tone mark matters: ìgbọn has a different meaning.",
+   "category": "body_parts"
+  },
+  "d092": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "unu",
+   "page": 153,
+   "wikivoyage": "Unu",
+   "note": "",
+   "category": "body_parts"
+  },
+  "d093": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "owẹ",
+   "page": 116,
+   "wikivoyage": "Atata owẹ",
+   "note": "owẹ = 1. foot; 2. leg.",
+   "category": "body_parts"
+  },
+  "d094": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "àro",
+   "page": 8,
+   "wikivoyage": "Ugb’aro",
+   "note": "Agheyisi \"ugbarọ\" means forehead, not face. Face is àro (p. 8); suggest adding forehead as its own entry.",
+   "category": "body_parts"
+  },
+  "d095": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "iyeke",
+   "page": 78,
+   "wikivoyage": "Iyeke",
+   "note": "",
+   "category": "body_parts"
+  },
+  "d096": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "ẹkọ",
+   "page": 41,
+   "wikivoyage": "Eko",
+   "note": "Same spelling as \"hot cereal\"; tones differ.",
+   "category": "body_parts"
+  },
+  "d097": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "izabọ",
+   "page": 78,
+   "wikivoyage": "Izabọ",
+   "note": "",
+   "category": "body_parts"
+  },
+  "erha": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "erha",
+   "page": 32,
+   "wikivoyage": "Érhá",
+   "note": "App has Érhá; dictionary headword has no tone marks.",
+   "category": "family"
+  },
+  "iye": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "iye",
+   "page": 78,
+   "wikivoyage": "Iye",
+   "note": "",
+   "category": "family"
+  },
+  "d100": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "ọmọ",
+   "page": 122,
+   "wikivoyage": "Byėcana / Omo",
+   "note": "Replaces broken \"Byėcana\". Plural emọ.",
+   "category": "family"
+  },
+  "d101": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "erha-nọkhua",
+   "page": 32,
+   "wikivoyage": "Erha nokhua",
+   "note": "",
+   "category": "family"
+  },
+  "d102": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "akasan",
+   "page": 5,
+   "wikivoyage": "Akasan",
+   "note": "Agheyisi: corn pudding.",
+   "category": "food_ingredients_fruit"
+  },
+  "d103": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "eka",
+   "page": 25,
+   "wikivoyage": "Eka",
+   "note": "Fried cake made from maize or beans.",
+   "category": "food_ingredients_fruit"
+  },
+  "d104": {
+   "status": "meaning_differs",
+   "label": "Dictionary gives a different meaning",
+   "agheyisi": "",
+   "page": 29,
+   "wikivoyage": "Imieki / emieki",
+   "note": "Agheyisi \"emiẹki\" = native pudding made from yam, not plantain cake.",
+   "category": "food_ingredients_fruit"
+  },
+  "d105": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "ọ́ka",
+   "page": 120,
+   "wikivoyage": "ọka",
+   "note": "Tone mark matters: ọ̀ka = leader.",
+   "category": "food_ingredients_fruit"
+  },
+  "d106": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "izẹ",
+   "page": 79,
+   "wikivoyage": "izẹ",
+   "note": "",
+   "category": "food_ingredients_fruit"
+  },
+  "d107": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "ére",
+   "page": "xvi",
+   "wikivoyage": "erere",
+   "note": "Tone list in the introduction gives ére = beans. Wikivoyage \"erere\" means deception.",
+   "category": "food_ingredients_fruit"
+  },
+  "d108": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "iyenbo",
+   "note": "",
+   "category": "food_ingredients_fruit"
+  },
+  "d109": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "ekaebo",
+   "page": 25,
+   "wikivoyage": "Ekaebo",
+   "note": "",
+   "category": "food_ingredients_fruit"
+  },
+  "d110": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "ikpogi",
+   "page": 72,
+   "wikivoyage": "Ikpogi",
+   "note": "Melon seed used for soup.",
+   "category": "food_ingredients_fruit"
+  },
+  "d111": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": 156,
+   "wikivoyage": "Uwonmwen ohere",
+   "note": "uwọnmwẹn = native soup (p. 156); \"ohere\" not found.",
+   "category": "food_ingredients_fruit"
+  },
+  "d112": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "ema",
+   "page": 29,
+   "wikivoyage": "Ema",
+   "note": "ema also means drum (ema¹).",
+   "category": "food_ingredients_fruit"
+  },
+  "d113": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "iyan",
+   "page": 77,
+   "wikivoyage": "iýan",
+   "note": "Fixes broken letter (ý).",
+   "category": "food_ingredients_fruit"
+  },
+  "d114": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "igiorua",
+   "page": 65,
+   "wikivoyage": "iýan igiowa",
+   "note": "Agheyisi: water-yam (a white yam).",
+   "category": "food_ingredients_fruit"
+  },
+  "d115": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "iyokho",
+   "page": 78,
+   "wikivoyage": "akarha",
+   "note": "Agheyisi gives iyokho for cocoyam; \"akarha\" not found.",
+   "category": "food_ingredients_fruit"
+  },
+  "d116": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "akarha iyokho",
+   "note": "",
+   "category": "food_ingredients_fruit"
+  },
+  "d117": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "ọghẹdẹ",
+   "page": 120,
+   "wikivoyage": "ọghẹdẹ",
+   "note": "",
+   "category": "food_ingredients_fruit"
+  },
+  "d118": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "ogi",
+   "page": 104,
+   "wikivoyage": "ogi",
+   "note": "",
+   "category": "food_ingredients_fruit"
+  },
+  "d119": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "ekokoo",
+   "page": 26,
+   "wikivoyage": "ekoko",
+   "note": "\"ekoko\" is a masquerade in Agheyisi.",
+   "category": "food_ingredients_fruit"
+  },
+  "d120": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "ẹkọ",
+   "page": 41,
+   "wikivoyage": "ẹkọ",
+   "note": "Hot cereal made from corn.",
+   "category": "food_ingredients_fruit"
+  },
+  "d121": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "usi",
+   "page": 154,
+   "wikivoyage": "Usi",
+   "note": "",
+   "category": "food_ingredients_fruit"
+  },
+  "d122": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "umwẹn",
+   "page": 153,
+   "wikivoyage": "Umwen",
+   "note": "",
+   "category": "food_ingredients_fruit"
+  },
+  "d123": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "Emagi",
+   "note": "",
+   "category": "food_ingredients_fruit"
+  },
+  "d124": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "ofigbọn",
+   "page": 104,
+   "wikivoyage": "ofigbon",
+   "note": "",
+   "category": "food_ingredients_fruit"
+  },
+  "d125": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "etamatosi",
+   "page": 127,
+   "wikivoyage": "etomatosi",
+   "note": "Seen in an example sentence on p. 127, not as its own entry.",
+   "category": "food_ingredients_fruit"
+  },
+  "d126": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "ikhiavbo",
+   "page": 107,
+   "wikivoyage": "ikhiavbor",
+   "note": "Seen in an example on p. 107; Wikivoyage added an r.",
+   "category": "food_ingredients_fruit"
+  },
+  "d127": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "alubarha",
+   "page": 7,
+   "wikivoyage": "alubarra",
+   "note": "",
+   "category": "food_ingredients_fruit"
+  },
+  "d128": {
+   "status": "meaning_differs",
+   "label": "Dictionary gives a different meaning",
+   "agheyisi": "",
+   "page": 36,
+   "wikivoyage": "Evbarhie",
+   "note": "Agheyisi \"evbarriẹ\" is a melon-based soup ingredient, not locust bean.",
+   "category": "food_ingredients_fruit"
+  },
+  "d129": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "alimoi",
+   "page": 7,
+   "wikivoyage": "alimo",
+   "note": "",
+   "category": "food_ingredients_fruit"
+  },
+  "d130": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "egirrepi",
+   "page": 23,
+   "wikivoyage": "alimo asidi",
+   "note": "Agheyisi gives this for grapefruit.",
+   "category": "food_ingredients_fruit"
+  },
+  "d131": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "alimoi-negiẹrẹ",
+   "page": 7,
+   "wikivoyage": "alimo negiẹrẹ",
+   "note": "Partly legible in OCR; reviewer to check p. 7.",
+   "category": "food_ingredients_fruit"
+  },
+  "d132": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "áko",
+   "page": 5,
+   "wikivoyage": "ako",
+   "note": "Tone mark matters: àko = gift parcel.",
+   "category": "food_ingredients_fruit"
+  },
+  "d133": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "ebanana",
+   "note": "",
+   "category": "food_ingredients_fruit"
+  },
+  "d134": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "ẹdin",
+   "note": "",
+   "category": "food_ingredients_fruit"
+  },
+  "d135": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "ẹdienbo",
+   "page": 38,
+   "wikivoyage": "edin-ebo",
+   "note": "\"European palm-nuts\".",
+   "category": "food_ingredients_fruit"
+  },
+  "d136": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "ekasiu",
+   "page": 25,
+   "wikivoyage": "ekasiu",
+   "note": "",
+   "category": "food_ingredients_fruit"
+  },
+  "d137": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "etengari",
+   "note": "",
+   "category": "food_ingredients_fruit"
+  },
+  "d138": {
+   "status": "not_found",
+   "label": "Not found in the dictionary",
+   "agheyisi": "",
+   "page": null,
+   "wikivoyage": "orruru",
+   "note": "",
+   "category": "food_ingredients_fruit"
+  },
+  "d139": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "ikpẹdin",
+   "page": 71,
+   "wikivoyage": "ikpẹdin",
+   "note": "",
+   "category": "food_ingredients_fruit"
+  },
+  "d140": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "uhoro",
+   "page": 149,
+   "wikivoyage": "uvbohoro",
+   "note": "",
+   "category": "food_ingredients_fruit"
+  },
+  "d141": {
+   "status": "confirmed",
+   "label": "Matches the dictionary",
+   "agheyisi": "ogui",
+   "page": 105,
+   "wikivoyage": "ogui",
+   "note": "",
+   "category": "food_ingredients_fruit"
+  },
+  "d142": {
+   "status": "corrected",
+   "label": "Dictionary spelling differs",
+   "agheyisi": "orunmwun",
+   "page": 112,
+   "wikivoyage": "ohun",
+   "note": "Mainly the native pear.",
+   "category": "food_ingredients_fruit"
+  }
+ }
+}

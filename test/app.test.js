@@ -78,6 +78,18 @@ test('reference art is private; scene art is public', async () => {
   assert.equal((await call('/api/admin/ref/..%2fserver.js')).status, 404);
   assert.equal((await fetch(base + '/art/scene-4.jpg')).status, 200);
 });
+test('word library: in admin with dictionary notes; hidden from children until reviewed', async () => {
+  const words = await (await call('/api/admin/words')).json(), lib = words.filter(w => w.lib);
+  assert.ok(lib.length > 100, 'library words: ' + lib.length);
+  assert.ok(lib.every(w => w.review === 'pending' && w.dict && w.edo));
+  assert.ok(words.find(w => w.id === 'koyo').dict, 'existing words carry their dictionary note');
+  const pubIds = () => call('/content.json').then(r => r.json()).then(c => c.words.concat(c.bank).map(w => w.id));
+  const id = lib[0].id;
+  assert.ok(!(await pubIds()).includes(id));
+  await call('/api/admin/word/' + id, J('PATCH', { variety: 'Benin City', source: 'Agheyisi 1986' }));
+  assert.equal((await call('/api/admin/word/' + id + '/review', J('POST', { status: 'reviewed', reviewer: 'Ada Test' }))).status, 200);
+  assert.ok((await pubIds()).includes(id));
+});
 test('five wrong passwords lock the login', async () => {
   cookie = '';
   for (let i = 0; i < 5; i++) assert.equal((await call('/api/admin/login', J('POST', { password: 'x' }))).status, 401);

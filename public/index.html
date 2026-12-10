@@ -141,6 +141,7 @@ h2{color:var(--cy)}
 .hud{color:var(--ye)}
 .ok{color:var(--gr)}.no{color:var(--rd)}
 input{background:#0a1020;color:var(--ink);border-color:var(--cy)}
+select{width:100%;font:inherit;padding:12px;border:2px solid var(--cy);border-radius:12px;margin:6px 0;background:#0a1020;color:var(--ink)}
 .hb{border-color:var(--ye);color:var(--ye)}
 nav{background:#070b14;border-top:2px solid #243252}
 nav button{--c:var(--cy);color:#9fb0d6;border-top:3px solid transparent}
@@ -293,7 +294,7 @@ const DIFF = ['', 'Easy', 'Medium'], CATS = ['Adventure', 'Math', 'Words', 'Musi
 const OBJ = { welcome: 'Meet Igbin and hear about the missing drum.', explore: 'Find all 3 clues in the exhibition hall.', listen: 'Look at the Edo words. You will need them next.', play: 'Tap the bubble that matches the Edo word.', solve: 'Use the clues to decide who has the drum.', drum: 'Copy the drum beat to open the door.', discover: 'See what happened to the drum.', keeper: 'Listen to every card from the Storykeeper.' };
 const HINT = { welcome: 'Tap Read aloud to hear the story, then Let’s go!', explore: 'Tap each picture. A ✔ shows the clues you found. Find all 3 to go on.', listen: 'Say each word out loud. The pictures help you remember.', play: 'Wait for the word, then tap the bubble that matches it before it floats away.', solve: 'Think about the note and the drumsticks. Was anything else taken?', drum: 'Watch the pads light up, then tap them in the same order. You can try again.', discover: 'Tap the button to carry on.', keeper: 'Tap Next to read the next card.' };
 const STEPN = { welcome: 'Start of the mission', explore: 'Searching the hall', listen: 'Learning the words', play: 'Word Catch', solve: 'Solving the mystery', drum: 'Rhythm Lock', discover: 'Found the drum', keeper: 'With the Storykeeper' };
-const TUT = [['Your age group', 'You picked Junior (ages 3–7) or Explorer (ages 8–15) at the start. A grown-up can change it any time in Me.'], ['Solve the mystery', 'Search for clues, learn Edo words and help Igbin find the royal drum.'], ['Stop any time', 'Tap Pause. Your mission is saved, and Continue brings you back.'], ['Collect badges', 'Finish games to earn points and badges in Rewards.']];
+const TUT = [['Your age group', 'Your age picks Junior (3–7) or Explorer (8 and up). A grown-up can change the age or level in Me, then Parent Area.'], ['Solve the mystery', 'Search for clues, learn Edo words and help Igbin find the royal drum.'], ['Stop any time', 'Tap Pause. Your mission is saved, and Continue brings you back.'], ['Collect badges', 'Finish games to earn points and badges in Rewards.']];
 const VOL = [0, .12, .3, .6], SVOL = [0, .25, .5, 1];
 function tutDlg(i){ overlay(`<h2>${TUT[i][0]}</h2><p>${TUT[i][1]}</p><p class="small">${i + 1} of ${TUT.length}</p><button class="btn" data-act="tut" data-v="${i + 1}">${i === TUT.length - 1 ? 'Done' : 'Next'}</button><button class="btn alt" data-act="tut" data-v="end">Skip</button>`); }
 function gcards(){
@@ -491,45 +492,49 @@ const GUEST_MIN = 15, LOCKED = ['settings', 'rewards', 'profile', 'saves', 'hist
 const ME = () => jget('user', null);
 const myKeys = () => { try { return Object.keys(localStorage).filter(k => k.startsWith('igbins:') && !['igbins:user', 'igbins:guest'].includes(k)); } catch (e) { return []; } };
 const myData = () => Object.fromEntries(myKeys().map(k => [k, localStorage.getItem(k)]));
-const api = (what, o) => fetch('/api/user/' + what, { method: 'POST', body: JSON.stringify(o) }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error); return j; });
+const api = (what, o) => fetch('/api/user/' + what, { method: 'POST', body: JSON.stringify(o) }).then(async r => { const j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.error), { code: j.code }); return j; });
 let sent = '';
 async function syncUp(){
   const u = ME(); if (!u) return true;
   const d = JSON.stringify(myData()); if (d === sent) return true;
   try { await api('sync', { name: u.name, token: u.token, data: JSON.parse(d) }); sent = d; return true; } catch (e) { return false; }
 }
+const levelOf = a => a <= 7 ? 'junior' : 'explorer', bandOf = a => a <= 7 ? 'Junior' : 'Explorer';
+const AGE = () => +store.get('age') || 0;
+const ageOpts = sel => '<option value="">Choose…</option>' + Array.from({ length: 13 }, (_, i) => i + 3).map(a => `<option value="${a}"${sel === a ? ' selected' : ''}>${a}</option>`).join('') + `<option value="16"${sel === 16 ? ' selected' : ''}>16 or older</option>`;
+const ageTxt = a => a >= 16 ? '16+' : String(a);
+function setAge(a){ store.set('age', a); S.level = levelOf(a); store.set('level', S.level); }
 function startView(){
   const u = ME();
   if (u) return `<h1>Welcome, ${esc(u.name)}!</h1><button class="btn" data-act="nav" data-v="home">Play</button><button class="btn alt" data-act="signout">Sign out</button>`;
-  const ageB = (v, t, a) => `<button class="opt" data-act="age" data-v="${v}" aria-pressed="${S.level === v}">${t}<br><span class="small">${a}</span></button>`;
   return `<img src="/img/brand/logo.webp" alt="Igbins" style="max-width:70%;display:block;margin:auto"><h1>Welcome to Igbins</h1>
-    <div class="card"><h2>Pick your age group</h2><div class="row" id="ages">${ageB('junior', 'Junior', 'ages 3–7')}${ageB('explorer', 'Explorer', 'ages 8–15')}</div>
-    <p class="small">Grown-ups: pick by ability, not only age. An older beginner can use Junior. You can change this later in Me.</p><p class="perr" id="aerr" role="alert"></p></div>
-    <div class="card"><p class="small">Ask a grown-up to help. Use a made-up nickname, not your real name.</p>
-    <label>Nickname <input id="un" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20"></label><label>Password <input id="up" type="password" autocomplete="current-password"></label>
+    <div class="card"><p class="small">Ask a grown-up to help. Use a made-up nickname, not your real name. New here? Fill in all three and we make your account. Back again? Type the same nickname and password.</p>
+    <label>Nickname <input id="un" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20"></label>
+    <label>Password <input id="up" type="password" autocomplete="current-password"></label>
+    <label>Age <select id="ua">${ageOpts(AGE())}</select></label>
+    <p class="small">Age picks Junior (3–7) or Explorer (8 and up). Needed the first time only.</p>
     <p class="perr" id="perr" role="alert"></p>
-    <button class="btn" data-act="auth" data-v="login">Sign in</button><button class="btn alt" data-act="auth" data-v="signup">Create account</button></div>
+    <button class="btn" data-act="auth">Let’s play</button></div>
     ${+store.get('guest') < GUEST_MIN * 60 ? '<button class="btn alt" data-act="guest">Play as guest</button>' : '<p>Guest time is used up. Create a free account to keep playing.</p>'}`;
 }
-const AGE_MSG = 'Pick an age group first: Junior or Explorer.';
-function ageErr(){ const e = $('#aerr'); if (e) e.textContent = AGE_MSG; const a = $('#ages'); if (a) a.scrollIntoView({ block: 'center' }); }
-async function auth(what){
-  const name = $('#un').value.trim(), pass = $('#up').value, perr = m => { const e = $('#perr'); if (e) e.textContent = m; };
+function ageErr(m){ const e = $('#perr'); if (e) e.textContent = m || 'Choose your age first.'; const a = $('#ua'); if (a) { a.scrollIntoView({ block: 'center' }); a.focus(); } }
+async function auth(){
+  const name = $('#un').value.trim(), pass = $('#up').value, age = +$('#ua').value || 0, perr = m => { const e = $('#perr'); if (e) e.textContent = m; };
   perr('');
-  if (what === 'signup') {
-    if (!S.level) return ageErr();
-    if (!/^[A-Za-z0-9_-]{2,20}$/.test(name)) return perr('Nickname: 2–20 letters or numbers, no spaces.');
-    if (pass.length < 6) return perr('Password needs 6 or more characters.');
-  } else if (!name || !pass) return perr('Type your nickname and your password.');
-  const chosen = S.level;
+  if (!/^[A-Za-z0-9_-]{2,20}$/.test(name)) return perr('Nickname: 2–20 letters or numbers, no spaces.');
+  if (pass.length < 6) return perr('Password needs 6 or more characters.');
+  if (age) setAge(age);
   try {
-    const r = await api(what, { name, pass, data: what === 'signup' ? myData() : undefined });
-    if (what === 'login') {
+    const r = await api('enter', { name, pass, age: age || undefined, data: myData() });
+    if (!r.created) {
       myKeys().forEach(k => localStorage.removeItem(k)); Object.entries(r.data || {}).forEach(([k, v]) => { if (k.startsWith('igbins:')) localStorage.setItem(k, v); });
-      if (chosen && !store.get('level')) store.set('level', chosen);
+      if (age && !store.get('age')) setAge(age);
     }
     jset('user', { name: r.name, token: r.token }); location.reload();
-  } catch (e) { perr(e instanceof TypeError ? 'You need to be online to sign in.' : e.message); }
+  } catch (e) {
+    if (e.code === 'need_age') return ageErr('New nickname: choose your age to make your account.');
+    perr(e instanceof TypeError ? 'You need to be online to sign in.' : e.message);
+  }
 }
 async function signOut(){
   if (!await syncUp()) return toast('Could not save your progress. Check your connection, then try again.');
@@ -639,18 +644,18 @@ const view = {
   parent(){
     const P = prof(), st = jget('stats', { missions: 0 }), lv = S.level || 'junior';
     return `<h1>Parent Area</h1>
-    <div class="card"><h2>Progress report</h2><p>${esc(P.name)} · ${lv === 'junior' ? 'Junior' : 'Explorer'}</p><p>Missions finished: ${st.missions}<br>Badges: ${badges().length} of ${BADGES.length}<br>Points: ${pts()}</p><p class="small">Everything is stored on this device only.</p></div>
-    <div class="card"><h2>Level</h2><div class="row"><button class="opt" data-act="lv" data-v="junior" aria-pressed="${lv === 'junior'}">Junior</button><button class="opt" data-act="lv" data-v="explorer" aria-pressed="${lv === 'explorer'}">Explorer</button></div></div>
+    <div class="card"><h2>Progress report</h2><p>${esc(P.name)}${AGE() ? ' · age ' + ageTxt(AGE()) : ''} · ${lv === 'junior' ? 'Junior' : 'Explorer'}</p><p>Missions finished: ${st.missions}<br>Badges: ${badges().length} of ${BADGES.length}<br>Points: ${pts()}</p><p class="small">Everything is stored on this device only.</p></div>
+    <div class="card"><h2>Player age</h2><label>Age <select id="pag">${ageOpts(AGE())}</select></label><button class="btn" data-act="saveage" data-v="pag">Save age</button><p class="small">Age sets the level (Junior 3–7, Explorer 8 and up).</p></div>
+    <div class="card"><h2>Level</h2><p class="small">Pick by ability if it is different from the age level.</p><div class="row"><button class="opt" data-act="lv" data-v="junior" aria-pressed="${lv === 'junior'}">Junior</button><button class="opt" data-act="lv" data-v="explorer" aria-pressed="${lv === 'explorer'}">Explorer</button></div></div>
     <div class="card"><h2>Play-time reminder</h2><p class="small">After this many minutes, Igbins pauses and asks a grown-up before the game goes on.</p><div class="row">${[[0, 'Off'], [15, '15 min'], [30, '30 min'], [60, '60 min']].map(([v, t]) => `<button class="opt" data-act="tl" data-v="${v}" aria-pressed="${ST.tl === v}">${t}</button>`).join('')}</div></div>
     <button class="btn alt" data-act="resetall">Reset all progress</button><button class="btn" data-act="nav" data-v="profile">Back</button>`;
   },
   home(){
     const badge = badges().includes('drum'), sv = jget('save', null), P = prof(), u = ME(), lv = S.level, d = CH[0], di = chInfo(d);
     const SHORT = { market: 'Edo Market', catch: 'Word Catch', drum: 'Rhythm Lock' }, picks = ['market', 'catch', 'drum'].map(id => GAMES.find(g => g.id === id)).filter(Boolean);
-    const ageB = (v, t, a) => `<button class="opt" data-act="age" data-v="${v}" aria-pressed="${lv === v}">${t}<br><span class="small">${a}</span></button>`;
     return `<div class="card hi"><div class="avatar${avCls(avOf(P.av))}" style="background-image:url(${avUrl(avOf(P.av))})" role="img" aria-label="${avOf(P.av)[1]}"></div>
-    <div><h2>Hi, ${esc(u ? u.name : P.name)}!</h2><p class="small">${lv ? (lv === 'junior' ? 'Junior · ages 3–7' : 'Explorer · ages 8–15') + ' · ' : ''}${pts()} points · ${badges().length} of ${BADGES.length} badges</p></div></div>
-    ${lv ? '' : `<div class="card"><h2>Pick your age group</h2><div class="row">${ageB('junior', 'Junior', 'ages 3–7')}${ageB('explorer', 'Explorer', 'ages 8–15')}</div></div>`}
+    <div><h2>Hi, ${esc(u ? u.name : P.name)}!</h2><p class="small">${AGE() ? 'Age ' + ageTxt(AGE()) + ' · ' : ''}${lv ? (lv === 'junior' ? 'Junior' : 'Explorer') + ' · ' : ''}${pts()} points · ${badges().length} of ${BADGES.length} badges</p></div></div>
+    ${AGE() ? '' : `<div class="card"><h2>How old are you?</h2><label>Age <select id="ha">${ageOpts(0)}</select></label><button class="btn" data-act="saveage" data-v="ha">Save age</button></div>`}
     <div class="thumb tall" style="background-image:url(/img/brand/loading.webp)" role="img" aria-label="The four Igbins friends looking over an Edo-inspired valley"></div><h1 class="sr">Igbins</h1>
     ${sv && sv.step ? '<button class="btn" data-act="cont">Continue your mission</button><button class="btn alt" data-act="gplay" data-v="mission">Start a new mission</button>' : '<button class="btn" data-act="gplay" data-v="mission">Start the mission</button>'}
     <div class="card"><h2>${d.t}</h2><p>${d.d} (${di.cnt} of ${d.n})</p><div class="pbar" aria-hidden="true"><i style="width:${Math.round(di.cnt / d.n * 100)}%"></i></div>
@@ -835,8 +840,8 @@ const acts = {
   step(v){ if (v === 'back') move(BACK, FWD); else if (v === 'fwd') move(FWD, BACK); else if (v === 'home') go('home'); else { ST.music = !ST.music; jset('set', ST); musicSync(); render(); } },
   auth(v){ auth(v); },
   signout(){ signOut(); },
-  guest(){ if (!S.level) return ageErr(); go('home'); },
-  age(v){ S.level = v; store.set('level', v); document.querySelectorAll('[data-act=age]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); const e = $('#aerr'); if (e) e.textContent = ''; if (S.step === 'home') render(); },
+  guest(){ const a = +($('#ua') || {}).value || AGE(); if (!a) return ageErr(); setAge(a); go('home'); },
+  saveage(v){ const a = +($('#' + v) || {}).value; if (!a) return toast('Choose an age first.'); setAge(a); render(); toast('Age saved'); },
   bq(v){ bqAct(v); },
   voice(v){ ST.voice = v; jset('set', ST); render(); speak('Hello, I will read to you.'); },
   mk(v){ mkAct(v); },

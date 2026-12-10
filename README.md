@@ -76,3 +76,9 @@ Cache `igbins-v12`. See `ASSETS.md` for the full list of images, their status an
 - The server now sends the right content type for `.webp`, `.jpg` and `.jpeg`.
 
 - The prompt library with progress and next steps is in `docs/Igbins_Image_Generation_Prompt_Library.docx`.
+
+## Word library (dictionary check)
+`library/dictionary-check.json` holds 128 Bini words from the Wikivoyage Bini phrasebook (CC BY-SA: credit Wikivoyage and keep the same licence when sharing the word list), each checked against Agheyisi, *An Edo-English Dictionary* (1986). They appear in `/admin` under **Word library**, grouped by topic, with the dictionary spelling, page and a note. A red **check** tag means the dictionary disagrees with the phrasebook or has no entry.
+- Library words are hidden from children until a reviewer marks them reviewed; then they join the word bank used by the games.
+- Existing words (Hello, Mother, Father, One to Ten) show their dictionary note too; their spelling is not changed.
+- The dictionary itself is not copied into the app: only spellings and page numbers for checking. `igbins_dictionary_check.csv` (delivered alongside) is the full check table.

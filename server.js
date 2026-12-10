@@ -10,7 +10,9 @@ fs.mkdirSync(path.join(DATA, 'audio'), { recursive: true }); fs.mkdirSync(path.j
 // ---- store: one JSON file on the volume (written atomically) ----
 const SEED = JSON.parse(fs.readFileSync(path.join(ROOT, 'content.json'), 'utf8'));
 const FILE = path.join(DATA, 'store.json');
-const ALL = SEED.words.concat(SEED.bank || []);
+// checked word library (admin only until each word is reviewed)
+const LIB = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'library', 'dictionary-check.json'), 'utf8')); } catch { return { words: [], notes: {} }; } })();
+const ALL = SEED.words.concat(SEED.bank || [], LIB.words);
 const fresh = w => ({ ...w, variety: '', source: '', reviewer: '', reviewedAt: '', audioMeta: null });
 let store;
 const save = () => { fs.writeFileSync(FILE + '.tmp', JSON.stringify(store)); fs.renameSync(FILE + '.tmp', FILE); };
@@ -22,7 +24,7 @@ const addLog = (who, action, id, detail) => { store.log.unshift({ t: new Date().
 const pub = w => ({ num: w.num || undefined, id: w.id, edo: w.edo, en: w.en, icon: (ALL.find(x => x.id === w.id) || w).icon, review: w.review,
   audio: w.review === 'reviewed' && w.audioMeta ? `/audio/${w.id}.${w.audioMeta.ext}?v=${w.audioMeta.v}` : null });
 const inBank = w => !SEED.words.some(x => x.id === w.id);
-const publicContent = () => ({ ...SEED, words: store.words.filter(w => !inBank(w)).map(pub), bank: store.words.filter(inBank).map(pub) });
+const publicContent = () => ({ ...SEED, words: store.words.filter(w => !inBank(w)).map(pub), bank: store.words.filter(w => inBank(w) && (!w.lib || w.review === 'reviewed')).map(pub) });
 function backup() { // daily copy, last 7 kept
   const f = path.join(DATA, 'backups', 'store-' + new Date().toISOString().slice(0, 10) + '.json');
   if (!fs.existsSync(f)) fs.writeFileSync(f, JSON.stringify(store));
@@ -97,7 +99,7 @@ async function adminRoute(req, res, u, seg) {
     if (added) { addLog('admin', 'words added', '', String(added)); save(); }
     return send(res, 200, { added, skipped });
   }
-  if (seg[0] === 'words') return send(res, 200, store.words);
+  if (seg[0] === 'words') return send(res, 200, store.words.map(w => LIB.notes[w.id] ? { ...w, dict: LIB.notes[w.id] } : w));
   if (seg[0] === 'voices') return sendTar(res);
   if (seg[0] === 'log') return send(res, 200, store.log.slice(0, 100));
   if (seg[0] === 'backup') { res.writeHead(200, { 'content-type': 'application/json', 'content-disposition': 'attachment; filename="igbins-backup.json"', 'cache-control': 'no-store' }); return res.end(JSON.stringify(store, null, 1)); }
@@ -154,13 +156,22 @@ async function userRoute(req, res, what) {
   let b; try { b = JSON.parse((await body(req, 200000)).toString()); } catch (e) { return send(res, 400, { error: 'bad_request' }); }
   const name = str(b.name, 20).toLowerCase(), pass = String(b.pass || '').slice(0, 100), u = Object.hasOwn(users, name) ? users[name] : null;
   const hash = salt => crypto.scryptSync(pass, salt, 32).toString('hex');
-  const signIn = x => { const token = crypto.randomBytes(24).toString('base64url'); x.tokens = [...(x.tokens || []), sha(token)].slice(-5); saveUsers(); return send(res, 200, { name, token, data: x.data }); };
+  const signIn = (x, created) => { const token = crypto.randomBytes(24).toString('base64url'); x.tokens = [...(x.tokens || []), sha(token)].slice(-5); saveUsers(); return send(res, 200, { name, token, data: x.data, age: x.age || 0, created: !!created }); };
+  const parseAge = v => { const n = Math.round(+v); return n >= 3 && n <= 16 ? n : 0; };
   if (what === 'sync') {
     if (!u || !u.tokens.includes(sha(String(b.token)))) return send(res, 401, { error: 'auth' });
-    u.data = b.data || {}; saveUsers(); return send(res, 200, { ok: true });
+    u.data = b.data || {}; const ag = parseAge(u.data['igbins:age']); if (ag) u.age = ag; saveUsers(); return send(res, 200, { ok: true });
   }
   const k = ipOf(req), t = tries.get(k) && tries.get(k).until > Date.now() ? tries.get(k) : { n: 0, until: Date.now() + 15 * 60e3 };
   if (t.n >= 10) return send(res, 429, { error: 'Too many tries. Wait 15 minutes.' });
+  if (what === 'enter') {   // one form: sign in if the nickname exists, otherwise create it
+    if (u) { if (safeEq(hash(u.salt), u.hash)) return signIn(u); t.n++; tries.set(k, t); return send(res, 401, { error: 'That nickname is taken or the password is wrong. Try again, or pick a different nickname.' }); }
+    if (!/^[a-z0-9_-]{2,20}$/.test(name) || pass.length < 6) return send(res, 400, { error: 'Use a nickname of 2–20 letters or numbers and a password of 6 or more.' });
+    const age = parseAge(b.age); if (!age) return send(res, 400, { error: 'Choose your age to make a new account.', code: 'need_age' });
+    t.n++; tries.set(k, t);
+    const salt = crypto.randomBytes(16).toString('hex'), data = Object.assign({}, b.data, { 'igbins:age': String(age) });
+    return signIn(users[name] = { salt, hash: hash(salt), age, data }, true);
+  }
   if (what === 'signup') {
     if (!/^[a-z0-9_-]{2,20}$/.test(name) || pass.length < 6) return send(res, 400, { error: 'Use a nickname of 2–20 letters or numbers and a password of 6 or more.' });
     t.n++; tries.set(k, t);

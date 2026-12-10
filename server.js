@@ -46,8 +46,9 @@ if (missing.length) { store.words.push(...missing.map(fresh)); save(); }
 const addLog = (who, action, id, detail) => { store.log.unshift({ t: new Date().toISOString(), who, action, id, detail }); store.log = store.log.slice(0, 500); };
 const pub = w => ({ num: w.num || undefined, id: w.id, edo: w.edo, en: w.en, icon: (ALL.find(x => x.id === w.id) || w).icon, review: w.review,
   audio: w.review === 'reviewed' && w.audioMeta ? `/audio/${w.id}.${w.audioMeta.ext}?v=${w.audioMeta.v}` : null });
+const showDrafts = () => process.env.SHOW_DRAFT_WORDS !== '0'; // library words reach the games as drafts; set SHOW_DRAFT_WORDS=0 to hide them until reviewed
 const inBank = w => !SEED.words.some(x => x.id === w.id);
-const publicContent = () => ({ ...SEED, words: store.words.filter(w => !inBank(w)).map(pub), bank: store.words.filter(w => inBank(w) && (!w.lib || w.review === 'reviewed')).map(pub) });
+const publicContent = () => ({ ...SEED, words: store.words.filter(w => !inBank(w)).map(pub), bank: store.words.filter(w => inBank(w) && (!w.lib || showDrafts() || w.review === 'reviewed')).map(pub) });
 function backup() { // daily copy, last 7 kept
   const f = path.join(DATA, 'backups', 'store-' + new Date().toISOString().slice(0, 10) + '.json');
   if (!fs.existsSync(f)) fs.writeFileSync(f, JSON.stringify(store));

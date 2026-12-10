@@ -78,7 +78,8 @@ test('reference art is private; scene art is public', async () => {
   assert.equal((await call('/api/admin/ref/..%2fserver.js')).status, 404);
   assert.equal((await fetch(base + '/art/scene-4.jpg')).status, 200);
 });
-test('word library: in admin with dictionary notes; hidden from children until reviewed', async () => {
+test('word library: in admin with dictionary notes; hidden from children until reviewed (when drafts are off)', async () => {
+  process.env.SHOW_DRAFT_WORDS = '0';
   const words = await (await call('/api/admin/words')).json(), lib = words.filter(w => w.lib);
   assert.ok(lib.length > 100, 'library words: ' + lib.length);
   assert.ok(lib.every(w => w.review === 'pending' && w.dict && w.edo));
@@ -89,14 +90,17 @@ test('word library: in admin with dictionary notes; hidden from children until r
   await call('/api/admin/word/' + id, J('PATCH', { variety: 'Benin City', source: 'Agheyisi 1986' }));
   assert.equal((await call('/api/admin/word/' + id + '/review', J('POST', { status: 'reviewed', reviewer: 'Ada Test' }))).status, 200);
   assert.ok((await pubIds()).includes(id));
+  delete process.env.SHOW_DRAFT_WORDS;
 });
 test('library v2: numbers 1-100 are in admin, hidden from children; dictionary search is reviewers only', async () => {
   const words = await (await call('/api/admin/words')).json(), n = w => w.num || ['n1', 'eva', 'eha', 'n4', 'n5', 'n6', 'n7', 'n8', 'n9', 'n10'].indexOf(w.id) + 1;
   const got = new Set(words.filter(n).map(n));
   for (let i = 1; i <= 100; i++) assert.ok(got.has(i), 'number ' + i + ' missing');
   assert.ok(words.filter(w => w.id.startsWith('num-')).every(w => w.lib && w.dict && w.dict.category === 'numbers'));
+  process.env.SHOW_DRAFT_WORDS = '0';
   const pub = await (await call('/content.json')).json();
-  assert.ok(!pub.bank.some(w => w.id.startsWith('num-')), 'unreviewed numbers must stay hidden');
+  delete process.env.SHOW_DRAFT_WORDS;
+  assert.ok(!pub.bank.some(w => w.id.startsWith('num-')), 'unreviewed numbers stay hidden when drafts are off');
   const r = await (await call('/api/admin/dictionary?q=eva')).json();
   assert.ok(r.total > 0 && r.entries.length <= 40 && r.entries[0].pg);
   assert.ok((await call('/api/admin/orthography').then(x => x.json())).oral_vowels.length === 7);
@@ -109,6 +113,11 @@ test('recording studio: voice label is stored with the recording', async () => {
   const ws = await (await call('/api/admin/words')).json();
   assert.equal(ws.find(w => w.id === 'iye').audioMeta.voice, 'female');
   assert.equal(ws.find(w => w.id === 'eva').audioMeta.voice, '', 'unknown voice values are ignored');
+});
+test('drafts on (default): library numbers reach the games as pending words, with no audio', async () => {
+  const pub = await (await call('/content.json')).json(), nums = pub.bank.filter(w => w.id.startsWith('num-'));
+  assert.ok(nums.length >= 60, 'library numbers in games: ' + nums.length);
+  assert.ok(nums.every(w => w.review === 'pending' && w.audio === null && w.num));
 });
 test('five wrong passwords lock the login', async () => {
   cookie = '';

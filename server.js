@@ -162,8 +162,8 @@ async function userRoute(req, res, what) {
   const k = ipOf(req), t = tries.get(k) && tries.get(k).until > Date.now() ? tries.get(k) : { n: 0, until: Date.now() + 15 * 60e3 };
   if (t.n >= 10) return send(res, 429, { error: 'Too many tries. Wait 15 minutes.' });
   if (what === 'signup') {
+    if (!/^[a-z0-9_-]{2,20}$/.test(name) || pass.length < 6) return send(res, 400, { error: 'Use a nickname of 2–20 letters or numbers and a password of 6 or more.' });
     t.n++; tries.set(k, t);
-    if (!/^[a-z0-9_-]{3,20}$/.test(name) || pass.length < 6) return send(res, 400, { error: 'Use a nickname of 3–20 letters or numbers and a password of 6 or more.' });
     if (u) return send(res, 409, { error: 'That nickname is taken.' });
     const salt = crypto.randomBytes(16).toString('hex');
     return signIn(users[name] = { salt, hash: hash(salt), data: b.data || {} });

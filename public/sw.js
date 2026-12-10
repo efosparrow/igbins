@@ -1,4 +1,4 @@
-const CACHE = 'igbins-v22';
+const CACHE = 'igbins-v23';
 const SHELL = ['/', '/content.json', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/favicon-32.png', '/img/brand/logo.webp', '/img/brand/loading.webp', '/img/characters/explorer.webp', '/img/characters/inventor.webp', '/img/characters/wise-guide.webp', '/img/characters/trickster.webp', '/img/rewards/badge-explorer.webp', '/img/rewards/badge-language.webp', '/img/games/missing-royal-drum-cover.webp', '/img/games/edo-market-cover.webp', '/img/market/stall.webp', '/img/market/basket.webp', '/img/market/bananas.webp', '/img/market/oranges.webp', '/img/market/mangoes.webp', '/img/market/plantains.webp', '/img/market/tomatoes.webp', '/img/market/yams.webp', '/img/market/onions.webp', '/img/market/peppers.webp'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(

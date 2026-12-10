@@ -96,3 +96,13 @@ Files in `library/`: `edo-numbers-1-100.json`, `edo-dictionary.json` (3,808 entr
 
 ## Draft words in the games (SHOW_DRAFT_WORDS)
 By default library words, including the new numbers 1-100, reach the games straight away as **draft** words (the games already show the banner "Bini spellings are drafts waiting for a fluent speaker's review"). Review is a separate step in `/admin`: it adds the "reviewed" tag and unlocks recordings. Recordings never play before the word is reviewed. **Before launch** set the Railway variable `SHOW_DRAFT_WORDS=0` to hide every library word from children until it is reviewed.
+
+## Games tab, usage counters, sound and voice fixes (v0.9)
+- **/admin → Games: settings and activity:** for every game you can show or hide it, rename it, change its description, move it up or down, and set its difficulty numbers (targets, lives, speed, time limit, rounds, how many numbers Bini Numbers asks, and so on). Ranges are clamped, **Back to defaults** resets one game. Children get the change the next time the app loads. The defaults live in `GAME_SCHEMA` in `server.js`; the games read them through `gv()` in `public/index.html`.
+- **Harder by default:** Market stage 1 now needs 6 items (was 3), faster falling, Explorer has a 75 s time limit; Word Catch needs 10 or 16 bubbles and Junior now has 5 lives; Rhythm Lock needs 4 or 6 rounds from 3 or 4 beats; the Bini quizzes ask 8 questions, need 6 right, offer 3 choices, and Bini Numbers grows from 1-10 by 10 each stage until every number is in.
+- **Usage counters:** the app sends `POST /api/play` (game, start/done/lost, Junior or Explorer, stage). Only counts per day and game are kept for 90 days: no name, no IP address, no device id. `/admin` shows the last 14 days. Mission starts and completions are counted; Word Catch and Rhythm Lock only when played on their own.
+- **/admin → Bini numbers in the game:** a chip for every number 1-100, 200, 1000 and 2000 (green reviewed, amber draft, red missing, 🔊 recorded) and an **Add a number** form. Added numbers join the game as drafts at once.
+- **Sound:** volume buttons now play a sample; the music is louder and higher (small phone speakers). Phones on silent mode, or Settings behind the sign-in, can still hide it. Settings needs a signed-in account.
+- **Voice collection page:** it now says exactly what is wrong (not https, inside another app's browser, permission denied, no microphone, word list not loaded, invite code missing on the server). `VOICE_CODE` must be set as a Railway variable. Tap Record again to stop early (6 s maximum).
+- **Admin uploads:** up to 8 MB, errors shown as a pop-up, `.m4a .mp3 .wav .ogg .opus .webm` accepted.
+- Bumped `CACHE` to `igbins-v25`.

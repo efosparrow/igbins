@@ -14,18 +14,27 @@ let list=[],i=0,blob=null,stream;
 function show(){ blob=null; $('a').hidden=$('keep').hidden=true; const w=list[i];
   if(!w){$('rec').hidden=true;$('m').textContent='All done. Thank you! Your speaker code is '+speaker;stream.getTracks().forEach(t=>t.stop());return}
   $('n').textContent=(i+1)+' of '+list.length+' · speaker code '+speaker; $('word').textContent=w.edo; $('en').textContent=w.en; }
-$('go').onclick=async()=>{ if(!$('ok').checked||!$('code').value){$('m').textContent='Enter the invite code and tick the box.';return}
-  try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}); const c=await (await fetch('/content.json')).json(), all=c.words.concat(c.bank||[]);
-    list=NUM.map(id=>all.find(w=>w.id===id)).filter(Boolean).concat(all.filter(w=>!NUM.includes(w.id)),[{id:'other',edo:'Any other word',en:'Say something not on the list'},{id:'noise',edo:'Stay quiet',en:'Record the room'}]);
-    $('start').hidden=true;$('rec').hidden=false;$('m').textContent='';show();
-  }catch(e){$('m').textContent='Microphone blocked. Allow it in your browser settings and open this page with https.'} };
-$('b').onclick=()=>{ const r=new MediaRecorder(stream),parts=[]; r.ondataavailable=e=>parts.push(e.data);
-  r.onstop=()=>{blob=new Blob(parts,{type:r.mimeType});$('a').src=URL.createObjectURL(blob);$('a').hidden=$('keep').hidden=false;$('b').disabled=false;$('b').textContent='Record again'};
-  $('b').disabled=true;$('b').textContent='Speak now…';r.start();setTimeout(()=>r.stop(),2500) };
+const say=t=>$('m').textContent=t, INAPP=/FBAN|FBAV|Instagram|MicroMessenger|WhatsApp|Snapchat|TikTok|Line\//i.test(navigator.userAgent);
+const numOf=w=>NUM.indexOf(w.id)+1||w.num||0;
+$('go').onclick=async()=>{ if(!$('ok').checked||!$('code').value){say('Enter the invite code and tick the box.');return}
+  if(!window.isSecureContext){say('This page must be opened with https:// (your live website address), not http. The microphone is blocked on plain http.');return}
+  if(INAPP){say('You are inside another app (Facebook, WhatsApp, Instagram…). Those block the microphone. Copy this page address and open it in Chrome or Safari.');return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){say('This browser cannot record. Use a recent Chrome, Edge, Firefox or Safari (14.1 or newer).');return}
+  try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch(e){ say(e.name==='NotFoundError'?'No microphone was found on this device.':e.name==='NotReadableError'?'The microphone is busy. Close other apps that use it and try again.':'Microphone blocked. Tap the lock icon beside the address, set Microphone to Allow, then reload this page.'); return }
+  try{ const c=await (await fetch('/content.json')).json(), all=c.words.concat(c.bank||[]);
+    list=all.filter(numOf).sort((x,y)=>numOf(x)-numOf(y)).concat(all.filter(w=>!numOf(w)),[{id:'other',edo:'Any other word',en:'Say something not on the list'},{id:'noise',edo:'Stay quiet',en:'Record the room'}]);
+    $('start').hidden=true;$('rec').hidden=false;say('');show();
+  }catch(e){ stream.getTracks().forEach(t=>t.stop()); say('The microphone works, but the word list did not load. Check your connection and try again.') } };
+let R=null,T=null;
+$('b').onclick=()=>{ if(R&&R.state==='recording'){R.stop();return}
+  const parts=[]; R=new MediaRecorder(stream); R.ondataavailable=e=>parts.push(e.data);
+  R.onstop=()=>{clearTimeout(T);blob=new Blob(parts,{type:R.mimeType});$('a').src=URL.createObjectURL(blob);$('a').hidden=$('keep').hidden=false;$('b').textContent='Record again'};
+  $('b').textContent='Speak now… (tap to stop)';R.start();T=setTimeout(()=>{if(R.state==='recording')R.stop()},6000) };
 $('keep').onclick=async()=>{ $('keep').disabled=true;
   try{const q=new URLSearchParams({word:list[i].id,text:list[i].edo,speaker,age:$('age').value,consent:1});
     const r=await fetch('/api/voice?'+q,{method:'PUT',headers:{'x-code':encodeURIComponent($('code').value.trim())},body:blob});
-    if(!r.ok)throw new Error(r.status===401?'Wrong invite code.':'Not saved. Please try again.'); $('m').textContent='';i++;$('b').textContent='Record';show();
+    if(!r.ok)throw new Error(r.status===401?'Wrong invite code.':r.status===503?'The invite code has not been set on the server yet (VOICE_CODE). Tell the admin.':r.status===429?'Too many wrong codes. Wait 15 minutes.':'Not saved. Please try again.'); $('m').textContent='';i++;$('b').textContent='Record';show();
   }catch(e){$('m').textContent=e.message} $('keep').disabled=false };
 $('skip').onclick=()=>{i++;$('b').textContent='Record';show()};
 </script></body></html>

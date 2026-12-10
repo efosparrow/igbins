@@ -283,23 +283,31 @@ function logRH(t, p){ const r = jget('rh', []); r.unshift({ t, p, ts: Date.now()
 function logPlay(id){ const h = jget('hist', []); h.unshift({ id, ts: Date.now() }); jset('hist', h.slice(0, 40)); }
 const fmt = ts => new Date(ts).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 const GAMES = [
-  { id: 'binum', t: 'Bini Numbers', d: 'Hear, choose and say numbers.', sc: 8, img: '/img/games/speak-edo-cover.webp', cat: 'Words', diff: 1, age: 'Ages 3–15', badge: 'bini', how: 'Listen and choose, pick the Bini word, then say it before the countdown ends. Get 4 of 5 to open the next stage.' },
-  { id: 'biword', t: 'Bini Words', d: 'Hear, choose and say everyday words.', sc: 8, img: '/img/games/speak-edo-cover.webp', cat: 'Words', diff: 1, age: 'Ages 3–15', badge: 'bini', how: 'Listen and choose, pick the Bini word, then say it yourself. Get 4 of 5 to open the next stage.' },
+  { id: 'binum', t: 'Bini Numbers', d: 'Hear, choose and say numbers.', sc: 8, img: '/img/games/speak-edo-cover.webp', cat: 'Words', diff: 1, age: 'Ages 3–15', badge: 'bini', how: 'Listen and choose, pick the Bini word, then say it before the countdown ends. Pass the stage to open bigger numbers.' },
+  { id: 'biword', t: 'Bini Words', d: 'Hear, choose and say everyday words.', sc: 8, img: '/img/games/speak-edo-cover.webp', cat: 'Words', diff: 1, age: 'Ages 3–15', badge: 'bini', how: 'Listen and choose, pick the Bini word, then say it yourself. Pass the stage to open the next one.' },
   { id: 'market', t: 'The Great Edo Market', d: 'Catch falling food in your basket. Count and add as you play!', sc: 4, img: '/img/games/edo-market-cover.webp', cat: 'Math', diff: 1, age: 'Ages 3–15', badge: 'market', how: 'Drag your basket, or use the arrow keys. Juniors catch what is shown. Explorers reach the coin number exactly. Three hearts per stage.' },
   { id: 'mission', t: 'The Missing Royal Drum', d: 'A mission with clues, Edo words and a rhythm lock.', sc: 6, img: '/img/games/missing-royal-drum-cover.webp', cat: 'Adventure', diff: 1, age: 'Ages 3–15', badge: 'drum', how: 'Search the exhibition hall for three clues, learn Edo words, catch the matching word bubbles, open the rhythm lock and meet the Storykeeper. Pause any time; the mission saves at every step.' },
   { id: 'catch', t: 'Word Catch', d: 'Catch the bubble that matches the Edo word.', sc: 8, cat: 'Words', diff: 1, age: 'Ages 3–15', badge: 'catch', how: 'Tap the bubble that matches the Edo word before it floats away. Do not run out of lives.' },
-  { id: 'drum', t: 'Rhythm Lock', d: 'Copy the drum beat to open the door.', sc: 2, cat: 'Music', diff: 2, age: 'Ages 3–15', badge: 'beat', how: 'Listen to Igbin’s drum beat, then tap the pads in the same order. Junior needs 3 rounds, Explorer needs 4.' }
+  { id: 'drum', t: 'Rhythm Lock', d: 'Copy the drum beat to open the door.', sc: 2, cat: 'Music', diff: 2, age: 'Ages 3–15', badge: 'beat', how: 'Listen to Igbin’s drum beat, then tap the pads in the same order. Each round adds a beat.' }
 ];
 const DIFF = ['', 'Easy', 'Medium'], CATS = ['Adventure', 'Math', 'Words', 'Music'];
 const OBJ = { welcome: 'Meet Igbin and hear about the missing drum.', explore: 'Find all 3 clues in the exhibition hall.', listen: 'Look at the Edo words. You will need them next.', play: 'Tap the bubble that matches the Edo word.', solve: 'Use the clues to decide who has the drum.', drum: 'Copy the drum beat to open the door.', discover: 'See what happened to the drum.', keeper: 'Listen to every card from the Storykeeper.' };
 const HINT = { welcome: 'Tap Read aloud to hear the story, then Let’s go!', explore: 'Tap each picture. A ✔ shows the clues you found. Find all 3 to go on.', listen: 'Say each word out loud. The pictures help you remember.', play: 'Wait for the word, then tap the bubble that matches it before it floats away.', solve: 'Think about the note and the drumsticks. Was anything else taken?', drum: 'Watch the pads light up, then tap them in the same order. You can try again.', discover: 'Tap the button to carry on.', keeper: 'Tap Next to read the next card.' };
 const STEPN = { welcome: 'Start of the mission', explore: 'Searching the hall', listen: 'Learning the words', play: 'Word Catch', solve: 'Solving the mystery', drum: 'Rhythm Lock', discover: 'Found the drum', keeper: 'With the Storykeeper' };
 const TUT = [['Your age group', 'Your age picks Junior (3–7) or Explorer (8 and up). A grown-up can change the age or level in Me, then Parent Area.'], ['Solve the mystery', 'Search for clues, learn Edo words and help Igbin find the royal drum.'], ['Stop any time', 'Tap Pause. Your mission is saved, and Continue brings you back.'], ['Collect badges', 'Finish games to earn points and badges in Rewards.']];
-const VOL = [0, .12, .3, .6], SVOL = [0, .25, .5, 1];
+const VOL = [0, .25, .5, .9], SVOL = [0, .25, .5, 1];
+// game settings come from the admin (Games tab); the second argument is the fallback if the server has none yet
+const gv = (id, k, d) => { const c = C && C.gcfg && C.gcfg[id]; return c && typeof c[k] === 'number' ? c[k] : d; };
+function applyGcfg(){
+  const cf = (C && C.gcfg) || {};
+  GAMES.forEach(g => { const c = cf[g.id] || {}; g.off = !!c.off; if (c.t) g.t = c.t; if (c.d) g.d = c.d; });
+  const o = (C && C.gorder) || []; if (o.length) GAMES.sort((a, b) => (o.indexOf(a.id) + 1 || 99) - (o.indexOf(b.id) + 1 || 99));
+}
+const track = (g, ev, st) => { try { fetch('/api/play', { method: 'POST', keepalive: true, body: JSON.stringify({ g, ev, lv: S.level, st: st || 0 }) }).catch(() => {}); } catch (e) {} };
 function tutDlg(i){ overlay(`<h2>${TUT[i][0]}</h2><p>${TUT[i][1]}</p><p class="small">${i + 1} of ${TUT.length}</p><button class="btn" data-act="tut" data-v="${i + 1}">${i === TUT.length - 1 ? 'Done' : 'Next'}</button><button class="btn alt" data-act="tut" data-v="end">Skip</button>`); }
 function gcards(){
   const fav = jget('fav', []), sv = jget('save', null), bd = badges(), q = (S.q || '').trim().toLowerCase();
-  let l = GAMES.filter(g => (S.gf !== 'fav' || fav.includes(g.id)) && (!S.gc || S.gc === g.cat) && (!q || (g.t + ' ' + g.d + ' ' + g.cat).toLowerCase().includes(q)));
+  let l = GAMES.filter(g => !g.off && (S.gf !== 'fav' || fav.includes(g.id)) && (!S.gc || S.gc === g.cat) && (!q || (g.t + ' ' + g.d + ' ' + g.cat).toLowerCase().includes(q)));
   if (S.gs === 'easy') l = l.slice().sort((a, b) => a.diff - b.diff); else if (S.gs === 'az') l = l.slice().sort((a, b) => a.t.localeCompare(b.t));
   return l.map(g => `<div class="card"><div class="thumb" style="background-image:url(${gimg(g)})" role="img" aria-label="${g.t}"></div><h2>${g.t}${bd.includes(g.badge) ? ' ✔' : ''}</h2><p>${g.d}</p>
     <p><span class="tag">${g.cat}</span> <span class="tag">${DIFF[g.diff]}</span> <span class="tag">${g.age}</span></p>
@@ -309,10 +317,15 @@ function gcards(){
 let MU = null, MI = 0;
 function musicTick(){
   if (!ST.music || document.hidden || S.paused || !AC || AC.state !== 'running') return;
-  try { const f = [262, 294, 330, 392, 440][[0, 2, 4, 2, 1, 3, 4, 3, 2, 4, 3, 1, 0, 1, 2, 0][MI++ % 16]], o = AC.createOscillator(), g = AC.createGain(), v = VOL[ST.mv];
-    o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(v, AC.currentTime); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + .9);
+  try { const f = 2 * [262, 294, 330, 392, 440][[0, 2, 4, 2, 1, 3, 4, 3, 2, 4, 3, 1, 0, 1, 2, 0][MI++ % 16]], o = AC.createOscillator(), g = AC.createGain(), v = VOL[ST.mv];
+    o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(v, AC.currentTime); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + .9);
     o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + .9);
     if (MI % 2) { const d = AC.createOscillator(), dg = AC.createGain(); d.frequency.setValueAtTime(260, AC.currentTime); d.frequency.exponentialRampToValueAtTime(120, AC.currentTime + .15); dg.gain.setValueAtTime(v * 2, AC.currentTime); dg.gain.exponentialRampToValueAtTime(.001, AC.currentTime + .2); d.connect(dg); dg.connect(AC.destination); d.start(); d.stop(AC.currentTime + .2); } } catch (e) {}
+}
+function musicPreview(){ // plays a short tune so a volume change can be heard at once
+  if (!VOL[ST.mv]) return;
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running') AC.resume();
+    [524, 660, 784].forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + i * .2; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(VOL[ST.mv], t); g.gain.exponentialRampToValueAtTime(.001, t + .35); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + .35); }); } catch (e) {}
 }
 function musicSync(){
   if (ST.music && ST.mv) {
@@ -349,7 +362,7 @@ function go(step){
   }
   if (step === 'solve') S.ans = null;
   if (step === 'keeper') S.ki = 0;
-  if (step === 'reward') { award('drum', 100); store.set('badge:drum', '1'); store.set('save', ''); const st = jget('stats', { missions: 0 }); st.missions++; jset('stats', st); }
+  if (step === 'reward') { track('mission', 'done'); award('drum', 100); store.set('badge:drum', '1'); store.set('save', ''); const st = jget('stats', { missions: 0 }); st.missions++; jset('stats', st); }
   else if (FLOW[S.level] && flow().includes(step) && !S.solo) jset('save', { level: S.level, step });
   render(); app.focus(); window.scrollTo(0, 0);
   if (step === 'play') startCatch(); if (step === 'drum') drumReset();
@@ -366,14 +379,15 @@ const mkBtn = (v, t, alt) => `<button class="btn${alt ? ' alt' : ''}" data-act="
 function mkStart(){
   stopGame(); closeOv(); S.paused = false;
   const n = mkStage(), need = {};
-  if (!mkEx()) { const k = shuffle(Object.keys(MK_IMG)).slice(0, 2), total = Math.min(10, 2 + n); need[k[0]] = Math.ceil(total / 2); need[k[1]] = Math.floor(total / 2) || 1; }
-  MS = { phase: 'play', n, need, goal: 6 + n * 4, coins: 0, hearts: 3, score: 0, streak: 0, x: 180, drops: [], wait: 0, flash: '' };
+  if (!mkEx()) { const k = shuffle(Object.keys(MK_IMG)).slice(0, 2), total = Math.min(24, gv('market', 'goalJ', 6) + (n - 1) * gv('market', 'goalStepJ', 2)); need[k[0]] = Math.ceil(total / 2); need[k[1]] = Math.floor(total / 2) || 1; }
+  const goal = gv('market', 'goalE', 14) + (n - 1) * gv('market', 'goalStepE', 5), T = mkEx() ? gv('market', 'timeE', 75) : 0;
+  MS = { phase: 'play', n, need, goal, coins: 0, hearts: gv('market', 'hearts', 3), score: 0, streak: 0, x: 180, drops: [], wait: 0, flash: '', T, left: T };
   render();
-  tell(mkEx() ? `Catch exactly ${MS.goal} coins!` : 'Catch ' + Object.entries(need).map(([k, v]) => v + ' ' + k).join(' and '));
+  tell(mkEx() ? `Catch exactly ${MS.goal} coins${MS.T ? ' in ' + MS.T + ' seconds' : ''}!` : 'Catch ' + Object.entries(need).map(([k, v]) => v + ' ' + k).join(' and '));
   G = { over: false, paused: false, last: performance.now(), tick: mkTick }; G.raf = requestAnimationFrame(mkTick);
 }
-function mkEnd(won){
-  G.over = true; MS.phase = won ? 'won' : 'lost';
+function mkEnd(won, why){
+  G.over = true; MS.phase = won ? 'won' : 'lost'; MS.why = why || ''; track('market', won ? 'done' : 'lost', MS.n);
   if (won) { jset('mkst_' + (mkEx() ? 'e' : 'j'), MS.n + 1); award('market', MS.hearts * 10); logPlay('market'); }
   render(); tell(won ? 'You did it! Great catching!' : 'Oh no! Try again.');
 }
@@ -388,13 +402,14 @@ function mkTick(t){
   const g = G; if (!g || g.over || S.step !== 'market') return;
   const dt = Math.min(.05, (t - g.last) / 1000); g.last = t;
   MS.wait -= dt;
+  if (MS.T) { MS.left -= dt; if (MS.left <= 0) return mkEnd(false, 'time'); }
   if (MS.wait <= 0) {
     const want = Object.keys(MS.need).filter(k => MS.need[k] > 0), all = Object.keys(MK_IMG);
-    MS.drops.push({ k: shuffle(!mkEx() && Math.random() < .6 ? want : all)[0], x: 35 + Math.random() * 290, y: -30 });
-    MS.wait = Math.max(.5, 1.1 - MS.n * .04);
+    MS.drops.push({ k: shuffle(!mkEx() && Math.random() < gv('market', 'wanted', 50) / 100 ? want : all)[0], x: 35 + Math.random() * 290, y: -30 });
+    MS.wait = Math.max(.35, gv('market', 'spawn', 1) - MS.n * .04);
   }
   for (const d of MS.drops) {
-    d.y += (90 + Math.min(MS.n, 20) * 9) * dt;
+    d.y += (gv('market', 'speed', 110) + Math.min(MS.n, 20) * gv('market', 'speedStep', 12)) * dt;
     if (!d.done && d.y > 400 && d.y < 450 && Math.abs(d.x - MS.x) < 55) { d.done = true; mkCatch(d.k); if (g.over) return; }
   }
   MS.drops = MS.drops.filter(d => !d.done && d.y < 510);
@@ -409,7 +424,7 @@ function mkDraw(){
   x.drawImage(mkImg('/img/market/basket.webp'), MS.x - 55, 395, 110, 80);
   x.fillStyle = '#000a'; x.fillRect(0, 0, 360, 70); x.fillStyle = '#fff'; x.font = 'bold 18px system-ui'; x.textAlign = 'left';
   x.fillText('♥'.repeat(MS.hearts), 10, 24); x.textAlign = 'right'; x.fillText('Stage ' + MS.n + ' · ' + MS.score, 350, 24); x.textAlign = 'left';
-  if (mkEx()) x.fillText(`Coins ${MS.coins} / ${MS.goal}`, 10, 55);
+  if (mkEx()) { x.fillText(`Coins ${MS.coins} / ${MS.goal}`, 10, 55); if (MS.T) { x.textAlign = 'right'; x.fillText('⏱ ' + Math.ceil(Math.max(0, MS.left)) + 's', 350, 55); x.textAlign = 'left'; } }
   else Object.entries(MS.need).forEach(([k, v], i) => { x.drawImage(mkImg(MK_IMG[k]), 10 + i * 100, 34, 34, 34); x.fillText(v > 0 ? '× ' + v : '✔', 48 + i * 100, 57); });
   x.textAlign = 'center'; x.fillText(MS.flash, 180, 100);
 }
@@ -417,7 +432,7 @@ function mkView(){
   if (MS.phase === 'play') return `<canvas id="mkc" width="360" height="480" aria-label="Market catching game. Drag or use arrow keys to move the basket." style="width:100%;max-width:420px;display:block;margin:auto;touch-action:none;border-radius:16px"></canvas>
     ${mkEx() ? `<p class="small">${Object.entries(MK_VAL).map(([k, v]) => `<img src="${MK_IMG[k]}" alt="${k}" width="30" height="30">${v}`).join(' ')}</p>` : ''}${mkBtn('pause', 'Pause', 1)}`;
   const end = MS.phase !== 'intro';
-  return `<h1>${MS.phase === 'won' ? 'Stage clear! ' + '★'.repeat(MS.hearts) : MS.phase === 'lost' ? 'Out of hearts!' : 'Market Catch'}</h1><img src="/img/market/stall.webp" alt="" style="max-width:70%;display:block;margin:auto">
+  return `<h1>${MS.phase === 'won' ? 'Stage clear! ' + '★'.repeat(MS.hearts) : MS.phase === 'lost' ? (MS.why === 'time' ? 'Time is up!' : 'Out of hearts!') : 'Market Catch'}</h1><img src="/img/market/stall.webp" alt="" style="max-width:70%;display:block;margin:auto">
     <p>${end ? 'Score: ' + MS.score : 'Slide your basket to catch the falling food. ' + (mkEx() ? 'Reach the coin number exactly!' : 'Catch only what is shown at the top!')}</p>
     ${mkBtn('start', MS.phase === 'won' ? 'Next stage' : MS.phase === 'lost' ? 'Try again' : 'Play stage ' + mkStage())}
     <div class="row">${mkBtn('junior', 'Junior' + (mkEx() ? '' : ' ✔'), mkEx())}${mkBtn('explorer', 'Explorer' + (mkEx() ? ' ✔' : ''), !mkEx())}</div>${mkBtn('exit', 'Exit', 1)}`;
@@ -441,20 +456,25 @@ const bqNum = w => BQ_NUM.indexOf(w.id) + 1 || w.num || 0;
 const bqPool = () => BQ.kind === 'num' ? bqAll().filter(bqNum).map(w => Object.assign({ n: bqNum(w) }, w)).sort((a, b) => a.n - b.n) : bqAll().filter(w => !bqNum(w));
 const bqAns = w => BQ.kind === 'num' ? w.n : esc(w.en);
 function bqStart(kind){ BQ = { kind, lv: +jget('bq_' + kind, 1) }; bqStage(); }
+const bqId = () => BQ.kind === 'num' ? 'binum' : 'biword';
 function bqStage(){
-  const p = BQ.kind === 'num' ? bqPool().slice(0, 4 + BQ.lv) : bqPool(); // words: random from the whole library
+  let p = bqPool(); // words: random from the whole library
+  if (BQ.kind === 'num') { // numbers: 1 up to a limit that grows each stage (set in the admin Games tab)
+    const af = gv('binum', 'allFrom', 0), cap = af && BQ.lv >= af ? Infinity : gv('binum', 'start', 10) + (BQ.lv - 1) * gv('binum', 'step', 10), q0 = p.filter(w => w.n <= cap);
+    p = q0.length >= 4 ? q0 : p.slice(0, 4);
+  }
   const key = 'bq_seen_' + BQ.kind, seen = jget(key, {});
-  const q = shuffle(p).sort((a, b) => (seen[a.id] || 0) - (seen[b.id] || 0)).slice(0, 5);
+  const q = shuffle(p).sort((a, b) => (seen[a.id] || 0) - (seen[b.id] || 0)).slice(0, gv(bqId(), 'questions', 8));
   q.forEach(w => seen[w.id] = (seen[w.id] || 0) + 1); jset(key, seen);
-  Object.assign(BQ, { q, i: 0, score: 0, p, type: ['hear', 'reverse', 'say'][(BQ.lv - 1) % 3] }); bqQ();
+  Object.assign(BQ, { q, i: 0, score: 0, need: Math.min(gv(bqId(), 'pass', 6), q.length), p, type: ['hear', 'reverse', 'say'][(BQ.lv - 1) % 3] }); bqQ();
 }
 function bqQ(){
   const w = BQ.q[BQ.i];
-  Object.assign(BQ, { done: false, msg: '', shown: false, count: 0, opts: w && shuffle([w, ...shuffle(BQ.p.filter(x => x !== w)).slice(0, Math.min(3, 1 + Math.ceil(BQ.lv / 3)))]) });
+  Object.assign(BQ, { done: false, msg: '', shown: false, count: 0, opts: w && shuffle([w, ...shuffle(BQ.p.filter(x => x !== w)).slice(0, Math.max(1, gv(bqId(), 'choices', 3) - 1))]) });
 }
 function bqView(){
   const w = BQ.q[BQ.i], head = `<h1>${BQ.kind === 'num' ? 'Bini Numbers' : 'Bini Words'}</h1><p>Stage ${BQ.lv}${w ? ' · ' + (BQ.i + 1) + ' of ' + BQ.q.length : ''}</p><div class="banner">Preview: Bini spellings are drafts waiting for a fluent speaker’s review.</div>`;
-  if (!w) return head + `<h2>${BQ.score} of 5</h2><p>${BQ.score >= 4 ? 'Stage passed!' : 'Get 4 right to move on.'}</p>` + bqBtn('stage', BQ.score >= 4 ? 'Next stage' : 'Try again') + bqBtn('exit', 'Exit', 1);
+  if (!w) return head + `<h2>${BQ.score} of ${BQ.q.length}</h2><p>${BQ.score >= BQ.need ? 'Stage passed!' : 'Get ' + BQ.need + ' right to move on.'}</p>` + bqBtn('stage', BQ.score >= BQ.need ? 'Next stage' : 'Try again') + bqBtn('exit', 'Exit', 1);
   const hear = w.audio ? bqBtn('play', 'Hear the speaker', 1) : '<p class="small">Speaker recording coming soon.</p>';
   let body;
   if (BQ.type === 'say') body = `<h2>Say “${bqAns(w)}” in Bini</h2>
@@ -482,7 +502,7 @@ function bqAct(v){
   else if (v === 'stage') bqStage();
   else if (!BQ.done) { const ok = BQ.opts[+v.slice(1)] === w; BQ.done = true; if (ok) BQ.score++; BQ.msg = ok ? '✔ Correct!' : `✖ Miss! ${esc(w.edo)} means ${bqAns(w)}.`; tell(ok ? 'Correct!' : 'Miss!');
     const g = BQ, i = BQ.i; setTimeout(() => { if (BQ === g && g.i === i && g.done) bqAct('next'); }, ok ? 1500 : 3000); }
-  if (!BQ.q[BQ.i] && BQ.score >= 4 && v !== 'stage') { jset('bq_' + BQ.kind, ++BQ.lv); award('bini', 10); }
+  if (!BQ.q[BQ.i] && v !== 'stage') { if (BQ.score >= BQ.need) { track(bqId(), 'done', BQ.lv); jset('bq_' + BQ.kind, ++BQ.lv); award('bini', 10); } else track(bqId(), 'lost', BQ.lv); }
   render();
   if (['next', 'yes', 'no', 'stage'].includes(v)) bqSay(); 
 }
@@ -626,7 +646,7 @@ const view = {
   settings(){
     const T = (k, t) => `<button class="opt" data-act="tog" data-v="${k}" aria-pressed="${ST[k]}">${t}: ${ST[k] ? 'On' : 'Off'}</button>`;
     const LV = ['Off', 'Low', 'Medium', 'High'], VB = k => `<div class="row">${LV.map((t, i) => `<button class="opt" data-act="vol" data-v="${k}:${i}" aria-pressed="${ST[k] === i}">${t}</button>`).join('')}</div>`;
-    return `<h1>Settings</h1>${T('snd', 'Sound effects')}<div class="card"><h2>Sound volume</h2>${VB('sv')}</div>${T('music', 'Background music')}<div class="card"><h2>Music volume</h2>${VB('mv')}</div><div class="card"><h2>Reading voice</h2><div class="row">${[['f', 'Female'], ['m', 'Male']].map(([v, t]) => `<button class="opt" data-act="voice" data-v="${v}" aria-pressed="${(ST.voice || 'f') === v}">${t}</button>`).join('')}</div></div>${T('calm', 'Reduced motion')}${T('bg', 'Background pictures')}
+    return `<h1>Settings</h1>${T('snd', 'Sound effects')}<div class="card"><h2>Sound volume</h2>${VB('sv')}</div>${T('music', 'Background music')}<div class="card"><h2>Music volume</h2>${VB('mv')}</div><div class="card"><h2>Reading voice</h2><div class="row">${[['f', 'Female'], ['m', 'Male']].map(([v, t]) => `<button class="opt" data-act="voice" data-v="${v}" aria-pressed="${(ST.voice || 'f') === v}">${t}</button>`).join('')}</div></div><p class="small">Tap a volume to hear it. If you hear nothing, turn off your phone’s silent switch and raise the phone volume.</p>${T('calm', 'Reduced motion')}${T('bg', 'Background pictures')}
     <div class="card"><h2>Text size</h2><div class="row">${[[1, 'Normal'], [1.2, 'Large'], [1.4, 'Extra large']].map(([v, t]) => `<button class="opt" data-act="ts" data-v="${v}" aria-pressed="${ST.ts === v}">${t}</button>`).join('')}</div></div>
     <button class="btn alt" data-act="signout">Sign out</button><button class="btn alt" data-act="fs">Full Screen</button><button class="btn alt" data-act="resetset">Reset Settings</button>`;
   },
@@ -652,7 +672,7 @@ const view = {
   },
   home(){
     const badge = badges().includes('drum'), sv = jget('save', null), P = prof(), u = ME(), lv = S.level, d = CH[0], di = chInfo(d);
-    const SHORT = { market: 'Edo Market', catch: 'Word Catch', drum: 'Rhythm Lock' }, picks = ['market', 'catch', 'drum'].map(id => GAMES.find(g => g.id === id)).filter(Boolean);
+    const SHORT = { market: 'Edo Market', catch: 'Word Catch', drum: 'Rhythm Lock' }, picks = ['market', 'catch', 'drum'].map(id => GAMES.find(g => g.id === id)).filter(g => g && !g.off);
     return `<div class="card hi"><div class="avatar${avCls(avOf(P.av))}" style="background-image:url(${avUrl(avOf(P.av))})" role="img" aria-label="${avOf(P.av)[1]}"></div>
     <div><h2>Hi, ${esc(u ? u.name : P.name)}!</h2><p class="small">${AGE() ? 'Age ' + ageTxt(AGE()) + ' · ' : ''}${lv ? (lv === 'junior' ? 'Junior' : 'Explorer') + ' · ' : ''}${pts()} points · ${badges().length} of ${BADGES.length} badges</p></div></div>
     ${AGE() ? '' : `<div class="card"><h2>How old are you?</h2><label>Age <select id="ha">${ageOpts(0)}</select></label><button class="btn" data-act="saveage" data-v="ha">Save age</button></div>`}
@@ -731,21 +751,21 @@ function stopGame(){ if (G) cancelAnimationFrame(G.raf); G = null; D = null; TIM
 // Game 1: catch the bubble that matches the Edo word
 function startCatch(){
   stopGame();
-  const j = S.level === 'junior', pool = words(), goal = j ? 8 : 12, field = $('#field');
+  const j = S.level === 'junior', pool = words(), goal = j ? gv('catch', 'goalJ', 10) : gv('catch', 'goalE', 16), LIV = j ? gv('catch', 'livesJ', 5) : gv('catch', 'livesE', 3), field = $('#field');
   const calm = (ST.calm || matchMedia('(prefers-reduced-motion: reduce)').matches) ? .6 : 1;
   field.innerHTML = '';
-  const g = G = { score: 0, lives: 3, target: pool[0], bubs: [], last: performance.now(), next: 0, raf: 0, over: false, paused: false, won: false };
-  const hud = () => { $('#hs').textContent = '★ ' + g.score + '/' + goal; $('#hl').innerHTML = j ? '' : ART.heart().repeat(Math.max(g.lives, 0)) + ' ' + g.lives + ' lives'; };
+  const g = G = { score: 0, lives: LIV, target: pool[0], bubs: [], last: performance.now(), next: 0, raf: 0, over: false, paused: false, won: false };
+  const hud = () => { $('#hs').textContent = '★ ' + g.score + '/' + goal; $('#hl').innerHTML = LIV ? ART.heart().repeat(Math.max(g.lives, 0)) + ' ' + g.lives + ' lives' : ''; };
   const pick = () => { g.target = pool[Math.random() * pool.length | 0]; $('#gp').innerHTML = `Catch <b>${esc(g.target.edo)}</b>!`; };
   const remove = b => { b.el.remove(); g.bubs = g.bubs.filter(x => x !== b); };
-  function lose(){ g.over = true; cancelAnimationFrame(g.raf); field.innerHTML = '<div class="over"><p>Out of lives!</p><button class="btn" data-act="retry">Try again</button></div>'; }
-  function hurt(){ if (j) return; g.lives--; hud(); if (g.lives <= 0) lose(); }
+  function lose(){ if (S.solo) track('catch', 'lost'); g.over = true; cancelAnimationFrame(g.raf); field.innerHTML = '<div class="over"><p>Out of lives!</p><button class="btn" data-act="retry">Try again</button></div>'; }
+  function hurt(){ if (!LIV) return; g.lives--; hud(); if (g.lives <= 0) lose(); }
   function spawn(w){
     const el = document.createElement('button'), bw = j ? 80 : 120;
     el.className = 'bub' + (j ? '' : ' txt'); el.setAttribute('aria-label', w.en); el.innerHTML = j ? icon(w.icon) : esc(w.en);
     el.style.left = Math.random() * Math.max(10, field.clientWidth - bw) + 'px';
     const col = BC[Math.random() * BC.length | 0]; el.style.borderColor = col; el.style.boxShadow = `0 0 14px ${col}`;
-    const b = { el, w, y: field.clientHeight, v: (j ? 45 : 80 + g.score * 5) * calm };
+    const b = { el, w, y: field.clientHeight, v: (j ? gv('catch', 'speedJ', 55) : gv('catch', 'speedE', 100) + g.score * 5) * calm };
     el.style.transform = `translateY(${b.y}px)`; el.onclick = () => hit(b);
     field.appendChild(el); g.bubs.push(b);
   }
@@ -753,7 +773,7 @@ function startCatch(){
     if (G !== g || g.over) return;
     if (b.w === g.target) {
       g.score++; remove(b); hud();
-      if (g.score >= goal) { $('#gp').textContent = 'You caught them all!'; g.over = true; g.won = true; award('catch', 40); cancelAnimationFrame(g.raf); setTimeout(() => { if (S.step === 'play' && G === g && !S.paused) next(); }, 1000); return; }
+      if (g.score >= goal) { $('#gp').textContent = 'You caught them all!'; g.over = true; g.won = true; if (S.solo) track('catch', 'done'); award('catch', 40); cancelAnimationFrame(g.raf); setTimeout(() => { if (S.step === 'play' && G === g && !S.paused) next(); }, 1000); return; }
       $('#gp').textContent = '✔ Yes!'; later(pick, 500);
     } else { $('#gp').innerHTML = `✘ Not that one. Catch <b>${esc(g.target.edo)}</b>!`; remove(b); hurt(); }
   }
@@ -764,7 +784,7 @@ function startCatch(){
       b.y -= b.v * dt; b.el.style.transform = `translateY(${b.y}px)`;
       if (b.y < -100) { remove(b); if (b.w === g.target) hurt(); if (g.over) return; }
     }
-    if (g.next <= 0) { spawn(Math.random() < .5 ? g.target : pool[Math.random() * pool.length | 0]); g.next = j ? 1.5 : 1; }
+    if (g.next <= 0) { spawn(Math.random() < .5 ? g.target : pool[Math.random() * pool.length | 0]); g.next = j ? gv('catch', 'gapJ', 1.2) : gv('catch', 'gapE', .8); }
     if (!g.bubs.some(b => b.w === g.target)) spawn(g.target);
     g.raf = requestAnimationFrame(tick);
   }
@@ -789,11 +809,11 @@ const padsOn = on => document.querySelectorAll('.pad').forEach(p => p.disabled =
 function flash(i){ const el = document.querySelectorAll('.pad')[i]; if (!el) return; el.classList.add('lit'); beep(i); later(() => el.classList.remove('lit'), 300); }
 function drumReset(){ D = { seq: [], pos: 0, round: 0, ok: false }; }
 function drumPlay(){
-  const j = S.level === 'junior', n = (j ? 2 : 3) + D.round;
+  const j = S.level === 'junior', n = (j ? gv('drum', 'lenJ', 3) : gv('drum', 'lenE', 4)) + D.round, gap = gv('drum', 'gap', 600);
   if (D.seq.length !== n) D.seq = Array.from({ length: n }, () => Math.random() * 3 | 0);
   D.pos = 0; D.ok = false; padsOn(false); $('#dp').textContent = 'Listen…';
-  D.seq.forEach((p, i) => later(() => flash(p), 600 + i * 650));
-  later(() => { D.ok = true; padsOn(true); $('#dp').textContent = 'Your turn!'; }, 600 + n * 650);
+  D.seq.forEach((p, i) => later(() => flash(p), 600 + i * gap));
+  later(() => { D.ok = true; padsOn(true); $('#dp').textContent = 'Your turn!'; }, 600 + n * gap);
 }
 function drumTap(v){
   if (!D || !D.ok) return;
@@ -801,7 +821,7 @@ function drumTap(v){
   if (v !== D.seq[D.pos]) { D.ok = false; padsOn(false); $('#dp').textContent = '✘ Not quite. Listen again…'; later(drumPlay, 1100); return; }
   if (++D.pos < D.seq.length) return;
   D.ok = false; padsOn(false); D.round++;
-  if (D.round >= (j ? 3 : 4)) { $('#dp').textContent = 'The door opens!'; award('beat', 40); later(next, 1000); }
+  if (D.round >= (j ? gv('drum', 'roundsJ', 4) : gv('drum', 'roundsE', 6))) { $('#dp').textContent = 'The door opens!'; if (S.solo) track('drum', 'done'); award('beat', 40); later(next, 1000); }
   else { $('#dp').textContent = '✔ Nice! Listen again…'; later(drumPlay, 1000); }
 }
 
@@ -856,7 +876,7 @@ const acts = {
   gd(v){ S.gd = v; go('gdetail'); },
   delsave(){ overlay('<h2>Delete this saved game?</h2><p>The mission will start from the beginning next time.</p><button class="btn" data-act="dodel">Yes, delete</button><button class="btn alt" data-act="close">Cancel</button>'); },
   dodel(){ store.set('save', ''); closeOv(); render(); toast('Save deleted'); },
-  vol(v){ const [k, i] = v.split(':'); ST[k] = +i; jset('set', ST); musicSync(); render(); },
+  vol(v){ const [k, i] = v.split(':'); ST[k] = +i; jset('set', ST); musicSync(); render(); if (k === 'sv') { if (ST.snd) beep(2); else toast('Turn Sound effects on to hear it'); } else if (ST.music) musicPreview(); else toast('Turn Background music on to hear it'); },
   tutorial(){ tutDlg(0); },
   tut(v){ if (v === 'end' || +v >= TUT.length) { closeOv(); store.set('tut', '1'); } else tutDlg(+v); },
   obj(){ gameHold(); overlay(`<h2>Objectives</h2><p>${OBJ[S.step] || ''}</p><button class="btn" data-act="hclose">Close</button>`); },
@@ -869,7 +889,7 @@ const acts = {
   restart(){ go(S.step); },
   quit(){ const solo = S.solo; go(solo ? 'games' : 'home'); if (!solo) toast('Progress saved'); },
   close(){ closeOv(); if (S.brk) showBreak(); },
-  tog(v){ ST[v] = !ST[v]; jset('set', ST); applySet(); musicSync(); if (S.paused) pauseDlg(); else render(); },
+  tog(v){ ST[v] = !ST[v]; jset('set', ST); applySet(); musicSync(); if (S.paused) pauseDlg(); else render(); if (ST[v] && v === 'snd') beep(2); if (ST[v] && v === 'music') musicPreview(); },
   ts(v){ ST.ts = +v; jset('set', ST); applySet(); render(); },
   tl(v){ ST.tl = +v; used = 0; jset('set', ST); render(); },
   resetset(){ ST = Object.assign({}, DEF, { tl: ST.tl }); jset('set', ST); applySet(); render(); toast('Settings reset'); },
@@ -878,7 +898,7 @@ const acts = {
   lv(v){ S.level = v; store.set('level', v); render(); },
   fav(v){ const f = jget('fav', []); jset('fav', f.includes(v) ? f.filter(x => x !== v) : [...f, v]); render(); },
   gf(v){ S.gf = v; render(); },
-  gplay(v){ logPlay(v); S.level = S.level || 'junior'; store.set('level', S.level); if (v === 'binum' || v === 'biword') { bqStart(v === 'binum' ? 'num' : 'word'); go('bq'); } else if (v === 'market') { MS.phase = 'intro'; go('market'); } else if (v === 'mission') { S.solo = null; go('welcome'); } else { S.solo = v === 'catch' ? 'play' : 'drum'; go(S.solo); } },
+  gplay(v){ logPlay(v); track(v, 'start'); S.level = S.level || 'junior'; store.set('level', S.level); if (v === 'binum' || v === 'biword') { bqStart(v === 'binum' ? 'num' : 'word'); go('bq'); } else if (v === 'market') { MS.phase = 'intro'; go('market'); } else if (v === 'mission') { S.solo = null; go('welcome'); } else { S.solo = v === 'catch' ? 'play' : 'drum'; go(S.solo); } },
   parent(){ parentCheck(() => go('parent')); },
   pcok(){ if (+$('#pa').value === PC.a * PC.b) { const cb = PC.cb; closeOv(); cb(); } else $('#pe').textContent = 'Not quite. Try again.'; },
   resetall(){ overlay('<h2>Reset all progress?</h2><p>Badges, points, favourites and the saved mission will be deleted from this device.</p><button class="btn" data-act="doreset">Yes, reset</button><button class="btn alt" data-act="close">Cancel</button>'); },
@@ -947,7 +967,7 @@ const splash = $('#splash'), t0 = Date.now();
 let sp = false; try { sp = !sessionStorage.getItem('igsplash'); sessionStorage.setItem('igsplash', '1'); } catch (e) {}
 if (sp) splash.hidden = false;
 const hideSplash = cb => setTimeout(() => { splash.style.opacity = 0; setTimeout(() => { splash.hidden = true; if (cb) cb(); }, sp ? 500 : 0); }, sp ? Math.max(0, 1500 - (Date.now() - t0)) : 0);
-fetch('/content.json').then(r => r.json()).then(j => { C = j; S.step = 'start'; render(); musicSync(); hideSplash(() => { if (!store.get('tut')) tutDlg(0); }); })
+fetch('/content.json').then(r => r.json()).then(j => { C = j; applyGcfg(); S.step = 'start'; render(); musicSync(); hideSplash(() => { if (!store.get('tut')) tutDlg(0); }); })
   .catch(() => { app.textContent = 'Could not load. Please check your connection and try again.'; hideSplash(); });
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 </script>

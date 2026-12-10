@@ -119,6 +119,35 @@ test('drafts on (default): library numbers reach the games as pending words, wit
   assert.ok(nums.length >= 60, 'library numbers in games: ' + nums.length);
   assert.ok(nums.every(w => w.review === 'pending' && w.audio === null && w.num));
 });
+test('games: admin can change settings, hide and reorder; children get them; counters are anonymous', async () => {
+  const g = await (await call('/api/admin/games')).json();
+  assert.ok(g.schema.binum.params.length >= 5 && g.cfg.market.hearts === 3);
+  assert.equal((await call('/api/admin/game/market', J('PUT', { hearts: 99, speed: 5, t: 'Edo Market!' }))).status, 200);
+  let c = (await (await call('/content.json')).json()).gcfg.market;
+  assert.equal(c.hearts, 9, 'clamped to max'); assert.equal(c.speed, 40, 'clamped to min'); assert.equal(c.t, 'Edo Market!');
+  await call('/api/admin/game/drum', J('PUT', { off: true }));
+  assert.equal((await (await call('/content.json')).json()).gcfg.drum.off, true);
+  await call('/api/admin/games/order', J('POST', { order: ['drum', 'market', 'nonsense'] }));
+  assert.deepEqual((await (await call('/content.json')).json()).gorder, ['drum', 'market']);
+  await call('/api/admin/game/market', J('PUT', { reset: true })); await call('/api/admin/game/drum', J('PUT', { off: false }));
+  assert.equal((await (await call('/content.json')).json()).gcfg.market.hearts, 3);
+  assert.equal((await fetch(base + '/api/admin/games')).status, 401);
+  assert.equal((await fetch(base + '/api/play', J('POST', { g: 'market', ev: 'start', lv: 'junior' }))).status, 200);
+  assert.equal((await fetch(base + '/api/play', J('POST', { g: 'market', ev: 'done', lv: 'junior', st: 3 }))).status, 200);
+  assert.equal((await fetch(base + '/api/play', J('POST', { g: 'hack', ev: 'start' }))).status, 400);
+  const pl = await (await call('/api/admin/plays')).json();
+  assert.equal(pl.totals.market.start, 1); assert.equal(pl.totals.market.done, 1);
+  assert.ok(!JSON.stringify(pl).match(/127\.0\.0\.1|::1/), 'no IP address is stored');
+});
+test('adding a number from admin puts it in the game', async () => {
+  const r = await (await call('/api/admin/words', J('POST', { text: 'testbini, 1000, 1000' }))).json();
+  assert.equal(r.added, 1);
+  const pub = await (await call('/content.json')).json();
+  assert.ok(pub.bank.some(w => w.num === 1000 && w.edo === 'testbini'));
+});
+test('voice collection page: server says clearly when the invite code is not set', async () => {
+  assert.equal((await call('/api/voice?word=x', { method: 'PUT', body: 'x' })).status, 503);
+});
 test('five wrong passwords lock the login', async () => {
   cookie = '';
   for (let i = 0; i < 5; i++) assert.equal((await call('/api/admin/login', J('POST', { password: 'x' }))).status, 401);

@@ -15,7 +15,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
 </style></head><body><main id="app"></main>
 <script>
 const app=document.getElementById('app'),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const ERR={bad_login:'Wrong password.',locked:'Too many tries. Wait 15 minutes.',need_reviewer_variety_source:'Save the Edo variety and source first, and type your name as reviewer.',consent_required:'Tick the box: the speaker agreed to this recording.',speaker_required:'Enter the speaker’s name.',not_audio:'Use an MP3, M4A, OGG, WAV or WebM recording.',too_large:'File too large (2.5 MB max).',empty:'Spelling and English cannot be empty.'};
+const ERR={bad_login:'Wrong password.',locked:'Too many tries. Wait 15 minutes.',need_reviewer_variety_source:'Save the Edo variety and source first, and type your name as reviewer.',consent_required:'Tick the box: the speaker agreed to this recording.',speaker_required:'Enter the speaker’s name.',not_audio:'Use an MP3, M4A, OGG, WAV or WebM recording.',too_large:'File too large (8 MB max).',empty:'Spelling and English cannot be empty.'};
 async function api(p,o={}){const r=await fetch('/api/admin/'+p,{credentials:'same-origin',...o});let j={};try{j=await r.json()}catch(e){}
  if(r.status===401&&p!=='login'){login();throw new Error('auth')}if(!r.ok)throw new Error(ERR[j.error]||j.error||r.status);return j}
 const say=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t};
@@ -63,9 +63,31 @@ async function stRec(){
   ST.rec.start();document.getElementById('strec').disabled=true;document.getElementById('ststop').disabled=false;say('stmsg','Recording…');
  }catch(x){say('stmsg','Microphone: '+x.message)}
 }
+function gamesBox(G,PL){
+ const order=(G.order||[]).concat(G.ids).filter((x,i,a)=>a.indexOf(x)===i),act=PL.totals||{};
+ return `<details class="card" data-k="games"${OPEN.has('games')?' open':''}><summary><b>Games: settings and activity</b></summary>
+ <p class="sm">Change how hard each game is, hide or rename a game, and put them in order. Children get the changes the next time the app loads. Activity is anonymous counts only (no names, no devices), last ${PL.days.length} days. Plays per day: ${PL.perDay.map(d=>esc(d.day.slice(5))+' '+d.start).join(' · ')||'none yet'}.</p>
+ ${order.map((id,i)=>{const sc=G.schema[id],c=G.cfg[id],a=act[id]||{start:0,done:0,lost:0,junior:0,explorer:0};
+  return `<div class="card gcard" data-gid="${id}"><h3>${esc(c.t||sc.name)} <span class="sm">(${id})</span></h3>
+  <p class="sm">Started ${a.start} · finished ${a.done} · lost ${a.lost} · Junior ${a.junior} · Explorer ${a.explorer}</p>
+  <label><input type="checkbox" data-g="off"${c.off?'':' checked'}> Show in the app</label>
+  <label>Name</label><input type="text" data-g="t" value="${esc(c.t)}" placeholder="${esc(sc.name)}">
+  <label>Short description</label><input type="text" data-g="d" value="${esc(c.d)}" placeholder="empty keeps the original">
+  ${sc.params.map(p=>`<label>${esc(p.label)} <span class="sm">(default ${p.def})</span></label><input type="number" data-g="${p.k}" value="${c[p.k]}" min="${p.min}" max="${p.max}" step="any">`).join('')}
+  <button data-a="gsave">Save</button><button class="alt" data-a="greset">Back to defaults</button><button class="alt" data-a="gup"${i?'':' disabled'}>Move up</button><button class="alt" data-a="gdown"${i<order.length-1?'':' disabled'}>Move down</button><p class="msg" role="status"></p></div>`}).join('')}</details>`}
+function numbersBox(words){
+ const by={};words.forEach(w=>{const n=numOf(w);if(n)(by[n]=by[n]||[]).push(w)});
+ const want=Array.from({length:100},(_,i)=>i+1).concat([200,1000,2000]),extra=Object.keys(by).map(Number).filter(n=>!want.includes(n)).sort((a,b)=>a-b);
+ const chip=n=>{const w=by[n]&&by[n][0],st=!w?'#b52d35':w.review==='reviewed'?'#176b53':'#9a6a00';return `<span title="${w?esc(w.edo):'missing'}" style="display:inline-block;min-width:2.4em;margin:2px;padding:3px 6px;border-radius:8px;background:${st};color:#fff;text-align:center">${n}${w&&w.audioMeta?' 🔊':''}</span>`};
+ const miss=want.filter(n=>!by[n]).length;
+ return `<details class="card" data-k="numbers"${OPEN.has('numbers')?' open':''}><summary><b>Bini numbers in the game (${want.length-miss} of ${want.length}${extra.length?', plus '+extra.length+' more':''})</b></summary>
+ <p class="sm"><span style="color:#176b53"><b>Green</b></span> reviewed · <span style="color:#9a6a00"><b>amber</b></span> draft (already in the game) · <span style="color:#b52d35"><b>red</b></span> missing · 🔊 has a recording. Hover a number to see its spelling.</p>
+ <div>${want.concat(extra).map(chip).join('')}</div>
+ <h3>Add a number</h3><label for="nan">Number (for example 1000)</label><input id="nan" type="number" min="1" step="1"><label for="nas">Bini spelling</label><input id="nas" type="text">
+ <button data-a="numadd">Add to the game</button><p class="msg" id="nam" role="status"></p></details>`}
 document.addEventListener('toggle',e=>{const k=e.target.dataset.k;if(k)e.target.open?OPEN.add(k):OPEN.delete(k)},true);
 async function main(){
- const [me,words,log,ref,orth]=await Promise.all([api('me'),api('words'),api('log'),api('ref'),api('orthography')]);
+ const [me,words,log,ref,orth,GM,PL]=await Promise.all([api('me'),api('words'),api('log'),api('ref'),api('orthography'),api('games'),api('plays')]);
  app.innerHTML=`<h1>Igbins review</h1><button class="alt" data-a="out">Sign out</button> <a href="/api/admin/backup">Download backup</a> · <a href="/api/admin/voices">Download voice recordings</a> · <a href="/record.html" target="_blank">Voice collection page</a>
  ${me.persistent?'':'<div class="warn"><b>No permanent storage.</b> Attach a Railway volume, or reviews and recordings vanish on the next deploy.</div>'}
  <p class="sm">A word shows as “reviewed” to children only after a fluent speaker has checked the spelling and tone marks. Changing the spelling, English or recording sends it back to pending. Recordings stay hidden until the word is reviewed.</p>
@@ -79,10 +101,12 @@ async function main(){
  <label>Source (book, speaker, dictionary)</label><input type="text" data-f="source" value="${esc(w.source)}">
  <button data-a="save">Save</button>
  <h3>Recording</h3>${w.audioMeta?`<audio controls preload="none" src="/api/admin/word/${w.id}/audio?v=${w.audioMeta.v}"></audio><p class="sm">Speaker: ${esc(w.audioMeta.speaker)}${w.audioMeta.voice?' ('+esc(w.audioMeta.voice)+' voice)':''}, ${esc(w.audioMeta.at.slice(0,10))}</p>`:'<p class="sm">None yet.</p>'}
- <label>Speaker’s name</label><input type="text" data-f="speaker"><input type="file" data-f="file" accept="audio/*">
+ <label>Speaker’s name</label><input type="text" data-f="speaker"><input type="file" data-f="file" accept="audio/*,.m4a,.mp3,.wav,.ogg,.opus,.webm">
  <label><input type="checkbox" data-f="consent"> The speaker agreed to this recording being used in Igbins</label><button class="alt" data-a="up">Upload recording</button>
  <h3>Review</h3><label>Your name (reviewer)</label><input type="text" data-f="reviewer" value="${esc(w.reviewer)}">
  <button data-a="rev">Mark reviewed</button><button class="alt" data-a="pen">Mark pending</button><p class="msg" role="status"></p></details>`).join('')}</details>`).join('')}
+ ${gamesBox(GM,PL)}
+ ${numbersBox(words)}
  ${studioBox(words)}
  <details class="card"><summary><b>Edo dictionary lookup (for checking only)</b></summary><p class="sm">Agheyisi, <i>An Edo-English Dictionary</i> (1986), read by scanner (OCR). It is <b>not proofread</b>: special letters and tone marks can be wrong, so check the printed page. Reviewers only; children never see it. Do not share it outside the team without the publisher’s permission.</p><input id="dq" type="search" placeholder="Edo word or English word" style="width:100%"><button data-a="dict">Search</button><div id="dres" aria-live="polite"></div></details>
  <details class="card"><summary><b>Edo alphabet and tone guide</b></summary>${orthBox(orth)}</details>
@@ -92,6 +116,16 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
  if(a==='login'){try{await api('login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:document.getElementById('pw').value})});main()}catch(x){say('m',x.message)}return}
  if(a==='out'){await api('logout',{method:'POST'});login();return}
  if(a==='openall'||a==='closeall'){document.querySelectorAll('.grp').forEach(d=>d.open=a==='openall');if(a==='closeall')document.querySelectorAll('details').forEach(d=>d.open=false);return}
+ if(a==='numadd'){const n=Math.round(+document.getElementById('nan').value),e=document.getElementById('nas').value.replace(/,/g,' ').trim();
+  if(!(n>=1)||!e){say('nam','Enter a number and its Bini spelling.');return}
+  try{const r=await api('words',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:e+', '+n+', '+n})});await main();alert(r.added?n+' added to the game as a draft.':'That spelling is already in the list.')}catch(x){say('nam',x.message)}return}
+ if(['gsave','greset','gup','gdown'].includes(a)){const c=b.closest('[data-gid]'),id=c.dataset.gid,msg=c.querySelector('.msg'),H={'content-type':'application/json'};
+  try{
+   if(a==='gsave'||a==='greset'){const body={};if(a==='greset')body.reset=true;else c.querySelectorAll('[data-g]').forEach(el=>{const k=el.dataset.g;body[k]=k==='off'?!el.checked:el.type==='number'?+el.value:el.value});
+    await api('game/'+id,{method:'PUT',headers:H,body:JSON.stringify(body)})}
+   else{const o=[...document.querySelectorAll('[data-gid]')].map(e=>e.dataset.gid),i=o.indexOf(id),j=a==='gup'?i-1:i+1;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];await api('games/order',{method:'POST',headers:H,body:JSON.stringify({order:o})})}
+   await main();
+  }catch(x){if(x.message!=='auth'){msg.textContent=x.message;alert(x.message)}}return}
  if(a==='strec'){stRec();return}
  if(a==='ststop'){if(ST.rec&&ST.rec.state!=='inactive'){ST.rec.stop();b.disabled=true;document.getElementById('strec').disabled=false}return}
  if(a==='stup'){if(!ST.blob)return;b.disabled=true;say('stmsg','Saving…');
@@ -107,7 +141,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   if(a==='up'){const file=f('file').files[0];if(!file)throw new Error('Choose a recording first.');
    await api('word/'+id+'/audio?speaker='+encodeURIComponent(f('speaker').value)+'&consent='+(f('consent').checked?1:0),{method:'PUT',headers:{'content-type':'application/octet-stream'},body:file})}
   await main();
- }catch(x){if(x.message!=='auth')msg.textContent=x.message}});
+ }catch(x){if(x.message!=='auth'){msg.textContent=x.message;alert(x.message)}}});
 document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='stnum'){ST.id=t.value;ST.blob=null;ST.msg='';main()}
  else if(t.id==='stvoice')ST.voice=t.value;else if(t.id==='stspk')ST.speaker=t.value;else if(t.id==='stcons')ST.consent=t.checked});

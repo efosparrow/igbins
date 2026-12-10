@@ -43,12 +43,42 @@ try { store = JSON.parse(fs.readFileSync(FILE, 'utf8')); }
 catch { store = { words: ALL.map(fresh), log: [] }; save(); }
 const missing = ALL.filter(w => !store.words.some(x => x.id === w.id)); // words added in a later version
 if (missing.length) { store.words.push(...missing.map(fresh)); save(); }
+// ---- game settings (admin can change every game) and anonymous play counters ----
+const P = (k, label, def, min, max, help) => ({ k, label, def, min, max, help });
+const GAME_SCHEMA = {
+  binum: { name: 'Bini Numbers', params: [P('start', 'Numbers in stage 1 (1 up to this)', 10, 3, 200, 'Stage 1 asks numbers from 1 up to this value.'), P('step', 'Add this many numbers each stage', 10, 0, 100, 'Stage 2 reaches start + step, and so on, until every number is in.'), P('questions', 'Questions per stage', 8, 3, 20), P('pass', 'Right answers needed to pass', 6, 1, 20), P('choices', 'Answer choices on screen', 3, 2, 4), P('allFrom', 'From this stage use every number (0 = never)', 0, 0, 50)] },
+  biword: { name: 'Bini Words', params: [P('questions', 'Questions per stage', 8, 3, 20), P('pass', 'Right answers needed to pass', 6, 1, 20), P('choices', 'Answer choices on screen', 3, 2, 4)] },
+  market: { name: 'The Great Edo Market', params: [P('goalJ', 'Junior: items to catch, stage 1', 6, 2, 30), P('goalStepJ', 'Junior: extra items each stage', 2, 0, 10), P('goalE', 'Explorer: coin target, stage 1', 14, 5, 60), P('goalStepE', 'Explorer: extra coins each stage', 5, 0, 20), P('hearts', 'Hearts (mistakes allowed)', 3, 1, 9), P('speed', 'Fall speed (pixels per second)', 110, 40, 400), P('speedStep', 'Faster each stage by', 12, 0, 60), P('spawn', 'Seconds between falling items', 1, .3, 3), P('wanted', 'Junior: how often a needed item falls (%)', 50, 20, 100), P('timeE', 'Explorer: time limit in seconds (0 = none)', 75, 0, 300)] },
+  catch: { name: 'Word Catch', params: [P('goalJ', 'Junior: bubbles to catch', 10, 3, 40), P('goalE', 'Explorer: bubbles to catch', 16, 3, 60), P('livesJ', 'Junior: lives (0 = no lives)', 5, 0, 9), P('livesE', 'Explorer: lives', 3, 1, 9), P('speedJ', 'Junior: bubble speed', 55, 20, 300), P('speedE', 'Explorer: bubble speed', 100, 20, 400), P('gapJ', 'Junior: seconds between bubbles', 1.2, .3, 4), P('gapE', 'Explorer: seconds between bubbles', .8, .3, 4)] },
+  drum: { name: 'Rhythm Lock', params: [P('roundsJ', 'Junior: rounds to open the door', 4, 1, 12), P('roundsE', 'Explorer: rounds to open the door', 6, 1, 12), P('lenJ', 'Junior: beats in round 1', 3, 2, 8), P('lenE', 'Explorer: beats in round 1', 4, 2, 8), P('gap', 'Milliseconds between beats', 600, 250, 1200)] },
+  mission: { name: 'The Missing Royal Drum', params: [] },
+};
+const gdef = id => Object.fromEntries((GAME_SCHEMA[id] ? GAME_SCHEMA[id].params : []).map(p => [p.k, p.def]));
+store.gcfg = store.gcfg && typeof store.gcfg === 'object' ? store.gcfg : {};
+store.gorder = Array.isArray(store.gorder) ? store.gorder : [];
+store.plays = store.plays && typeof store.plays === 'object' ? store.plays : {};
+const gcfgFor = id => { const o = store.gcfg[id] || {}, v = { ...gdef(id) }; for (const k of Object.keys(v)) if (typeof o[k] === 'number') v[k] = o[k]; return { ...v, off: !!o.off, t: o.t || '', d: o.d || '' }; };
+const gcfgPublic = () => Object.fromEntries(Object.keys(GAME_SCHEMA).map(id => [id, gcfgFor(id)]));
+const GAME_IDS = ['binum', 'biword', 'market', 'mission', 'catch', 'drum'];
+const dayOf = () => new Date().toISOString().slice(0, 10);
+function countPlay(b, ip) { // anonymous: game, event, level only. No name, no IP, no device id is stored.
+  const g = str(b.g, 12), ev = str(b.ev, 8), lv = b.lv === 'explorer' ? 'explorer' : 'junior';
+  if (!GAME_IDS.includes(g) || !['start', 'done', 'lost'].includes(ev)) return false;
+  const now = Date.now(), r = plays.get(ip) || { n: 0, t: now }; if (now - r.t > 6e4) { r.n = 0; r.t = now; } if (++r.n > 120) return false; plays.set(ip, r);
+  const d = store.plays[dayOf()] = store.plays[dayOf()] || {}, x = d[g] = d[g] || { start: 0, done: 0, lost: 0, junior: 0, explorer: 0, secs: 0, stage: 0 };
+  x[ev]++; if (ev === 'start') x[lv]++;
+  if (ev !== 'start') { x.secs += Math.min(3600, Math.max(0, +b.s || 0)); x.stage += Math.min(999, Math.max(0, +b.st || 0)); }
+  Object.keys(store.plays).sort().slice(0, -90).forEach(k => delete store.plays[k]);
+  return true;
+}
+const plays = new Map();
+let playSave = null;
 const addLog = (who, action, id, detail) => { store.log.unshift({ t: new Date().toISOString(), who, action, id, detail }); store.log = store.log.slice(0, 500); };
 const pub = w => ({ num: w.num || undefined, id: w.id, edo: w.edo, en: w.en, icon: (ALL.find(x => x.id === w.id) || w).icon, review: w.review,
   audio: w.review === 'reviewed' && w.audioMeta ? `/audio/${w.id}.${w.audioMeta.ext}?v=${w.audioMeta.v}` : null });
 const showDrafts = () => process.env.SHOW_DRAFT_WORDS !== '0'; // library words reach the games as drafts; set SHOW_DRAFT_WORDS=0 to hide them until reviewed
 const inBank = w => !SEED.words.some(x => x.id === w.id);
-const publicContent = () => ({ ...SEED, words: store.words.filter(w => !inBank(w)).map(pub), bank: store.words.filter(w => inBank(w) && (!w.lib || showDrafts() || w.review === 'reviewed')).map(pub) });
+const publicContent = () => ({ ...SEED, gcfg: gcfgPublic(), gorder: store.gorder, words: store.words.filter(w => !inBank(w)).map(pub), bank: store.words.filter(w => inBank(w) && (!w.lib || showDrafts() || w.review === 'reviewed')).map(pub) });
 function backup() { // daily copy, last 7 kept
   const f = path.join(DATA, 'backups', 'store-' + new Date().toISOString().slice(0, 10) + '.json');
   if (!fs.existsSync(f)) fs.writeFileSync(f, JSON.stringify(store));
@@ -124,6 +154,25 @@ async function adminRoute(req, res, u, seg) {
     return send(res, 200, { added, skipped });
   }
   if (seg[0] === 'words') return send(res, 200, store.words.map(w => LIB.notes[w.id] ? { ...w, dict: LIB.notes[w.id] } : w));
+  if (seg[0] === 'games' && m === 'GET') return send(res, 200, { schema: GAME_SCHEMA, cfg: gcfgPublic(), order: store.gorder, ids: GAME_IDS });
+  if (seg[0] === 'games' && seg[1] === 'order' && m === 'POST') {
+    const o = (await jbody(req)).order; if (!Array.isArray(o)) return send(res, 400, { error: 'bad_request' });
+    store.gorder = o.filter(x => GAME_IDS.includes(x)).slice(0, 20); addLog('admin', 'games order', '', store.gorder.join(',')); save(); return send(res, 200, { order: store.gorder });
+  }
+  if (seg[0] === 'game' && GAME_IDS.includes(seg[1]) && m === 'PUT') {
+    const b = await jbody(req), id = seg[1], cur = store.gcfg[id] = store.gcfg[id] || {}, ch = [];
+    for (const p of (GAME_SCHEMA[id] ? GAME_SCHEMA[id].params : [])) if (b[p.k] !== undefined) { const v = Math.min(p.max, Math.max(p.min, +b[p.k])); if (Number.isFinite(v) && v !== (cur[p.k] ?? p.def)) { ch.push(`${p.k}: ${cur[p.k] ?? p.def} -> ${v}`); cur[p.k] = v; } }
+    if (b.off !== undefined && !!b.off !== !!cur.off) { cur.off = !!b.off; ch.push(cur.off ? 'hidden' : 'shown'); }
+    for (const [k, n] of [['t', 40], ['d', 140]]) if (b[k] !== undefined && str(b[k], n) !== (cur[k] || '')) { cur[k] = str(b[k], n); ch.push(k + ' changed'); }
+    if (b.reset === true) { delete store.gcfg[id]; ch.push('reset to defaults'); }
+    if (ch.length) { addLog('admin', 'game settings', id, ch.join('; ')); save(); }
+    return send(res, 200, gcfgFor(id));
+  }
+  if (seg[0] === 'plays') { // totals and the last 14 days per game, from anonymous counters
+    const days = Object.keys(store.plays).sort().slice(-14), tot = {};
+    for (const d of days) for (const [g, x] of Object.entries(store.plays[d])) { const t = tot[g] = tot[g] || { start: 0, done: 0, lost: 0, junior: 0, explorer: 0, secs: 0, stage: 0 }; for (const k of Object.keys(t)) t[k] += x[k] || 0; }
+    return send(res, 200, { days, totals: tot, perDay: days.map(d => ({ day: d, start: Object.values(store.plays[d]).reduce((a, x) => a + x.start, 0) })) });
+  }
   if (seg[0] === 'orthography') return send(res, 200, ORTH);
   if (seg[0] === 'dictionary') { // reviewer lookup, max 40 hits
     const q = fold(str(u.searchParams.get('q'), 60)).trim(); if (q.length < 2) return send(res, 200, { total: 0, entries: [] });
@@ -166,7 +215,7 @@ async function adminRoute(req, res, u, seg) {
     const speaker = str(u.searchParams.get('speaker'), 80);
     if (u.searchParams.get('consent') !== '1') return send(res, 400, { error: 'consent_required' });
     if (speaker.length < 2) return send(res, 400, { error: 'speaker_required' });
-    const buf = await body(req, 2.5e6), ext = audioExt(buf);
+    const buf = await body(req, 8e6), ext = audioExt(buf);
     if (!ext) return send(res, 400, { error: 'not_audio' });
     if (w.audioMeta && w.audioMeta.ext !== ext) fs.rmSync(audioFile(w), { force: true });
     fs.writeFileSync(path.join(DATA, 'audio', w.id + '.' + ext), buf);
@@ -220,7 +269,8 @@ const VOICES = path.join(DATA, 'voices'), VOICE_CODE = process.env.VOICE_CODE ||
 fs.mkdirSync(VOICES, { recursive: true });
 const badCode = new Map();
 async function voiceRoute(req, res, q) {
-  if (req.method !== 'PUT' || !VOICE_CODE) return send(res, 404, { error: 'not_found' });
+  if (req.method !== 'PUT') return send(res, 404, { error: 'not_found' });
+  if (!VOICE_CODE) return send(res, 503, { error: 'no_voice_code' });
   const k = ipOf(req), f = badCode.get(k) && badCode.get(k).until > Date.now() ? badCode.get(k) : { n: 0, until: Date.now() + 15 * 60e3 };
   if (f.n >= 10) return send(res, 429, { error: 'locked' });
   if (!safeEq(String(req.headers['x-code'] || ''), encodeURIComponent(VOICE_CODE))) { f.n++; badCode.set(k, f); return send(res, 401, { error: 'bad_code' }); }
@@ -256,6 +306,7 @@ const server = http.createServer(async (req, res) => {
     if (a) { const w = store.words.find(x => x.id === a[1]); // only reviewed recordings are public
       return w && w.review === 'reviewed' && w.audioMeta && w.audioMeta.ext === a[2] ? sendFile(res, audioFile(w), MIME[a[2]], 'no-cache') : send(res, 404, { error: 'not_found' }); }
     if (p === '/admin' || p === '/admin/') return sendFile(res, path.join(__dirname, 'views', 'admin.html'), TYPES['.html'], 'no-store');
+    if (p === '/api/play') { if (req.method !== 'POST') return send(res, 404, { error: 'not_found' }); const ok = countPlay(await jbody(req), ipOf(req)); if (ok) { clearTimeout(playSave); playSave = setTimeout(save, 5000); playSave.unref(); } return send(res, ok ? 200 : 400, { ok }); }
     if (p.startsWith('/api/user/')) return await userRoute(req, res, p.slice(10));
     if (p === '/api/voice') return await voiceRoute(req, res, new URL(req.url, 'http://x').searchParams);
     if (p.startsWith('/api/admin/')) return await adminRoute(req, res, new URL(req.url, 'http://x'), p.slice(11).split('/'));

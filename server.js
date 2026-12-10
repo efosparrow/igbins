@@ -10,13 +10,19 @@ fs.mkdirSync(path.join(DATA, 'audio'), { recursive: true }); fs.mkdirSync(path.j
 // ---- store: one JSON file on the volume (written atomically) ----
 const SEED = JSON.parse(fs.readFileSync(path.join(ROOT, 'content.json'), 'utf8'));
 const FILE = path.join(DATA, 'store.json');
+const ALL = SEED.words.concat(SEED.bank || []);
+const fresh = w => ({ ...w, variety: '', source: '', reviewer: '', reviewedAt: '', audioMeta: null });
 let store;
 const save = () => { fs.writeFileSync(FILE + '.tmp', JSON.stringify(store)); fs.renameSync(FILE + '.tmp', FILE); };
 try { store = JSON.parse(fs.readFileSync(FILE, 'utf8')); }
-catch { store = { words: SEED.words.map(w => ({ ...w, variety: '', source: '', reviewer: '', reviewedAt: '', audioMeta: null })), log: [] }; save(); }
+catch { store = { words: ALL.map(fresh), log: [] }; save(); }
+const missing = ALL.filter(w => !store.words.some(x => x.id === w.id)); // words added in a later version
+if (missing.length) { store.words.push(...missing.map(fresh)); save(); }
 const addLog = (who, action, id, detail) => { store.log.unshift({ t: new Date().toISOString(), who, action, id, detail }); store.log = store.log.slice(0, 500); };
-const publicContent = () => ({ ...SEED, words: store.words.map(w => ({ id: w.id, edo: w.edo, en: w.en, icon: (SEED.words.find(x => x.id === w.id) || w).icon, review: w.review,
-  audio: w.review === 'reviewed' && w.audioMeta ? `/audio/${w.id}.${w.audioMeta.ext}?v=${w.audioMeta.v}` : null })) });
+const pub = w => ({ id: w.id, edo: w.edo, en: w.en, icon: (ALL.find(x => x.id === w.id) || w).icon, review: w.review,
+  audio: w.review === 'reviewed' && w.audioMeta ? `/audio/${w.id}.${w.audioMeta.ext}?v=${w.audioMeta.v}` : null });
+const inBank = w => (SEED.bank || []).some(x => x.id === w.id);
+const publicContent = () => ({ ...SEED, words: store.words.filter(w => !inBank(w)).map(pub), bank: store.words.filter(inBank).map(pub) });
 function backup() { // daily copy, last 7 kept
   const f = path.join(DATA, 'backups', 'store-' + new Date().toISOString().slice(0, 10) + '.json');
   if (!fs.existsSync(f)) fs.writeFileSync(f, JSON.stringify(store));

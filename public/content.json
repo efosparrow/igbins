@@ -139,5 +139,127 @@
         }
       ]
     }
-  }
+  },
+  "bank": [
+    {
+      "id": "n1",
+      "edo": "Ọkpa",
+      "en": "One",
+      "icon": "hello",
+      "audio": null,
+      "review": "pending"
+    },
+    {
+      "id": "n4",
+      "edo": "Ene",
+      "en": "Four",
+      "icon": "hello",
+      "audio": null,
+      "review": "pending"
+    },
+    {
+      "id": "n5",
+      "edo": "Isẹn",
+      "en": "Five",
+      "icon": "hello",
+      "audio": null,
+      "review": "pending"
+    },
+    {
+      "id": "n6",
+      "edo": "Ehan",
+      "en": "Six",
+      "icon": "hello",
+      "audio": null,
+      "review": "pending"
+    },
+    {
+      "id": "n7",
+      "edo": "Ihinrọn",
+      "en": "Seven",
+      "icon": "hello",
+      "audio": null,
+      "review": "pending"
+    },
+    {
+      "id": "n8",
+      "edo": "Erẹnrẹn",
+      "en": "Eight",
+      "icon": "hello",
+      "audio": null,
+      "review": "pending"
+    },
+    {
+      "id": "n9",
+      "edo": "Ihinrin",
+      "en": "Nine",
+      "icon": "hello",
+      "audio": null,
+      "review": "pending"
+    },
+    {
+      "id": "n10",
+      "edo": "Igbe",
+      "en": "Ten",
+      "icon": "hello",
+      "audio": null,
+      "review": "pending"
+    },
+    {
+      "id": "ame",
+      "edo": "Amẹ",
+      "en": "Water",
+      "icon": "hello",
+      "audio": null,
+      "review": "pending"
+    },
+    {
+      "id": "owa",
+      "edo": "Owa",
+      "en": "House",
+      "icon": "hello",
+      "audio": null,
+      "review": "pending"
+    },
+    {
+      "id": "evbare",
+      "edo": "Evbare",
+      "en": "Food",
+      "icon": "hello",
+      "audio": null,
+      "review": "pending"
+    },
+    {
+      "id": "ekita",
+      "edo": "Ekita",
+      "en": "Dog",
+      "icon": "hello",
+      "audio": null,
+      "review": "pending"
+    },
+    {
+      "id": "uki",
+      "edo": "Uki",
+      "en": "Moon",
+      "icon": "hello",
+      "audio": null,
+      "review": "pending"
+    },
+    {
+      "id": "oven",
+      "edo": "Ovẹn",
+      "en": "Sun",
+      "icon": "hello",
+      "audio": null,
+      "review": "pending"
+    },
+    {
+      "id": "erhan",
+      "edo": "Erhan",
+      "en": "Tree",
+      "icon": "hello",
+      "audio": null,
+      "review": "pending"
+    }
+  ]
 }

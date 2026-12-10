@@ -185,6 +185,7 @@ const prof = () => Object.assign({ name: 'Igbin friend', av: 'igbin' }, jget('pr
 const badges = () => { const b = jget('badges', []); if (store.get('badge:drum') && !b.includes('drum')) b.push('drum'); return b; };
 const pts = () => +store.get('pts') || 0;
 const BADGES = [
+  { id: 'bini', t: 'Bini Speaker', d: 'Pass a stage in Bini Numbers or Bini Words.' },
   { id: 'market', t: 'Market Expert', d: 'Complete a mission at The Great Edo Market.' },
   { id: 'drum', t: 'Drum Finder', d: 'Finish The Missing Royal Drum mission.' },
   { id: 'catch', t: 'Word Catcher', d: 'Catch every bubble in Word Catch.' },
@@ -272,6 +273,8 @@ function logRH(t, p){ const r = jget('rh', []); r.unshift({ t, p, ts: Date.now()
 function logPlay(id){ const h = jget('hist', []); h.unshift({ id, ts: Date.now() }); jset('hist', h.slice(0, 40)); }
 const fmt = ts => new Date(ts).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 const GAMES = [
+  { id: 'binum', t: 'Bini Numbers', d: 'Hear, choose and say numbers.', sc: 8, img: '/img/games/speak-edo-cover.webp', cat: 'Words', diff: 1, age: 'Ages 3–15', badge: 'bini', how: 'Listen and choose, pick the Bini word, then say it yourself. Get 4 of 5 to open the next stage.' },
+  { id: 'biword', t: 'Bini Words', d: 'Hear, choose and say everyday words.', sc: 8, img: '/img/games/speak-edo-cover.webp', cat: 'Words', diff: 1, age: 'Ages 3–15', badge: 'bini', how: 'Listen and choose, pick the Bini word, then say it yourself. Get 4 of 5 to open the next stage.' },
   { id: 'market', t: 'The Great Edo Market', d: 'Shop, count and budget at a lively market.', sc: 4, img: '/img/games/edo-market-cover.webp', cat: 'Math', diff: 1, age: 'Ages 3–15', badge: 'market', how: 'Pick a mission, read the shopping list, fill your basket and check out. Explorers also work out totals and change.' },
   { id: 'mission', t: 'The Missing Royal Drum', d: 'A mission with clues, Edo words and a rhythm lock.', sc: 6, img: '/img/games/missing-royal-drum-cover.webp', cat: 'Adventure', diff: 1, age: 'Ages 3–15', badge: 'drum', how: 'Search the exhibition hall for three clues, learn Edo words, catch the matching word bubbles, open the rhythm lock and meet the Storykeeper. Pause any time; the mission saves at every step.' },
   { id: 'catch', t: 'Word Catch', d: 'Catch the bubble that matches the Edo word.', sc: 8, cat: 'Words', diff: 1, age: 'Ages 3–15', badge: 'catch', how: 'Tap the bubble that matches the Edo word before it floats away. Do not run out of lives.' },
@@ -310,7 +313,11 @@ function musicSync(){
 function speak(t){
   if (!('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(t); u.lang = 'en'; speechSynthesis.speak(u); // English only; Edo needs real recordings
+  const u = new SpeechSynthesisUtterance(t); u.lang = 'en';
+  const male = ST.voice === 'm', en = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
+  const re = male ? /\bmale|daniel|david|george|alex\b|fred|arthur|guy|ryan/i : /female|samantha|karen|zira|susan|victoria|serena|moira|aria|jenny/i;
+  const pick = en.find(v => re.test(v.name)); if (pick) u.voice = pick;
+  u.pitch = pick ? 1 : male ? .6 : 1.3; speechSynthesis.speak(u); // English only; Edo needs real recordings
 }
 const readBtn = t => `<button class="btn alt" data-act="say" data-v="${esc(t)}">Read aloud</button>`;
 const words = () => C.words.slice(0, S.level === 'junior' ? 3 : 5);
@@ -392,6 +399,60 @@ function mkAct(v){
   jset('market', MS); render();
 }
 
+// Bini number and word quiz: endless stages
+const BQ_NUM = ['n1', 'eva', 'eha', 'n4', 'n5', 'n6', 'n7', 'n8', 'n9', 'n10'];
+let BQ = null;
+const bqAll = () => C.words.concat(C.bank || []);
+const bqBtn = (v, t, alt) => `<button class="btn${alt ? ' alt' : ''}" data-act="bq" data-v="${v}">${t}</button>`;
+const bqPool = () => BQ.kind === 'num' ? BQ_NUM.map((id, i) => Object.assign({ n: i + 1 }, bqAll().find(w => w.id === id))) : bqAll().filter(w => !BQ_NUM.includes(w.id));
+const bqAns = w => BQ.kind === 'num' ? w.n : esc(w.en);
+function bqStart(kind){ BQ = { kind, lv: +jget('bq_' + kind, 1) }; bqStage(); }
+function bqStage(){
+  const p = bqPool().slice(0, Math.min(bqPool().length, 3 + BQ.lv));
+  let q = []; while (q.length < 5) q = q.concat(shuffle(p));
+  Object.assign(BQ, { q: q.slice(0, 5), i: 0, score: 0, p, type: ['hear', 'reverse', 'say'][(BQ.lv - 1) % 3] }); bqQ();
+}
+function bqQ(){
+  const w = BQ.q[BQ.i];
+  Object.assign(BQ, { done: false, msg: '', shown: false, mine: null, opts: w && shuffle([w, ...shuffle(BQ.p.filter(x => x !== w)).slice(0, Math.min(3, 1 + Math.ceil(BQ.lv / 3)))]) });
+}
+function bqView(){
+  const w = BQ.q[BQ.i], head = `<h1>${BQ.kind === 'num' ? 'Bini Numbers' : 'Bini Words'}</h1><p>Stage ${BQ.lv}${w ? ' · ' + (BQ.i + 1) + ' of 5' : ''}</p><div class="banner">Preview: Bini spellings are drafts waiting for a fluent speaker’s review.</div>`;
+  if (!w) return head + `<h2>${BQ.score} of 5</h2><p>${BQ.score >= 4 ? 'Stage passed!' : 'Get 4 right to move on.'}</p>` + bqBtn('stage', BQ.score >= 4 ? 'Next stage' : 'Try again') + bqBtn('exit', 'Exit', 1);
+  const hear = w.audio ? bqBtn('play', 'Hear the speaker', 1) : '<p class="small">Speaker recording coming soon.</p>';
+  let body;
+  if (BQ.type === 'say') body = `<h2>Say “${bqAns(w)}” in Bini</h2>${bqBtn('rec', BQ.rec ? 'Stop recording' : 'Record my voice')}${BQ.mine ? bqBtn('mine', 'Hear myself', 1) : ''}
+    ${BQ.shown ? `<h2>${esc(w.edo)}</h2>${hear}<p>Did you say it like that?</p>${bqBtn('yes', 'Yes, I got it')}${bqBtn('no', 'Not yet', 1)}` : bqBtn('show', 'Check answer', 1)}`;
+  else body = (BQ.type === 'hear' ? `<h2>What does the speaker say?</h2>${hear}${w.audio ? '' : `<h2>${esc(w.edo)}</h2>`}` : `<h2>Which is “${bqAns(w)}” in Bini?</h2>`)
+    + BQ.opts.map((o, i) => `<button class="opt" data-act="bq" data-v="o${i}">${BQ.type === 'hear' ? bqAns(o) : esc(o.edo)}</button>`).join('')
+    + `<p role="status">${BQ.msg}</p>` + (BQ.done ? bqBtn('next', 'Next') : '');
+  return head + body + bqBtn('exit', 'Exit', 1);
+}
+async function bqRec(){
+  if (BQ.rec) return BQ.rec.stop();
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ audio: true }), r = new MediaRecorder(s), parts = [], g = BQ;
+    r.ondataavailable = e => parts.push(e.data);
+    r.onstop = () => { s.getTracks().forEach(t => t.stop()); g.rec = null; g.mine = URL.createObjectURL(new Blob(parts, { type: r.mimeType })); if (S.step === 'bq') render(); };
+    g.rec = r; r.start(); render(); setTimeout(() => { if (r.state === 'recording') r.stop(); }, 4000);
+  } catch (e) { toast('No microphone. Say it aloud, then check the answer.'); }
+}
+function bqAct(v){
+  const w = BQ.q[BQ.i];
+  if (v === 'rec') return bqRec();
+  if (v === 'play') return void new Audio(w.audio).play();
+  if (v === 'mine') return void new Audio(BQ.mine).play();
+  if (BQ.rec) BQ.rec.stop();
+  if (v === 'exit') return go('games');
+  if (v === 'show') BQ.shown = true;
+  else if (v === 'yes' || v === 'no') { if (v === 'yes') BQ.score++; BQ.i++; bqQ(); }
+  else if (v === 'next') { BQ.i++; bqQ(); }
+  else if (v === 'stage') bqStage();
+  else if (!BQ.done) { const ok = BQ.opts[+v.slice(1)] === w; BQ.done = true; if (ok) BQ.score++; BQ.msg = ok ? 'Correct!' : `Not quite: ${esc(w.edo)} means ${bqAns(w)}.`; }
+  if (!BQ.q[BQ.i] && BQ.score >= 4 && v !== 'stage') { jset('bq_' + BQ.kind, ++BQ.lv); award('bini', 10); }
+  render();
+}
+
 const view = {
   games(){
     const lv = S.level || 'junior', B = (a, v, t, on) => `<button class="opt" data-act="${a}" data-v="${v}" aria-pressed="${on}">${t}</button>`;
@@ -448,7 +509,7 @@ const view = {
   settings(){
     const T = (k, t) => `<button class="opt" data-act="tog" data-v="${k}" aria-pressed="${ST[k]}">${t}: ${ST[k] ? 'On' : 'Off'}</button>`;
     const LV = ['Off', 'Low', 'Medium', 'High'], VB = k => `<div class="row">${LV.map((t, i) => `<button class="opt" data-act="vol" data-v="${k}:${i}" aria-pressed="${ST[k] === i}">${t}</button>`).join('')}</div>`;
-    return `<h1>Settings</h1>${T('snd', 'Sound effects')}<div class="card"><h2>Sound volume</h2>${VB('sv')}</div>${T('music', 'Background music')}<div class="card"><h2>Music volume</h2>${VB('mv')}</div>${T('calm', 'Reduced motion')}${T('bg', 'Background pictures')}
+    return `<h1>Settings</h1>${T('snd', 'Sound effects')}<div class="card"><h2>Sound volume</h2>${VB('sv')}</div>${T('music', 'Background music')}<div class="card"><h2>Music volume</h2>${VB('mv')}</div><div class="card"><h2>Reading voice</h2><div class="row">${[['f', 'Female'], ['m', 'Male']].map(([v, t]) => `<button class="opt" data-act="voice" data-v="${v}" aria-pressed="${(ST.voice || 'f') === v}">${t}</button>`).join('')}</div></div>${T('calm', 'Reduced motion')}${T('bg', 'Background pictures')}
     <div class="card"><h2>Text size</h2><div class="row">${[[1, 'Normal'], [1.2, 'Large'], [1.4, 'Extra large']].map(([v, t]) => `<button class="opt" data-act="ts" data-v="${v}" aria-pressed="${ST.ts === v}">${t}</button>`).join('')}</div></div>
     <button class="btn alt" data-act="fs">Full Screen</button><button class="btn alt" data-act="resetset">Reset Settings</button>`;
   },
@@ -590,10 +651,15 @@ function startCatch(){
 
 // Game 2: copy the drum beat to open the door
 let AC;
+function unlockAudio(){
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running') AC.resume(); } catch (e) {}
+}
+['pointerdown', 'touchend', 'keydown'].forEach(t => document.addEventListener(t, unlockAudio, true));
 function beep(i){
   if (!ST.snd || !SVOL[ST.sv]) return;
   try { AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    const o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle'; o.frequency.value = [110, 147, 196][i];
+    const o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle'; o.frequency.value = [330, 440, 587][i]; // small phone speakers barely play low notes
     g.gain.setValueAtTime(.5 * SVOL[ST.sv], AC.currentTime); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + .35);
     o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + .35); } catch (e) {}
 }
@@ -649,6 +715,8 @@ function showBreak(){
 }
 
 const acts = {
+  bq(v){ bqAct(v); },
+  voice(v){ ST.voice = v; jset('set', ST); render(); speak('Hello, I will read to you.'); },
   mk(v){ mkAct(v); },
   nav(v){ go(v); },
   claim(v){ const c = CH.find(x => x.k === v), i = chInfo(c); if (!i.done || i.claimed) return; const cl = jget('claims', {}); cl[i.key] = 1; jset('claims', cl); store.set('pts', pts() + c.p); logRH(c.t, c.p); render(); toast('+' + c.p + ' points!'); },
@@ -683,7 +751,7 @@ const acts = {
   lv(v){ S.level = v; store.set('level', v); render(); },
   fav(v){ const f = jget('fav', []); jset('fav', f.includes(v) ? f.filter(x => x !== v) : [...f, v]); render(); },
   gf(v){ S.gf = v; render(); },
-  gplay(v){ logPlay(v); S.level = S.level || 'junior'; store.set('level', S.level); if (v === 'market') { MS.phase = 'intro'; go('market'); } else if (v === 'mission') { S.solo = null; go('welcome'); } else { S.solo = v === 'catch' ? 'play' : 'drum'; go(S.solo); } },
+  gplay(v){ logPlay(v); S.level = S.level || 'junior'; store.set('level', S.level); if (v === 'binum' || v === 'biword') { bqStart(v === 'binum' ? 'num' : 'word'); go('bq'); } else if (v === 'market') { MS.phase = 'intro'; go('market'); } else if (v === 'mission') { S.solo = null; go('welcome'); } else { S.solo = v === 'catch' ? 'play' : 'drum'; go(S.solo); } },
   parent(){ parentCheck(() => go('parent')); },
   pcok(){ if (+$('#pa').value === PC.a * PC.b) { const cb = PC.cb; closeOv(); cb(); } else $('#pe').textContent = 'Not quite. Try again.'; },
   resetall(){ overlay('<h2>Reset all progress?</h2><p>Badges, points, favourites and the saved mission will be deleted from this device.</p><button class="btn" data-act="doreset">Yes, reset</button><button class="btn alt" data-act="close">Cancel</button>'); },
@@ -746,7 +814,7 @@ setInterval(() => { if (document.hidden || !ST.tl || S.brk) return; used += .5; 
 const syncOnline = () => { $('#off').hidden = navigator.onLine; };
 addEventListener('online', syncOnline); addEventListener('offline', syncOnline); syncOnline();
 
-view.market = mkView;
+view.market = mkView; view.bq = bqView;
 applySet();
 const splash = $('#splash'), t0 = Date.now();
 let sp = false; try { sp = !sessionStorage.getItem('igsplash'); sessionStorage.setItem('igsplash', '1'); } catch (e) {}

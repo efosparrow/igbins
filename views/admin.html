@@ -27,7 +27,7 @@ function groups(words){return[
 document.addEventListener('toggle',e=>{const k=e.target.dataset.k;if(k)e.target.open?OPEN.add(k):OPEN.delete(k)},true);
 async function main(){
  const [me,words,log,ref]=await Promise.all([api('me'),api('words'),api('log'),api('ref')]);
- app.innerHTML=`<h1>Igbins review</h1><button class="alt" data-a="out">Sign out</button> <a href="/api/admin/backup">Download backup</a>
+ app.innerHTML=`<h1>Igbins review</h1><button class="alt" data-a="out">Sign out</button> <a href="/api/admin/backup">Download backup</a> · <a href="/api/admin/voices">Download voice recordings</a> · <a href="/record.html" target="_blank">Voice collection page</a>
  ${me.persistent?'':'<div class="warn"><b>No permanent storage.</b> Attach a Railway volume, or reviews and recordings vanish on the next deploy.</div>'}
  <p class="sm">A word shows as “reviewed” to children only after a fluent speaker has checked the spelling and tone marks. Changing the spelling, English or recording sends it back to pending. Recordings stay hidden until the word is reviewed.</p>
  <details class="card"><summary><b>Add words to the library</b></summary><p class="sm">One per line: Bini, English. For numbers add the value: Bini, English, 11. Up to 100 lines.</p><textarea id="bulk" rows="6" style="width:100%"></textarea><button data-a="add">Add words</button><p class="msg" id="am" role="status"></p></details>

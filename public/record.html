@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Igbins voice collection</title>
+<style>body{font-family:system-ui,sans-serif;background:#0f1626;color:#e9eefc;max-width:520px;margin:auto;padding:16px;text-align:center}input,select,button{font:inherit;width:100%;box-sizing:border-box;padding:14px;margin:6px 0;border-radius:12px;border:2px solid #243252}button{background:#1fd1a5;color:#04141a;font-weight:700}button:disabled{opacity:.5}label{display:block;text-align:left}label input[type=checkbox]{width:auto}h1{font-size:24px}#word{font-size:40px;margin:12px}</style></head><body>
+<h1>Lend Igbins your voice</h1>
+<div id="start"><p>We record short words to help children learn Bini and to train a word recogniser. Do not say anyone’s name. Recordings are private to the Igbins team. Keep your speaker code to ask for them to be deleted.</p>
+<input id="code" placeholder="Invite code"><select id="age"><option value="adult">I am an adult</option><option value="child">Child (parent or guardian present)</option></select>
+<label><input type="checkbox" id="ok"> I agree to these recordings being used in Igbins and to train its recogniser. For a child, I am the parent or guardian and I agree.</label>
+<button id="go">Start</button></div>
+<div id="rec" hidden><p id="n"></p><div id="word"></div><p id="en"></p><button id="b">Record</button><audio id="a" controls hidden></audio><button id="keep" hidden>Keep and next</button><button id="skip">Skip</button></div>
+<p id="m" role="status"></p>
+<script>
+const $=i=>document.getElementById(i), speaker='s'+Array.from(crypto.getRandomValues(new Uint8Array(4)),x=>x.toString(16).padStart(2,'0')).join('');
+const NUM=['n1','eva','eha','n4','n5','n6','n7','n8','n9','n10'];
+let list=[],i=0,blob=null,stream;
+function show(){ blob=null; $('a').hidden=$('keep').hidden=true; const w=list[i];
+  if(!w){$('rec').hidden=true;$('m').textContent='All done. Thank you! Your speaker code is '+speaker;stream.getTracks().forEach(t=>t.stop());return}
+  $('n').textContent=(i+1)+' of '+list.length+' · speaker code '+speaker; $('word').textContent=w.edo; $('en').textContent=w.en; }
+$('go').onclick=async()=>{ if(!$('ok').checked||!$('code').value){$('m').textContent='Enter the invite code and tick the box.';return}
+  try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}); const c=await (await fetch('/content.json')).json(), all=c.words.concat(c.bank||[]);
+    list=NUM.map(id=>all.find(w=>w.id===id)).filter(Boolean).concat(all.filter(w=>!NUM.includes(w.id)),[{id:'other',edo:'Any other word',en:'Say something not on the list'},{id:'noise',edo:'Stay quiet',en:'Record the room'}]);
+    $('start').hidden=true;$('rec').hidden=false;$('m').textContent='';show();
+  }catch(e){$('m').textContent='Microphone blocked. Allow it in your browser settings and open this page with https.'} };
+$('b').onclick=()=>{ const r=new MediaRecorder(stream),parts=[]; r.ondataavailable=e=>parts.push(e.data);
+  r.onstop=()=>{blob=new Blob(parts,{type:r.mimeType});$('a').src=URL.createObjectURL(blob);$('a').hidden=$('keep').hidden=false;$('b').disabled=false;$('b').textContent='Record again'};
+  $('b').disabled=true;$('b').textContent='Speak now…';r.start();setTimeout(()=>r.stop(),2500) };
+$('keep').onclick=async()=>{ $('keep').disabled=true;
+  try{const q=new URLSearchParams({word:list[i].id,text:list[i].edo,speaker,age:$('age').value,consent:1});
+    const r=await fetch('/api/voice?'+q,{method:'PUT',headers:{'x-code':encodeURIComponent($('code').value.trim())},body:blob});
+    if(!r.ok)throw new Error(r.status===401?'Wrong invite code.':'Not saved. Please try again.'); $('m').textContent='';i++;$('b').textContent='Record';show();
+  }catch(e){$('m').textContent=e.message} $('keep').disabled=false };
+$('skip').onclick=()=>{i++;$('b').textContent='Record';show()};
+</script></body></html>

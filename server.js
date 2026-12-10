@@ -98,6 +98,7 @@ async function adminRoute(req, res, u, seg) {
     return send(res, 200, { added, skipped });
   }
   if (seg[0] === 'words') return send(res, 200, store.words);
+  if (seg[0] === 'voices') return sendTar(res);
   if (seg[0] === 'log') return send(res, 200, store.log.slice(0, 100));
   if (seg[0] === 'backup') { res.writeHead(200, { 'content-type': 'application/json', 'content-disposition': 'attachment; filename="igbins-backup.json"', 'cache-control': 'no-store' }); return res.end(JSON.stringify(store, null, 1)); }
   if (seg[0] === 'ref') { // private reference art, only for signed-in reviewers
@@ -171,6 +172,37 @@ async function userRoute(req, res, what) {
   t.n++; tries.set(k, t); return send(res, 401, { error: 'Wrong nickname or password.' });
 }
 
+// ---- voice collection: invite code + consent; files are private to signed-in reviewers ----
+const VOICES = path.join(DATA, 'voices'), VOICE_CODE = process.env.VOICE_CODE || '';
+fs.mkdirSync(VOICES, { recursive: true });
+const badCode = new Map();
+async function voiceRoute(req, res, q) {
+  if (req.method !== 'PUT' || !VOICE_CODE) return send(res, 404, { error: 'not_found' });
+  const k = ipOf(req), f = badCode.get(k) && badCode.get(k).until > Date.now() ? badCode.get(k) : { n: 0, until: Date.now() + 15 * 60e3 };
+  if (f.n >= 10) return send(res, 429, { error: 'locked' });
+  if (!safeEq(String(req.headers['x-code'] || ''), encodeURIComponent(VOICE_CODE))) { f.n++; badCode.set(k, f); return send(res, 401, { error: 'bad_code' }); }
+  const word = str(q.get('word'), 40), speaker = str(q.get('speaker'), 12);
+  if (q.get('consent') !== '1' || !/^[a-z0-9-]+$/.test(word) || !/^s[0-9a-f]{8}$/.test(speaker)) return send(res, 400, { error: 'bad_request' });
+  const buf = await body(req, 6e5), ext = audioExt(buf);
+  if (!ext) return send(res, 400, { error: 'not_audio' });
+  if (fs.readdirSync(VOICES).length > 20000) return send(res, 507, { error: 'full' });
+  const name = `${word}__${speaker}.${ext}`;
+  fs.writeFileSync(path.join(VOICES, name), buf);
+  fs.appendFileSync(path.join(VOICES, 'consent.jsonl'), JSON.stringify({ file: name, text: str(q.get('text'), 60), age: q.get('age') === 'child' ? 'child' : 'adult', consent: true, at: new Date().toISOString() }) + '\n');
+  return send(res, 200, { ok: true });
+}
+function sendTar(res) { // all recordings and the consent list in one download
+  res.writeHead(200, { 'content-type': 'application/x-tar', 'content-disposition': 'attachment; filename="igbins-voices.tar"', 'cache-control': 'no-store' });
+  for (const n of fs.readdirSync(VOICES)) {
+    const d = fs.readFileSync(path.join(VOICES, n)), h = Buffer.alloc(512), oct = (v, len) => v.toString(8).padStart(len - 1, '0') + '\0';
+    h.write(n, 0, 100); h.write(oct(0o600, 8), 100); h.write(oct(0, 8), 108); h.write(oct(0, 8), 116); h.write(oct(d.length, 12), 124); h.write(oct(Math.floor(Date.now() / 1000), 12), 136);
+    h.write('        0', 148); h.write('ustar\u000000', 257);
+    h.write(oct(h.reduce((a, b) => a + b, 0), 7) + ' ', 148);
+    res.write(h); res.write(d); res.write(Buffer.alloc((512 - d.length % 512) % 512));
+  }
+  res.end(Buffer.alloc(1024));
+}
+
 // ---- server ----
 const server = http.createServer(async (req, res) => {
   try {
@@ -182,6 +214,7 @@ const server = http.createServer(async (req, res) => {
       return w && w.review === 'reviewed' && w.audioMeta && w.audioMeta.ext === a[2] ? sendFile(res, audioFile(w), MIME[a[2]], 'no-cache') : send(res, 404, { error: 'not_found' }); }
     if (p === '/admin' || p === '/admin/') return sendFile(res, path.join(__dirname, 'views', 'admin.html'), TYPES['.html'], 'no-store');
     if (p.startsWith('/api/user/')) return await userRoute(req, res, p.slice(10));
+    if (p === '/api/voice') return await voiceRoute(req, res, new URL(req.url, 'http://x').searchParams);
     if (p.startsWith('/api/admin/')) return await adminRoute(req, res, new URL(req.url, 'http://x'), p.slice(11).split('/'));
     if (p.endsWith('/')) p += 'index.html';
     const file = path.normalize(path.join(ROOT, p));

@@ -273,7 +273,7 @@ function logRH(t, p){ const r = jget('rh', []); r.unshift({ t, p, ts: Date.now()
 function logPlay(id){ const h = jget('hist', []); h.unshift({ id, ts: Date.now() }); jset('hist', h.slice(0, 40)); }
 const fmt = ts => new Date(ts).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 const GAMES = [
-  { id: 'binum', t: 'Bini Numbers', d: 'Hear, choose and say numbers.', sc: 8, img: '/img/games/speak-edo-cover.webp', cat: 'Words', diff: 1, age: 'Ages 3–15', badge: 'bini', how: 'Listen and choose, pick the Bini word, then say it yourself. Get 4 of 5 to open the next stage.' },
+  { id: 'binum', t: 'Bini Numbers', d: 'Hear, choose and say numbers.', sc: 8, img: '/img/games/speak-edo-cover.webp', cat: 'Words', diff: 1, age: 'Ages 3–15', badge: 'bini', how: 'Listen and choose, pick the Bini word, then say it before the countdown ends. Get 4 of 5 to open the next stage.' },
   { id: 'biword', t: 'Bini Words', d: 'Hear, choose and say everyday words.', sc: 8, img: '/img/games/speak-edo-cover.webp', cat: 'Words', diff: 1, age: 'Ages 3–15', badge: 'bini', how: 'Listen and choose, pick the Bini word, then say it yourself. Get 4 of 5 to open the next stage.' },
   { id: 'market', t: 'The Great Edo Market', d: 'Shop, count and budget at a lively market.', sc: 4, img: '/img/games/edo-market-cover.webp', cat: 'Math', diff: 1, age: 'Ages 3–15', badge: 'market', how: 'Pick a mission, read the shopping list, fill your basket and check out. Explorers also work out totals and change.' },
   { id: 'mission', t: 'The Missing Royal Drum', d: 'A mission with clues, Edo words and a rhythm lock.', sc: 6, img: '/img/games/missing-royal-drum-cover.webp', cat: 'Adventure', diff: 1, age: 'Ages 3–15', badge: 'drum', how: 'Search the exhibition hall for three clues, learn Edo words, catch the matching word bubbles, open the rhythm lock and meet the Storykeeper. Pause any time; the mission saves at every step.' },
@@ -415,51 +415,49 @@ const bqPool = () => BQ.kind === 'num' ? bqAll().filter(bqNum).map(w => Object.a
 const bqAns = w => BQ.kind === 'num' ? w.n : esc(w.en);
 function bqStart(kind){ BQ = { kind, lv: +jget('bq_' + kind, 1) }; bqStage(); }
 function bqStage(){
-  const p = BQ.kind === 'num' ? bqPool().slice(0, 3 + BQ.lv) : bqPool(); // words: random from the whole library
-  let q = []; while (q.length < 5) q = q.concat(shuffle(p));
-  Object.assign(BQ, { q: q.slice(0, 5), i: 0, score: 0, p, type: ['hear', 'reverse', 'say'][(BQ.lv - 1) % 3] }); bqQ();
+  const p = BQ.kind === 'num' ? bqPool().slice(0, 4 + BQ.lv) : bqPool(); // words: random from the whole library
+  const key = 'bq_seen_' + BQ.kind, seen = jget(key, {});
+  const q = shuffle(p).sort((a, b) => (seen[a.id] || 0) - (seen[b.id] || 0)).slice(0, 5);
+  q.forEach(w => seen[w.id] = (seen[w.id] || 0) + 1); jset(key, seen);
+  Object.assign(BQ, { q, i: 0, score: 0, p, type: ['hear', 'reverse', 'say'][(BQ.lv - 1) % 3] }); bqQ();
 }
 function bqQ(){
   const w = BQ.q[BQ.i];
-  Object.assign(BQ, { done: false, msg: '', shown: false, mine: null, opts: w && shuffle([w, ...shuffle(BQ.p.filter(x => x !== w)).slice(0, Math.min(3, 1 + Math.ceil(BQ.lv / 3)))]) });
+  Object.assign(BQ, { done: false, msg: '', shown: false, count: 0, opts: w && shuffle([w, ...shuffle(BQ.p.filter(x => x !== w)).slice(0, Math.min(3, 1 + Math.ceil(BQ.lv / 3)))]) });
 }
 function bqView(){
-  const w = BQ.q[BQ.i], head = `<h1>${BQ.kind === 'num' ? 'Bini Numbers' : 'Bini Words'}</h1><p>Stage ${BQ.lv}${w ? ' · ' + (BQ.i + 1) + ' of 5' : ''}</p><div class="banner">Preview: Bini spellings are drafts waiting for a fluent speaker’s review.</div>`;
+  const w = BQ.q[BQ.i], head = `<h1>${BQ.kind === 'num' ? 'Bini Numbers' : 'Bini Words'}</h1><p>Stage ${BQ.lv}${w ? ' · ' + (BQ.i + 1) + ' of ' + BQ.q.length : ''}</p><div class="banner">Preview: Bini spellings are drafts waiting for a fluent speaker’s review.</div>`;
   if (!w) return head + `<h2>${BQ.score} of 5</h2><p>${BQ.score >= 4 ? 'Stage passed!' : 'Get 4 right to move on.'}</p>` + bqBtn('stage', BQ.score >= 4 ? 'Next stage' : 'Try again') + bqBtn('exit', 'Exit', 1);
   const hear = w.audio ? bqBtn('play', 'Hear the speaker', 1) : '<p class="small">Speaker recording coming soon.</p>';
   let body;
-  if (BQ.type === 'say') body = `<h2>Say “${bqAns(w)}” in Bini</h2>${bqBtn('rec', BQ.rec ? 'Stop recording' : 'Record my voice')}${BQ.mine ? bqBtn('mine', 'Hear myself', 1) : ''}
-    ${BQ.shown ? `<h2>${esc(w.edo)}</h2>${hear}<p>Did you say it like that?</p>${bqBtn('yes', 'Yes, I got it')}${bqBtn('no', 'Not yet', 1)}` : bqBtn('show', 'Check answer', 1)}`;
+  if (BQ.type === 'say') body = `<h2>Say “${bqAns(w)}” in Bini</h2>
+    ${BQ.shown ? `<h2>${esc(w.edo)}</h2>${hear}<p>Did you say it like that?</p>${bqBtn('yes', 'Yes, I got it')}${bqBtn('no', 'Not yet', 1)}` : `<p role="timer" style="font-size:4em;text-align:center;margin:0">${BQ.count || 3}</p><p style="text-align:center">Say it out loud before the count ends!</p>`}`;
   else body = (BQ.type === 'hear' ? `<h2>What does the speaker say?</h2>${hear}${w.audio ? '' : `<h2>${esc(w.edo)}</h2>`}` : `<h2>Which is “${bqAns(w)}” in Bini?</h2>`)
     + BQ.opts.map((o, i) => `<button class="opt" data-act="bq" data-v="o${i}" ${BQ.done ? 'disabled' : ''}>${BQ.type === 'hear' ? bqAns(o) : esc(o.edo)}</button>`).join('')
     + `<p role="status">${BQ.msg}</p>`;
   return head + body + bqBtn('exit', 'Exit', 1);
 }
-async function bqRec(){
-  if (BQ.rec) return BQ.rec.stop();
-  try {
-    const s = await navigator.mediaDevices.getUserMedia({ audio: true }), r = new MediaRecorder(s), parts = [], g = BQ;
-    r.ondataavailable = e => parts.push(e.data);
-    r.onstop = () => { s.getTracks().forEach(t => t.stop()); g.rec = null; g.mine = URL.createObjectURL(new Blob(parts, { type: r.mimeType })); if (S.step === 'bq') render(); };
-    g.rec = r; r.start(); render(); setTimeout(() => { if (r.state === 'recording') r.stop(); }, 4000);
-  } catch (e) { toast('No microphone. Say it aloud, then check the answer.'); }
+function bqCount(){
+  clearInterval(BQ.timer); const g = BQ, i = BQ.i; if (g.shown) return;
+  g.count = 3; render();
+  g.timer = setInterval(() => {
+    if (BQ !== g || g.i !== i || S.step !== 'bq') return clearInterval(g.timer);
+    if ($('#ov')) return;
+    if (--g.count < 1) { clearInterval(g.timer); g.shown = true; render(); playRec(g.q[i]); } else render();
+  }, 1000);
 }
 function bqAct(v){
   const w = BQ.q[BQ.i];
-  if (v === 'rec') return bqRec();
   if (v === 'play') return void new Audio(w.audio).play();
-  if (v === 'mine') return void new Audio(BQ.mine).play();
-  if (BQ.rec) BQ.rec.stop();
   if (v === 'exit') return go('games');
-  if (v === 'show') BQ.shown = true;
-  else if (v === 'yes' || v === 'no') { if (v === 'yes') BQ.score++; BQ.i++; bqQ(); }
+  if (v === 'yes' || v === 'no') { if (v === 'yes') BQ.score++; BQ.i++; bqQ(); }
   else if (v === 'next') { BQ.i++; bqQ(); }
   else if (v === 'stage') bqStage();
   else if (!BQ.done) { const ok = BQ.opts[+v.slice(1)] === w; BQ.done = true; if (ok) BQ.score++; BQ.msg = ok ? '✔ Correct!' : `✖ Miss! ${esc(w.edo)} means ${bqAns(w)}.`; tell(ok ? 'Correct!' : 'Miss!');
     const g = BQ, i = BQ.i; setTimeout(() => { if (BQ === g && g.i === i && g.done) bqAct('next'); }, ok ? 1500 : 3000); }
   if (!BQ.q[BQ.i] && BQ.score >= 4 && v !== 'stage') { jset('bq_' + BQ.kind, ++BQ.lv); award('bini', 10); }
   render();
-  if (['next', 'yes', 'no', 'stage'].includes(v)) bqSay(); else if (v === 'show') playRec(BQ.q[BQ.i]);
+  if (['next', 'yes', 'no', 'stage'].includes(v)) bqSay(); 
 }
 
 // player accounts and timed guest play
@@ -517,6 +515,7 @@ function bqSay(){
   if (S.step !== 'bq') return;
   const w = BQ.q[BQ.i]; if (!w) return tell(BQ.score >= 4 ? 'Stage passed!' : 'Try again.');
   if (BQ.type === 'hear') return playRec(w);
+  if (BQ.type === 'say') bqCount();
   tell(BQ.type === 'say' ? `Say ${bqNum(w) || w.en} in Bini` : `Which is ${bqNum(w) || w.en} in Bini?`);
 }
 addEventListener('keydown', e => {

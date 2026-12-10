@@ -21,15 +21,16 @@ const say=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t};
 function login(){app.innerHTML=`<div class="card"><h1>Igbins review</h1><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"><button data-a="login">Sign in</button><p class="msg" id="m" role="status"></p></div>`}
 const OPEN=new Set(),NUMS=['n1','eva','eha','n4','n5','n6','n7','n8','n9','n10'],DRUM=['koyo','iye','erha'];
 function groups(words){return[
- ['g-num','Bini Numbers (Two and Three are also in the drum mission)',NUMS.map(id=>words.find(w=>w.id===id)).filter(Boolean)],
+ ['g-num','Bini Numbers (Two and Three are also in the drum mission)',words.filter(w=>w.num||NUMS.includes(w.id))],
  ['g-drum','Missing Royal Drum, Word Catch and Bini Words',words.filter(w=>DRUM.includes(w.id))],
- ['g-word','Bini Words only',words.filter(w=>!NUMS.includes(w.id)&&!DRUM.includes(w.id))]]}
+ ['g-word','Bini Words only',words.filter(w=>!w.num&&!NUMS.includes(w.id)&&!DRUM.includes(w.id))]]}
 document.addEventListener('toggle',e=>{const k=e.target.dataset.k;if(k)e.target.open?OPEN.add(k):OPEN.delete(k)},true);
 async function main(){
  const [me,words,log,ref]=await Promise.all([api('me'),api('words'),api('log'),api('ref')]);
  app.innerHTML=`<h1>Igbins review</h1><button class="alt" data-a="out">Sign out</button> <a href="/api/admin/backup">Download backup</a>
  ${me.persistent?'':'<div class="warn"><b>No permanent storage.</b> Attach a Railway volume, or reviews and recordings vanish on the next deploy.</div>'}
  <p class="sm">A word shows as “reviewed” to children only after a fluent speaker has checked the spelling and tone marks. Changing the spelling, English or recording sends it back to pending. Recordings stay hidden until the word is reviewed.</p>
+ <details class="card"><summary><b>Add words to the library</b></summary><p class="sm">One per line: Bini, English. For numbers add the value: Bini, English, 11. Up to 100 lines.</p><textarea id="bulk" rows="6" style="width:100%"></textarea><button data-a="add">Add words</button><p class="msg" id="am" role="status"></p></details>
  <button class="alt" data-a="openall">Open all games</button><button class="alt" data-a="closeall">Close all</button>
  ${groups(words).map(([k,title,list])=>`<details class="grp" data-k="${k}"${OPEN.has(k)?' open':''}><summary>${title} (${list.filter(w=>w.review==='reviewed').length} of ${list.length} reviewed)</summary>${list.map(w=>`<details class="card" data-id="${w.id}" data-k="${w.id}"${OPEN.has(w.id)?' open':''}><summary><h2>${esc(w.en)}: ${esc(w.edo)} <span class="st ${w.review==='reviewed'?'ok':'pe'}">${w.review==='reviewed'?'reviewed by '+esc(w.reviewer)+' on '+esc(w.reviewedAt.slice(0,10)):'pending'}</span>${w.audioMeta?' 🎙':''}</h2></summary>
  <label>Edo spelling (with tone marks)</label><input type="text" data-f="edo" value="${esc(w.edo)}">
@@ -48,6 +49,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
  if(a==='login'){try{await api('login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:document.getElementById('pw').value})});main()}catch(x){say('m',x.message)}return}
  if(a==='out'){await api('logout',{method:'POST'});login();return}
  if(a==='openall'||a==='closeall'){document.querySelectorAll('.grp').forEach(d=>d.open=a==='openall');if(a==='closeall')document.querySelectorAll('details').forEach(d=>d.open=false);return}
+ if(a==='add'){try{const r=await api('words',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:document.getElementById('bulk').value})});await main();alert(r.added+' added, '+r.skipped+' skipped')}catch(x){say('am',x.message)}return}
  const c=b.closest('.card'),id=c.dataset.id,f=k=>c.querySelector('[data-f='+k+']'),msg=c.querySelector('.msg'),J={'content-type':'application/json'};
  try{
   if(a==='save'){await api('word/'+id,{method:'PATCH',headers:J,body:JSON.stringify({edo:f('edo').value,en:f('en').value,variety:f('variety').value,source:f('source').value})})}

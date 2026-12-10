@@ -179,7 +179,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 const jget = (k, d) => { try { const v = store.get(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
 const jset = (k, v) => store.set(k, JSON.stringify(v));
-const DEF = { snd: true, ts: 1, calm: false, bg: true, tl: 0, music: false, mv: 2, sv: 3 };
+const DEF = { snd: true, ts: 1, calm: false, bg: true, tl: 0, music: true, mv: 2, sv: 3 };
 let ST = Object.assign({}, DEF, jget('set', {}));
 const prof = () => Object.assign({ name: 'Igbin friend', av: 'igbin' }, jget('prof', {}));
 const badges = () => { const b = jget('badges', []); if (store.get('badge:drum') && !b.includes('drum')) b.push('drum'); return b; };
@@ -299,9 +299,10 @@ function gcards(){
 let MU = null, MI = 0;
 function musicTick(){
   if (!ST.music || document.hidden || S.paused || !AC || AC.state !== 'running') return;
-  try { const f = [262, 294, 330, 392, 440][[0, 2, 4, 2, 1, 3, 4, 3][MI++ % 8]], o = AC.createOscillator(), g = AC.createGain(), v = VOL[ST.mv];
+  try { const f = [262, 294, 330, 392, 440][[0, 2, 4, 2, 1, 3, 4, 3, 2, 4, 3, 1, 0, 1, 2, 0][MI++ % 16]], o = AC.createOscillator(), g = AC.createGain(), v = VOL[ST.mv];
     o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(v, AC.currentTime); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + .9);
-    o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + .9); } catch (e) {}
+    o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + .9);
+    if (MI % 2) { const d = AC.createOscillator(), dg = AC.createGain(); d.frequency.setValueAtTime(260, AC.currentTime); d.frequency.exponentialRampToValueAtTime(120, AC.currentTime + .15); dg.gain.setValueAtTime(v * 2, AC.currentTime); dg.gain.exponentialRampToValueAtTime(.001, AC.currentTime + .2); d.connect(dg); dg.connect(AC.destination); d.start(); d.stop(AC.currentTime + .2); } } catch (e) {}
 }
 function musicSync(){
   if (ST.music && ST.mv) {
@@ -325,7 +326,10 @@ const flow = () => FLOW[S.level];
 const next = () => { if (S.solo) { go('games'); toast('Well done! Pick another game.'); return; } const f = flow(), i = f.indexOf(S.step); go(f[i + 1] || 'home'); };
 
 function go(step){
+  if (!ME() && (LOCKED.includes(step) || (step !== 'start' && +store.get('guest') >= GUEST_MIN * 60))) { if (LOCKED.includes(step)) toast('Create a free account to see this.'); step = 'start'; }
+  if (!MOVING && S.step && S.step !== step && !['reward', 'start'].includes(S.step)) { BACK.push(here()); FWD = []; }
   stopGame(); S.paused = false; closeOv(); S.step = step;
+  setTimeout(() => { if (S.step !== step) return; if (step === 'bq') bqSay(); else if (OBJ[step]) tell(OBJ[step]); }, 50);
   if (step !== 'play' && step !== 'drum') S.solo = null;
   if (step === 'explore') S.seen = [];
   if (step === 'play') {
@@ -378,6 +382,8 @@ function mkAct(v){
   if (v === 'say') return speak(mkSay(m));
   if (v === 'pause') return overlay('<h2>Paused</h2>' + mkBtn('resume', 'Resume') + mkBtn('m' + MS.i, 'Restart', 1) + `<button class="btn alt" data-act="tog" data-v="snd">Sound on/off</button><button class="btn alt" data-act="tog" data-v="music">Music on/off</button>` + mkBtn('exit', 'Exit', 1));
   closeOv();
+  if (v[0] === '+') tell(MK_ITEMS[v.slice(1)][0]);
+  if (v[0] === 'm' && v !== 'menu') tell('Please buy ' + mkSay(MK[L][+v[1]]));
   if (v === 'junior' || v === 'explorer') { S.level = v; store.set('level', v); MS.phase = 'intro'; }
   else if (v === 'menu') MS.phase = 'intro';
   else if (v[0] === 'm') Object.assign(MS, { i: +v[1], basket: {}, phase: 'shop', tries: 0, msg: '' });
@@ -404,11 +410,12 @@ const BQ_NUM = ['n1', 'eva', 'eha', 'n4', 'n5', 'n6', 'n7', 'n8', 'n9', 'n10'];
 let BQ = null;
 const bqAll = () => C.words.concat(C.bank || []);
 const bqBtn = (v, t, alt) => `<button class="btn${alt ? ' alt' : ''}" data-act="bq" data-v="${v}">${t}</button>`;
-const bqPool = () => BQ.kind === 'num' ? BQ_NUM.map((id, i) => Object.assign({ n: i + 1 }, bqAll().find(w => w.id === id))) : bqAll().filter(w => !BQ_NUM.includes(w.id));
+const bqNum = w => BQ_NUM.indexOf(w.id) + 1 || w.num || 0;
+const bqPool = () => BQ.kind === 'num' ? bqAll().filter(bqNum).map(w => Object.assign({ n: bqNum(w) }, w)).sort((a, b) => a.n - b.n) : bqAll().filter(w => !bqNum(w));
 const bqAns = w => BQ.kind === 'num' ? w.n : esc(w.en);
 function bqStart(kind){ BQ = { kind, lv: +jget('bq_' + kind, 1) }; bqStage(); }
 function bqStage(){
-  const p = bqPool().slice(0, Math.min(bqPool().length, 3 + BQ.lv));
+  const p = BQ.kind === 'num' ? bqPool().slice(0, 3 + BQ.lv) : bqPool(); // words: random from the whole library
   let q = []; while (q.length < 5) q = q.concat(shuffle(p));
   Object.assign(BQ, { q: q.slice(0, 5), i: 0, score: 0, p, type: ['hear', 'reverse', 'say'][(BQ.lv - 1) % 3] }); bqQ();
 }
@@ -451,7 +458,69 @@ function bqAct(v){
   else if (!BQ.done) { const ok = BQ.opts[+v.slice(1)] === w; BQ.done = true; if (ok) BQ.score++; BQ.msg = ok ? 'Correct!' : `Not quite: ${esc(w.edo)} means ${bqAns(w)}.`; }
   if (!BQ.q[BQ.i] && BQ.score >= 4 && v !== 'stage') { jset('bq_' + BQ.kind, ++BQ.lv); award('bini', 10); }
   render();
+  if (['next', 'yes', 'no', 'stage'].includes(v)) bqSay(); else if (v === 'show' || v[0] === 'o') playRec(BQ.q[BQ.i]);
 }
+
+// player accounts and timed guest play
+const GUEST_MIN = 15, LOCKED = ['settings', 'rewards', 'profile', 'saves', 'history'];
+const ME = () => jget('user', null);
+const myKeys = () => { try { return Object.keys(localStorage).filter(k => k.startsWith('igbins:') && !['igbins:user', 'igbins:guest'].includes(k)); } catch (e) { return []; } };
+const myData = () => Object.fromEntries(myKeys().map(k => [k, localStorage.getItem(k)]));
+const api = (what, o) => fetch('/api/user/' + what, { method: 'POST', body: JSON.stringify(o) }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error); return j; });
+let sent = '';
+async function syncUp(){
+  const u = ME(); if (!u) return true;
+  const d = JSON.stringify(myData()); if (d === sent) return true;
+  try { await api('sync', { name: u.name, token: u.token, data: JSON.parse(d) }); sent = d; return true; } catch (e) { return false; }
+}
+function startView(){
+  const u = ME();
+  if (u) return `<h1>Welcome, ${esc(u.name)}!</h1><button class="btn" data-act="nav" data-v="home">Play</button><button class="btn alt" data-act="signout">Sign out</button>`;
+  return `<img src="/img/brand/logo.webp" alt="Igbins" style="max-width:70%;display:block;margin:auto"><h1>Welcome to Igbins</h1>
+    <div class="card"><p class="small">Ask a grown-up to help. Use a made-up nickname, not your real name.</p>
+    <label>Nickname <input id="un" autocomplete="username" maxlength="20"></label><label>Password <input id="up" type="password" autocomplete="current-password"></label>
+    <button class="btn" data-act="auth" data-v="login">Sign in</button><button class="btn alt" data-act="auth" data-v="signup">Create account</button></div>
+    ${+store.get('guest') < GUEST_MIN * 60 ? '<button class="btn alt" data-act="guest">Play as guest</button>' : '<p>Guest time is used up. Create a free account to keep playing.</p>'}`;
+}
+async function auth(what){
+  const name = $('#un').value.trim(), pass = $('#up').value;
+  try {
+    const r = await api(what, { name, pass, data: what === 'signup' ? myData() : undefined });
+    if (what === 'login') { myKeys().forEach(k => localStorage.removeItem(k)); Object.entries(r.data || {}).forEach(([k, v]) => { if (k.startsWith('igbins:')) localStorage.setItem(k, v); }); }
+    jset('user', { name: r.name, token: r.token }); location.reload();
+  } catch (e) { toast(e instanceof TypeError ? 'You need to be online to sign in.' : e.message); }
+}
+async function signOut(){
+  if (!await syncUp()) return toast('Could not save your progress. Check your connection, then try again.');
+  myKeys().forEach(k => localStorage.removeItem(k)); store.set('user', ''); location.reload();
+}
+setInterval(() => {
+  if (document.hidden) return;
+  if (ME()) return void syncUp();
+  if (S.step === 'start') return;
+  const t = (+store.get('guest') || 0) + 5; store.set('guest', t);
+  if (t >= GUEST_MIN * 60 && !$('#ov')) { pauseGame(); overlay('<h2>Guest time is up</h2><p>Ask a grown-up to help you create a free account.</p><button class="btn" data-act="nav" data-v="start">Create account or sign in</button>'); }
+}, 5000);
+
+// back / forward bar and spoken words
+let BACK = [], FWD = [], MOVING = false;
+const here = () => ({ step: S.step, solo: S.solo });
+function move(from, to){
+  const x = from.pop(); if (!x) return;
+  to.push(here()); MOVING = true; S.solo = x.solo; go(x.step); MOVING = false;
+}
+const navBar = () => `<div class="row" style="flex-wrap:nowrap;gap:6px">${[['back', '◀ Back', !BACK.length], ['home', 'Home'], ['fwd', 'Forward ▶', !FWD.length], ['tune', ST.music ? '♫ On' : '♫ Off']].map(([v, t, off]) => `<button class="btn alt" data-act="step" data-v="${v}" ${off ? 'disabled' : ''}>${t}</button>`).join('')}</div>`;
+const playRec = w => { if (ST.snd && w && w.audio) new Audio(w.audio).play().catch(() => {}); };
+const tell = t => { if (ST.snd) speak(t); };
+function bqSay(){
+  const w = BQ.q[BQ.i]; if (!w) return tell(BQ.score >= 4 ? 'Stage passed!' : 'Try again.');
+  if (BQ.type === 'hear') return playRec(w);
+  tell(BQ.type === 'say' ? `Say ${bqNum(w) || w.en} in Bini` : `Which is ${bqNum(w) || w.en} in Bini?`);
+}
+addEventListener('keydown', e => {
+  if (e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA/.test(e.target.tagName) || $('#ov')) return;
+  if (e.key === 'ArrowLeft') move(BACK, FWD); else if (e.key === 'ArrowRight') move(FWD, BACK);
+});
 
 const view = {
   games(){
@@ -511,7 +580,7 @@ const view = {
     const LV = ['Off', 'Low', 'Medium', 'High'], VB = k => `<div class="row">${LV.map((t, i) => `<button class="opt" data-act="vol" data-v="${k}:${i}" aria-pressed="${ST[k] === i}">${t}</button>`).join('')}</div>`;
     return `<h1>Settings</h1>${T('snd', 'Sound effects')}<div class="card"><h2>Sound volume</h2>${VB('sv')}</div>${T('music', 'Background music')}<div class="card"><h2>Music volume</h2>${VB('mv')}</div><div class="card"><h2>Reading voice</h2><div class="row">${[['f', 'Female'], ['m', 'Male']].map(([v, t]) => `<button class="opt" data-act="voice" data-v="${v}" aria-pressed="${(ST.voice || 'f') === v}">${t}</button>`).join('')}</div></div>${T('calm', 'Reduced motion')}${T('bg', 'Background pictures')}
     <div class="card"><h2>Text size</h2><div class="row">${[[1, 'Normal'], [1.2, 'Large'], [1.4, 'Extra large']].map(([v, t]) => `<button class="opt" data-act="ts" data-v="${v}" aria-pressed="${ST.ts === v}">${t}</button>`).join('')}</div></div>
-    <button class="btn alt" data-act="fs">Full Screen</button><button class="btn alt" data-act="resetset">Reset Settings</button>`;
+    <button class="btn alt" data-act="signout">Sign out</button><button class="btn alt" data-act="fs">Full Screen</button><button class="btn alt" data-act="resetset">Reset Settings</button>`;
   },
   help(){
     return `<h1>Help</h1>
@@ -715,6 +784,10 @@ function showBreak(){
 }
 
 const acts = {
+  step(v){ if (v === 'back') move(BACK, FWD); else if (v === 'fwd') move(FWD, BACK); else if (v === 'home') go('home'); else { ST.music = !ST.music; jset('set', ST); musicSync(); render(); } },
+  auth(v){ auth(v); },
+  signout(){ signOut(); },
+  guest(){ go('home'); },
   bq(v){ bqAct(v); },
   voice(v){ ST.voice = v; jset('set', ST); render(); speak('Hello, I will read to you.'); },
   mk(v){ mkAct(v); },
@@ -797,7 +870,7 @@ function render(){
   document.body.classList.toggle('hasnav', nav); $('#nav').hidden = !nav;
   if (nav) $('#nav').innerHTML = [['home', 'Home', LI.home], ['games', 'Games', LI.games], ['learn', 'Learn', LI.learn], ['rewards', 'Rewards', LI.rewards], ['profile', 'Me', LI.me]]
     .map(([id, t, i]) => `<button data-act="nav" data-v="${id}" ${S.step === id || (id === 'profile' && ['parent', 'saves', 'history'].includes(S.step)) || (id === 'home' && S.step === 'notifs') || (id === 'games' && S.step === 'gdetail') ? 'aria-current="page"' : ''}><span aria-hidden="true">${i}</span>${t}</button>`).join('');
-  app.innerHTML = view[S.step]() + (inFlow && OBJ[S.step] ? '<div class="row"><button class="btn alt" data-act="obj">Objectives</button><button class="btn alt" data-act="hint">Hint</button></div>' : '');
+  app.innerHTML = (S.step === 'start' ? '' : navBar()) + view[S.step]() + (inFlow && OBJ[S.step] ? '<div class="row"><button class="btn alt" data-act="obj">Objectives</button><button class="btn alt" data-act="hint">Hint</button></div>' : '');
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
@@ -814,13 +887,13 @@ setInterval(() => { if (document.hidden || !ST.tl || S.brk) return; used += .5; 
 const syncOnline = () => { $('#off').hidden = navigator.onLine; };
 addEventListener('online', syncOnline); addEventListener('offline', syncOnline); syncOnline();
 
-view.market = mkView; view.bq = bqView;
+view.market = mkView; view.start = startView; view.bq = bqView;
 applySet();
 const splash = $('#splash'), t0 = Date.now();
 let sp = false; try { sp = !sessionStorage.getItem('igsplash'); sessionStorage.setItem('igsplash', '1'); } catch (e) {}
 if (sp) splash.hidden = false;
 const hideSplash = cb => setTimeout(() => { splash.style.opacity = 0; setTimeout(() => { splash.hidden = true; if (cb) cb(); }, sp ? 500 : 0); }, sp ? Math.max(0, 1500 - (Date.now() - t0)) : 0);
-fetch('/content.json').then(r => r.json()).then(j => { C = j; render(); musicSync(); hideSplash(() => { if (!store.get('tut')) tutDlg(0); }); })
+fetch('/content.json').then(r => r.json()).then(j => { C = j; S.step = 'start'; render(); musicSync(); hideSplash(() => { if (!store.get('tut')) tutDlg(0); }); })
   .catch(() => { app.textContent = 'Could not load. Please check your connection and try again.'; hideSplash(); });
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 </script>

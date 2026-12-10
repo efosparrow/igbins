@@ -19,9 +19,9 @@ catch { store = { words: ALL.map(fresh), log: [] }; save(); }
 const missing = ALL.filter(w => !store.words.some(x => x.id === w.id)); // words added in a later version
 if (missing.length) { store.words.push(...missing.map(fresh)); save(); }
 const addLog = (who, action, id, detail) => { store.log.unshift({ t: new Date().toISOString(), who, action, id, detail }); store.log = store.log.slice(0, 500); };
-const pub = w => ({ id: w.id, edo: w.edo, en: w.en, icon: (ALL.find(x => x.id === w.id) || w).icon, review: w.review,
+const pub = w => ({ num: w.num || undefined, id: w.id, edo: w.edo, en: w.en, icon: (ALL.find(x => x.id === w.id) || w).icon, review: w.review,
   audio: w.review === 'reviewed' && w.audioMeta ? `/audio/${w.id}.${w.audioMeta.ext}?v=${w.audioMeta.v}` : null });
-const inBank = w => (SEED.bank || []).some(x => x.id === w.id);
+const inBank = w => !SEED.words.some(x => x.id === w.id);
 const publicContent = () => ({ ...SEED, words: store.words.filter(w => !inBank(w)).map(pub), bank: store.words.filter(inBank).map(pub) });
 function backup() { // daily copy, last 7 kept
   const f = path.join(DATA, 'backups', 'store-' + new Date().toISOString().slice(0, 10) + '.json');
@@ -87,6 +87,16 @@ async function adminRoute(req, res, u, seg) {
   const sid = sessionOf(req); if (!sid) return send(res, 401, { error: 'auth' });
   if (seg[0] === 'logout' && m === 'POST') { sessions.delete(sid); res.setHeader('Set-Cookie', 'igbins_admin=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0'); return send(res, 200, { ok: true }); }
   if (seg[0] === 'me') return send(res, 200, { ok: true, persistent: PERSISTENT });
+  if (seg[0] === 'words' && m === 'POST') { // bulk add, one per line: Bini, English, number (optional)
+    let added = 0, skipped = 0;
+    for (const line of str((await jbody(req)).text, 8000).split('\n').slice(0, 100)) {
+      const [edo, en, n] = line.split(',').map(x => str(x, 60));
+      if (!edo || !en || store.words.some(w => w.edo.toLowerCase() === edo.toLowerCase() && w.en.toLowerCase() === en.toLowerCase())) { if (line.trim()) skipped++; continue; }
+      store.words.push({ id: 'w-' + crypto.randomBytes(4).toString('hex'), edo, en, num: /^\d+$/.test(n || '') ? +n : null, review: 'pending', variety: '', source: '', reviewer: '', reviewedAt: '', audioMeta: null }); added++;
+    }
+    if (added) { addLog('admin', 'words added', '', String(added)); save(); }
+    return send(res, 200, { added, skipped });
+  }
   if (seg[0] === 'words') return send(res, 200, store.words);
   if (seg[0] === 'log') return send(res, 200, store.log.slice(0, 100));
   if (seg[0] === 'backup') { res.writeHead(200, { 'content-type': 'application/json', 'content-disposition': 'attachment; filename="igbins-backup.json"', 'cache-control': 'no-store' }); return res.end(JSON.stringify(store, null, 1)); }
@@ -133,6 +143,34 @@ async function adminRoute(req, res, u, seg) {
   return send(res, 404, { error: 'not_found' });
 }
 
+// ---- player accounts: nickname + password only, no email or real names ----
+const UFILE = path.join(DATA, 'users.json');
+let users = {}; try { users = JSON.parse(fs.readFileSync(UFILE, 'utf8')); } catch (e) { if (e.code !== 'ENOENT') throw e; }
+const saveUsers = () => { fs.writeFileSync(UFILE + '.tmp', JSON.stringify(users)); fs.renameSync(UFILE + '.tmp', UFILE); };
+const tries = new Map();
+async function userRoute(req, res, what) {
+  if (req.method !== 'POST') return send(res, 404, { error: 'not_found' });
+  let b; try { b = JSON.parse((await body(req, 200000)).toString()); } catch (e) { return send(res, 400, { error: 'bad_request' }); }
+  const name = str(b.name, 20).toLowerCase(), pass = String(b.pass || '').slice(0, 100), u = Object.hasOwn(users, name) ? users[name] : null;
+  const hash = salt => crypto.scryptSync(pass, salt, 32).toString('hex');
+  const signIn = x => { const token = crypto.randomBytes(24).toString('base64url'); x.tokens = [...(x.tokens || []), sha(token)].slice(-5); saveUsers(); return send(res, 200, { name, token, data: x.data }); };
+  if (what === 'sync') {
+    if (!u || !u.tokens.includes(sha(String(b.token)))) return send(res, 401, { error: 'auth' });
+    u.data = b.data || {}; saveUsers(); return send(res, 200, { ok: true });
+  }
+  const k = ipOf(req), t = tries.get(k) && tries.get(k).until > Date.now() ? tries.get(k) : { n: 0, until: Date.now() + 15 * 60e3 };
+  if (t.n >= 10) return send(res, 429, { error: 'Too many tries. Wait 15 minutes.' });
+  if (what === 'signup') {
+    t.n++; tries.set(k, t);
+    if (!/^[a-z0-9_-]{3,20}$/.test(name) || pass.length < 6) return send(res, 400, { error: 'Use a nickname of 3–20 letters or numbers and a password of 6 or more.' });
+    if (u) return send(res, 409, { error: 'That nickname is taken.' });
+    const salt = crypto.randomBytes(16).toString('hex');
+    return signIn(users[name] = { salt, hash: hash(salt), data: b.data || {} });
+  }
+  if (what === 'login' && u && safeEq(hash(u.salt), u.hash)) return signIn(u);
+  t.n++; tries.set(k, t); return send(res, 401, { error: 'Wrong nickname or password.' });
+}
+
 // ---- server ----
 const server = http.createServer(async (req, res) => {
   try {
@@ -143,6 +181,7 @@ const server = http.createServer(async (req, res) => {
     if (a) { const w = store.words.find(x => x.id === a[1]); // only reviewed recordings are public
       return w && w.review === 'reviewed' && w.audioMeta && w.audioMeta.ext === a[2] ? sendFile(res, audioFile(w), MIME[a[2]], 'no-cache') : send(res, 404, { error: 'not_found' }); }
     if (p === '/admin' || p === '/admin/') return sendFile(res, path.join(__dirname, 'views', 'admin.html'), TYPES['.html'], 'no-store');
+    if (p.startsWith('/api/user/')) return await userRoute(req, res, p.slice(10));
     if (p.startsWith('/api/admin/')) return await adminRoute(req, res, new URL(req.url, 'http://x'), p.slice(11).split('/'));
     if (p.endsWith('/')) p += 'index.html';
     const file = path.normalize(path.join(ROOT, p));

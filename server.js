@@ -209,6 +209,7 @@ async function adminRoute(req, res, u, seg) {
     const rv = str(b.reviewer, 80);
     if (b.status !== 'reviewed' || rv.length < 2 || !w.variety || !w.source) return send(res, 400, { error: 'need_reviewer_variety_source' });
     w.review = 'reviewed'; w.reviewer = rv; w.reviewedAt = new Date().toISOString();
+    if (w.audioMeta && w.audioMeta.auto) w.audioMeta.auto = false; // reviewer has now listened
     addLog(rv, 'reviewed', w.id, `${w.edo} = ${w.en}; variety: ${w.variety}`); save(); return send(res, 200, w);
   }
   if (seg[2] === 'audio' && m === 'PUT') {
@@ -281,7 +282,17 @@ async function voiceRoute(req, res, q) {
   if (fs.readdirSync(VOICES).length > 20000) return send(res, 507, { error: 'full' });
   const name = `${word}__${speaker}.${ext}`;
   fs.writeFileSync(path.join(VOICES, name), buf);
-  fs.appendFileSync(path.join(VOICES, 'consent.jsonl'), JSON.stringify({ file: name, text: str(q.get('text'), 60), age: q.get('age') === 'child' ? 'child' : 'adult', consent: true, at: new Date().toISOString() }) + '\n');
+  const isChild = q.get('age') === 'child';
+  fs.appendFileSync(path.join(VOICES, 'consent.jsonl'), JSON.stringify({ file: name, text: str(q.get('text'), 60), age: isChild ? 'child' : 'adult', consent: true, at: new Date().toISOString() }) + '\n');
+  // Auto-attach: the first ADULT recording of a word that has no recording yet goes onto that word, still PENDING.
+  // Never replaces an existing recording, never uses a child's recording; an admin must still listen and review.
+  const w = !isChild && word !== 'other' && word !== 'noise' && store.words.find(x => x.id === word);
+  if (w && !w.audioMeta) {
+    fs.writeFileSync(path.join(DATA, 'audio', w.id + '.' + ext), buf);
+    w.audioMeta = { ext, speaker, voice: '', consent: true, at: new Date().toISOString(), v: Date.now(), auto: true };
+    if (w.review === 'reviewed') { w.review = 'pending'; w.reviewer = ''; w.reviewedAt = ''; }
+    addLog('voice-collection', 'auto-attached recording', w.id, `speaker: ${speaker}, adult, consent confirmed; needs a listening check`); save();
+  }
   return send(res, 200, { ok: true });
 }
 function sendTar(res) { // all recordings and the consent list in one download

@@ -100,7 +100,7 @@ async function main(){
  <label>Edo variety / community</label><input type="text" data-f="variety" value="${esc(w.variety)}">
  <label>Source (book, speaker, dictionary)</label><input type="text" data-f="source" value="${esc(w.source)}">
  <button data-a="save">Save</button>
- <h3>Recording</h3>${w.audioMeta?`<audio controls preload="none" src="/api/admin/word/${w.id}/audio?v=${w.audioMeta.v}"></audio><p class="sm">Speaker: ${esc(w.audioMeta.speaker)}${w.audioMeta.voice?' ('+esc(w.audioMeta.voice)+' voice)':''}, ${esc(w.audioMeta.at.slice(0,10))}</p>`:'<p class="sm">None yet.</p>'}
+ <h3>Recording</h3>${w.audioMeta&&w.audioMeta.auto&&w.review!=='reviewed'?'<p class="sm"><b>Auto-attached from the voice collection page.</b> Listen to it before you mark this word reviewed. Uploading another recording replaces it.</p>':''}${w.audioMeta?`<audio controls preload="none" src="/api/admin/word/${w.id}/audio?v=${w.audioMeta.v}"></audio><p class="sm">Speaker: ${esc(w.audioMeta.speaker)}${w.audioMeta.voice?' ('+esc(w.audioMeta.voice)+' voice)':''}, ${esc(w.audioMeta.at.slice(0,10))}</p>`:'<p class="sm">None yet.</p>'}
  <label>Speaker’s name</label><input type="text" data-f="speaker"><input type="file" data-f="file" accept="audio/*,.m4a,.mp3,.wav,.ogg,.opus,.webm">
  <label><input type="checkbox" data-f="consent"> The speaker agreed to this recording being used in Igbins</label><button class="alt" data-a="up">Upload recording</button>
  <h3>Review</h3><label>Your name (reviewer)</label><input type="text" data-f="reviewer" value="${esc(w.reviewer)}">

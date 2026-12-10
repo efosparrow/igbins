@@ -106,3 +106,6 @@ By default library words, including the new numbers 1-100, reach the games strai
 - **Voice collection page:** it now says exactly what is wrong (not https, inside another app's browser, permission denied, no microphone, word list not loaded, invite code missing on the server). `VOICE_CODE` must be set as a Railway variable. Tap Record again to stop early (6 s maximum).
 - **Admin uploads:** up to 8 MB, errors shown as a pop-up, `.m4a .mp3 .wav .ogg .opus .webm` accepted.
 - Bumped `CACHE` to `igbins-v25`.
+
+## Voice collection: automatic attach
+When someone records on `/record.html`, the file is always kept in the `voices` folder. In addition, if the word has **no recording yet** and the speaker said they are an **adult**, the first recording is also attached to that word automatically. The word stays **pending**, so children cannot hear it until an admin listens and marks it reviewed (the word card shows "Auto-attached from the voice collection page"). A word that already has a recording is never replaced, and a child's recording is never attached automatically.

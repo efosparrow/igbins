@@ -1,0 +1,206 @@
+{
+  "source": "Agheyisi, Rebecca N. An Edo-English Dictionary (1986), printed pages xii-xiv (PDF pages 18-20).",
+  "language_label": "Edo (Bini)",
+  "oral_vowels": [
+    {
+      "grapheme": "a",
+      "example": "ada",
+      "english_gloss": "sceptre"
+    },
+    {
+      "grapheme": "e",
+      "example": "ebe",
+      "english_gloss": "leaf"
+    },
+    {
+      "grapheme": "ẹ",
+      "example": "ẹdẹ",
+      "english_gloss": "day"
+    },
+    {
+      "grapheme": "i",
+      "example": "iri",
+      "english_gloss": "rope"
+    },
+    {
+      "grapheme": "o",
+      "example": "okò",
+      "english_gloss": "parcel"
+    },
+    {
+      "grapheme": "ọ",
+      "example": "ọgọ",
+      "english_gloss": "bottle"
+    },
+    {
+      "grapheme": "u",
+      "example": "uguu",
+      "english_gloss": "vulture"
+    }
+  ],
+  "nasal_vowels": [
+    {
+      "grapheme": "an",
+      "example": "ọdan",
+      "english_gloss": "glue"
+    },
+    {
+      "grapheme": "ẹn",
+      "example": "ọdẹn",
+      "english_gloss": "joke"
+    },
+    {
+      "grapheme": "in",
+      "example": "ivin",
+      "english_gloss": "nut"
+    },
+    {
+      "grapheme": "ọn",
+      "example": "ẹdọn",
+      "english_gloss": "flying termite"
+    },
+    {
+      "grapheme": "un",
+      "example": "ẹdun",
+      "english_gloss": "bitter kola"
+    }
+  ],
+  "consonants": [
+    {
+      "grapheme": "b",
+      "example": "baa",
+      "english_gloss": "to shine"
+    },
+    {
+      "grapheme": "d",
+      "example": "de",
+      "english_gloss": "to buy"
+    },
+    {
+      "grapheme": "f",
+      "example": "faa",
+      "english_gloss": "to disgrace"
+    },
+    {
+      "grapheme": "g",
+      "example": "ga",
+      "english_gloss": "to serve"
+    },
+    {
+      "grapheme": "gb",
+      "example": "gba",
+      "english_gloss": "to tie"
+    },
+    {
+      "grapheme": "gh",
+      "example": "ghee",
+      "english_gloss": "to look at"
+    },
+    {
+      "grapheme": "h",
+      "example": "he",
+      "english_gloss": "to refuse"
+    },
+    {
+      "grapheme": "k",
+      "example": "kaa",
+      "english_gloss": "to carve"
+    },
+    {
+      "grapheme": "kh",
+      "example": "kho",
+      "english_gloss": "to resemble"
+    },
+    {
+      "grapheme": "kp",
+      "example": "kpaa",
+      "english_gloss": "to lift up"
+    },
+    {
+      "grapheme": "l",
+      "example": "lao",
+      "english_gloss": "to enter"
+    },
+    {
+      "grapheme": "m",
+      "example": "maa",
+      "english_gloss": "to be good"
+    },
+    {
+      "grapheme": "mw",
+      "example": "mwen",
+      "english_gloss": "my"
+    },
+    {
+      "grapheme": "n",
+      "example": "na",
+      "english_gloss": "to narrate"
+    },
+    {
+      "grapheme": "p",
+      "example": "pepe",
+      "english_gloss": "to pamper"
+    },
+    {
+      "grapheme": "r",
+      "example": "re",
+      "english_gloss": "to eat"
+    },
+    {
+      "grapheme": "rh",
+      "example": "rhie",
+      "english_gloss": "to take"
+    },
+    {
+      "grapheme": "rr",
+      "example": "rre",
+      "english_gloss": "to arrive"
+    },
+    {
+      "grapheme": "s",
+      "example": "saa",
+      "english_gloss": "to burst"
+    },
+    {
+      "grapheme": "t",
+      "example": "taa",
+      "english_gloss": "to imitate"
+    },
+    {
+      "grapheme": "v",
+      "example": "vaa",
+      "english_gloss": "to split"
+    },
+    {
+      "grapheme": "vb",
+      "example": "vbaa",
+      "english_gloss": "to meet"
+    },
+    {
+      "grapheme": "w",
+      "example": "wii",
+      "english_gloss": "to get lost"
+    },
+    {
+      "grapheme": "y",
+      "example": "yee",
+      "english_gloss": "to remember"
+    },
+    {
+      "grapheme": "z",
+      "example": "zoo",
+      "english_gloss": "to germinate"
+    }
+  ],
+  "tone_system": {
+    "high_tone": "acute accent (´) is marked where needed to distinguish otherwise ambiguous words",
+    "low_tone": "grave accent (`) is marked where needed to distinguish otherwise ambiguous words",
+    "mid_tone": "unmarked",
+    "note": "The dictionary states that tone marks form part of regular spelling for words that would otherwise remain ambiguous."
+  },
+  "pronunciation_notes": [
+    "The square-bracketed form beside each headword is the dictionary’s phonetic transcription.",
+    "The dictionary uses the 1974 Edo orthography recommendations, with mw reintroduced for the labio-dental nasal approximant.",
+    "Do not replace the book’s phonetic transcription with an invented English-style pronunciation. Have a fluent Edo/Bini speaker review it and record audio."
+  ]
+}

@@ -82,3 +82,14 @@ Cache `igbins-v12`. See `ASSETS.md` for the full list of images, their status an
 - Library words are hidden from children until a reviewer marks them reviewed; then they join the word bank used by the games.
 - Existing words (Hello, Mother, Father, One to Ten) show their dictionary note too; their spelling is not changed.
 - The dictionary itself is not copied into the app: only spellings and page numbers for checking. `igbins_dictionary_check.csv` (delivered alongside) is the full check table.
+
+## Edo/Bini library v2 (numbers, dictionary lookup, alphabet)
+Files in `library/`: `edo-numbers-1-100.json`, `edo-dictionary.json` (3,808 entries), `edo-orthography.json`. None of them is served to children.
+- **Numbers 1-100:** every number the app did not already have is added as a pending library word (`num-NN`) in `/admin` under Word library: Numbers, sorted by value. Numbers that were already there keep their spelling; where the new list spells it differently, the difference is added to the dictionary note. Each shows its dictionary check; 62 of the 100 are pattern-based and unverified. A number joins the Bini Numbers game only after a reviewer marks it reviewed.
+- **Dictionary lookup:** `/admin` has a search box (Edo or English, accents ignored) over Agheyisi 1986. It is an unproofread OCR extraction: check the printed page. Reviewers only (`/api/admin/dictionary?q=`).
+- **Alphabet and tone guide:** shown in `/admin` for reviewers (`/api/admin/orthography`). Not yet in the child Learn tab.
+- **Rights:** the dictionary is copyrighted (Ethiope, 1986). It stays server-side and reviewer-only. Get the publisher's permission before showing its text to the public or shipping it in the app.
+- Not built yet: age bands for words (the library leaves them blank until an educator assigns them), and a child-facing numbers lesson beyond the existing game.
+
+## Recording studio (in /admin)
+`/admin` has a **Recording studio: numbers** panel for phones and computers. Pick a number, choose Male or Female, enter the speaker's name, tick the consent box, record, listen, and **Save to this number**. It uploads straight to that word (the same recording slot as the per-word upload), then moves to the next number that has no recording. A new recording sends the word back to pending; children hear it only after it is reviewed. Chrome and Firefox record WebM or OGG, Safari records M4A; all are accepted and played back by the app. The studio lists every word that has a number (1-100 from the library, plus 200 and any you add; add 1000, 2000 and others with **Add words**: `Bini, English, 1000`). Each word keeps one recording, with the voice label stored beside it; two voices per word is not built yet. The microphone needs https (Railway) or localhost.

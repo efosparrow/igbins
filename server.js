@@ -12,6 +12,29 @@ const SEED = JSON.parse(fs.readFileSync(path.join(ROOT, 'content.json'), 'utf8')
 const FILE = path.join(DATA, 'store.json');
 // checked word library (admin only until each word is reviewed)
 const LIB = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'library', 'dictionary-check.json'), 'utf8')); } catch { return { words: [], notes: {} }; } })();
+const readLib = f => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'library', f), 'utf8')); } catch { return null; } };
+// reviewer-only dictionary (Agheyisi 1986, OCR). Never sent to children; searched from /admin.
+const DICT = (readLib('edo-dictionary.json') || { entries: [] }).entries;
+const ORTH = readLib('edo-orthography.json') || {};
+const fold = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+DICT.forEach(e => { e.f = fold(e.edo); e.g = fold(e.en); });
+// numbers 1-100: add the ones the app lacks (hidden until reviewed) and attach the dictionary check to the ones it has
+const NUMLIB = (readLib('edo-numbers-1-100.json') || { entries: [] }).entries;
+const NSTAT = { dictionary_confirmed: ['confirmed', 'Matches the dictionary'], dictionary_spelling_differs: ['corrected', 'Dictionary spelling differs'], pattern_differs_from_dictionary: ['corrected', 'Pattern differs from the dictionary'], not_in_dictionary_ocr: ['not_found', 'Not found in the dictionary'] };
+const NUM_IDS = ['n1', 'eva', 'eha', 'n4', 'n5', 'n6', 'n7', 'n8', 'n9', 'n10'];
+LIB.notes = LIB.notes || {};
+(function mergeNumbers() {
+  const have = {}; SEED.words.concat(SEED.bank || [], LIB.words).forEach(w => { const n = NUM_IDS.indexOf(w.id) + 1 || w.num; if (n) have[n] = w; });
+  for (const e of NUMLIB) {
+    let w = have[e.n];
+    if (!w) { w = { id: 'num-' + e.n, edo: e.edo, en: e.en[0].toUpperCase() + e.en.slice(1), icon: 'hello', review: 'pending', lib: true, audio: null, num: e.n }; LIB.words.push(w); }
+    const [status, label] = NSTAT[e.check] || ['not_found', 'Not checked'], d = DICT.find(x => x.id === e.dictId);
+    const extra = [e.status === 'pattern_based_unverified' ? 'Built from the counting pattern, not attested in the source list.' : '', e.checkNote, e.note].filter(Boolean).join(' ');
+    const old = LIB.notes[w.id];
+    if (old) { if (fold(w.edo) !== fold(e.edo)) old.note = ((old.note || '') + ` Numbers list (1-100) has: ${e.edo}. ${extra}`).trim(); continue; }
+    LIB.notes[w.id] = { status, label, agheyisi: e.dictForm || '', page: d ? d.pg : null, wikivoyage: e.edo, src: 'Numbers list (1-100)', note: extra, category: 'numbers' };
+  }
+})();
 const ALL = SEED.words.concat(SEED.bank || [], LIB.words);
 const fresh = w => ({ ...w, variety: '', source: '', reviewer: '', reviewedAt: '', audioMeta: null });
 let store;
@@ -100,6 +123,13 @@ async function adminRoute(req, res, u, seg) {
     return send(res, 200, { added, skipped });
   }
   if (seg[0] === 'words') return send(res, 200, store.words.map(w => LIB.notes[w.id] ? { ...w, dict: LIB.notes[w.id] } : w));
+  if (seg[0] === 'orthography') return send(res, 200, ORTH);
+  if (seg[0] === 'dictionary') { // reviewer lookup, max 40 hits
+    const q = fold(str(u.searchParams.get('q'), 60)).trim(); if (q.length < 2) return send(res, 200, { total: 0, entries: [] });
+    const rank = e => e.f === q ? 0 : e.f.startsWith(q) ? 1 : e.f.includes(q) ? 2 : e.g.includes(q) ? 3 : 9;
+    const hits = DICT.map(e => [rank(e), e]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || a[1].f.localeCompare(b[1].f));
+    return send(res, 200, { total: hits.length, entries: hits.slice(0, 40).map(([, e]) => ({ id: e.id, edo: e.edo, pron: e.pron, pos: e.pos, en: e.en, pg: e.pg, rv: e.rv })) });
+  }
   if (seg[0] === 'voices') return sendTar(res);
   if (seg[0] === 'log') return send(res, 200, store.log.slice(0, 100));
   if (seg[0] === 'backup') { res.writeHead(200, { 'content-type': 'application/json', 'content-disposition': 'attachment; filename="igbins-backup.json"', 'cache-control': 'no-store' }); return res.end(JSON.stringify(store, null, 1)); }
@@ -139,8 +169,9 @@ async function adminRoute(req, res, u, seg) {
     if (!ext) return send(res, 400, { error: 'not_audio' });
     if (w.audioMeta && w.audioMeta.ext !== ext) fs.rmSync(audioFile(w), { force: true });
     fs.writeFileSync(path.join(DATA, 'audio', w.id + '.' + ext), buf);
-    w.audioMeta = { ext, speaker, consent: true, at: new Date().toISOString(), v: Date.now() };
-    reset('new recording'); addLog('admin', 'recording added', w.id, `speaker: ${speaker}, consent confirmed`); save();
+    const voice = ['male', 'female'].includes(u.searchParams.get('voice')) ? u.searchParams.get('voice') : '';
+    w.audioMeta = { ext, speaker, voice, consent: true, at: new Date().toISOString(), v: Date.now() };
+    reset('new recording'); addLog('admin', 'recording added', w.id, `speaker: ${speaker}${voice ? ' (' + voice + ')' : ''}, consent confirmed`); save();
     return send(res, 200, w);
   }
   return send(res, 404, { error: 'not_found' });

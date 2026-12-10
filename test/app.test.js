@@ -90,6 +90,26 @@ test('word library: in admin with dictionary notes; hidden from children until r
   assert.equal((await call('/api/admin/word/' + id + '/review', J('POST', { status: 'reviewed', reviewer: 'Ada Test' }))).status, 200);
   assert.ok((await pubIds()).includes(id));
 });
+test('library v2: numbers 1-100 are in admin, hidden from children; dictionary search is reviewers only', async () => {
+  const words = await (await call('/api/admin/words')).json(), n = w => w.num || ['n1', 'eva', 'eha', 'n4', 'n5', 'n6', 'n7', 'n8', 'n9', 'n10'].indexOf(w.id) + 1;
+  const got = new Set(words.filter(n).map(n));
+  for (let i = 1; i <= 100; i++) assert.ok(got.has(i), 'number ' + i + ' missing');
+  assert.ok(words.filter(w => w.id.startsWith('num-')).every(w => w.lib && w.dict && w.dict.category === 'numbers'));
+  const pub = await (await call('/content.json')).json();
+  assert.ok(!pub.bank.some(w => w.id.startsWith('num-')), 'unreviewed numbers must stay hidden');
+  const r = await (await call('/api/admin/dictionary?q=eva')).json();
+  assert.ok(r.total > 0 && r.entries.length <= 40 && r.entries[0].pg);
+  assert.ok((await call('/api/admin/orthography').then(x => x.json())).oral_vowels.length === 7);
+  assert.equal((await fetch(base + '/api/admin/dictionary?q=eva')).status, 401);
+  assert.notEqual((await fetch(base + '/library/edo-dictionary.json')).status, 200, 'dictionary file must not be public');
+});
+test('recording studio: voice label is stored with the recording', async () => {
+  assert.equal((await call('/api/admin/word/iye/audio?speaker=Ada&consent=1&voice=female', mp3())).status, 200);
+  assert.equal((await call('/api/admin/word/eva/audio?speaker=Ada&consent=1&voice=robot', mp3())).status, 200);
+  const ws = await (await call('/api/admin/words')).json();
+  assert.equal(ws.find(w => w.id === 'iye').audioMeta.voice, 'female');
+  assert.equal(ws.find(w => w.id === 'eva').audioMeta.voice, '', 'unknown voice values are ignored');
+});
 test('five wrong passwords lock the login', async () => {
   cookie = '';
   for (let i = 0; i < 5; i++) assert.equal((await call('/api/admin/login', J('POST', { password: 'x' }))).status, 401);

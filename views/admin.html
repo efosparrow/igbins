@@ -27,11 +27,45 @@ function groups(all){const words=all.filter(w=>!w.lib),lib=all.filter(w=>w.lib);
  ['g-num','Bini Numbers (Two and Three are also in the drum mission)',words.filter(w=>w.num||NUMS.includes(w.id))],
  ['g-drum','Missing Royal Drum, Word Catch and Bini Words',words.filter(w=>DRUM.includes(w.id))],
  ['g-word','Bini Words only',words.filter(w=>!w.num&&!NUMS.includes(w.id)&&!DRUM.includes(w.id))],
- ...Object.keys(CAT).map(c=>['g-lib-'+c,'Word library: '+CAT[c]+' (hidden from children until reviewed)',lib.filter(w=>w.dict&&w.dict.category===c)]).filter(g=>g[2].length)]}
-const dictBox=d=>!d?'':`<div class="dict"><b>Dictionary check:</b> <span class="st ${DST[d.status]}">${esc(d.label)}</span><br>Agheyisi 1986: ${d.agheyisi?'<b>'+esc(d.agheyisi)+'</b>':'—'}${d.page?', p. '+esc(d.page):''} · Wikivoyage had: ${esc(d.wikivoyage)||'—'}${d.note?'<br><span class="sm">'+esc(d.note)+'</span>':''}</div>`;
+ ...Object.keys(CAT).map(c=>['g-lib-'+c,'Word library: '+CAT[c]+' (hidden from children until reviewed)',lib.filter(w=>w.dict&&w.dict.category===c).sort((a,b)=>c==='numbers'?(a.num||0)-(b.num||0):0)]).filter(g=>g[2].length)]}
+const dictBox=d=>!d?'':`<div class="dict"><b>Dictionary check:</b> <span class="st ${DST[d.status]}">${esc(d.label)}</span><br>Agheyisi 1986: ${d.agheyisi?'<b>'+esc(d.agheyisi)+'</b>':'—'}${d.page?', p. '+esc(d.page):''} · ${esc(d.src||'Wikivoyage')} had: ${esc(d.wikivoyage)||'—'}${d.note?'<br><span class="sm">'+esc(d.note)+'</span>':''}</div>`;
+const orthBox=o=>!o||!o.oral_vowels?'<p class="sm">Not available.</p>':['oral_vowels','Oral vowels','nasal_vowels','Nasal vowels','consonants','Consonants'].reduce((h,x,i,a)=>i%2?h:h+'<h3>'+a[i+1]+'</h3><p>'+o[x].map(g=>'<b>'+esc(g.grapheme)+'</b> '+esc(g.example)+' ('+esc(g.english_gloss)+')').join(' · ')+'</p>','')+'<h3>Tone</h3><p class="sm">High: '+esc(o.tone_system.high_tone)+'<br>Low: '+esc(o.tone_system.low_tone)+'<br>Mid: '+esc(o.tone_system.mid_tone)+'<br>'+esc(o.tone_system.note)+'</p><p class="sm">Source: '+esc(o.source)+'</p>';
+const dictRow=e=>'<div class="dict"><b>'+esc(e.edo)+'</b> ['+esc(e.pron)+'] <i>'+esc(e.pos)+'</i> — '+esc(e.en)+'<br><span class="sm">p. '+esc(e.pg)+' · '+esc(e.id)+(e.rv==='needs_human_verification'?'':' · check this entry')+'</span></div>';
+const ST={id:'',voice:'male',speaker:'',consent:false,blob:null,rec:null,parts:[],advance:false,msg:''};
+const numOf=w=>w.num||NUMS.indexOf(w.id)+1||0;
+function studioBox(words){
+ const list=words.filter(numOf).sort((a,b)=>numOf(a)-numOf(b));
+ if(!list.length)return '<details class="card"><summary><b>Recording studio</b></summary><p class="sm">No number words yet.</p></details>';
+ if(!ST.id||!list.some(w=>w.id===ST.id))ST.id=(list.find(w=>!w.audioMeta)||list[0]).id;
+ if(ST.advance){ST.advance=false;const i=list.findIndex(w=>w.id===ST.id),nx=list.slice(i+1).concat(list.slice(0,i+1)).find(w=>!w.audioMeta);if(nx)ST.id=nx.id}
+ const w=list.find(x=>x.id===ST.id),done=list.filter(x=>x.audioMeta).length;
+ return `<details class="card" data-k="studio"${OPEN.has('studio')?' open':''}><summary><b>Recording studio: numbers (${done} of ${list.length} recorded)</b></summary>
+ <p class="sm">Record on this phone or computer; it goes straight to the word. A new recording sends the word back to pending, and children hear it only after review. The microphone needs https (or localhost).</p>
+ <label for="stnum">Number</label><select id="stnum">${list.map(x=>`<option value="${x.id}"${x.id===ST.id?' selected':''}>${numOf(x)} · ${esc(x.edo)}${x.audioMeta?' ✔':''}</option>`).join('')}</select>
+ <div class="dict" style="text-align:center"><b style="font-size:2em">${numOf(w)}</b><br><b>${esc(w.edo)}</b>${w.review==='reviewed'?'':'<br><span class="sm">spelling not reviewed yet: check it before recording</span>'}</div>
+ <label for="stvoice">Voice</label><select id="stvoice"><option value="male"${ST.voice==='male'?' selected':''}>Male</option><option value="female"${ST.voice==='female'?' selected':''}>Female</option></select>
+ <label for="stspk">Speaker’s name</label><input id="stspk" type="text" value="${esc(ST.speaker)}">
+ <label><input id="stcons" type="checkbox"${ST.consent?' checked':''}> The speaker agreed to this recording being used in Igbins</label>
+ <button data-a="strec" id="strec">🎙 Start recording</button><button class="alt" data-a="ststop" id="ststop" disabled>Stop</button>
+ <audio id="stplay" controls hidden></audio>
+ <button data-a="stup" id="stup" disabled>Save to this number</button>
+ ${w.audioMeta?`<p class="sm">Already recorded: ${esc(w.audioMeta.speaker)}${w.audioMeta.voice?' ('+esc(w.audioMeta.voice)+')':''}. Saving again replaces it.</p><audio controls preload="none" src="/api/admin/word/${w.id}/audio?v=${w.audioMeta.v}"></audio>`:''}
+ <p class="msg" id="stmsg" role="status">${esc(ST.msg)}</p></details>`}
+async function stRec(){
+ try{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder)throw new Error('This browser cannot record here. Use Chrome, Edge, Firefox or Safari over https.');
+  const s=await navigator.mediaDevices.getUserMedia({audio:true}),m=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported(t));
+  ST.rec=m?new MediaRecorder(s,{mimeType:m}):new MediaRecorder(s);ST.parts=[];ST.blob=null;
+  ST.rec.ondataavailable=e=>{if(e.data.size)ST.parts.push(e.data)};
+  ST.rec.onstop=()=>{s.getTracks().forEach(t=>t.stop());ST.blob=new Blob(ST.parts,{type:ST.rec.mimeType||'audio/webm'});
+   const p=document.getElementById('stplay');if(p){p.src=URL.createObjectURL(ST.blob);p.hidden=false}
+   const u=document.getElementById('stup');if(u)u.disabled=false;say('stmsg','Listen to it, then save. Record again to replace it.')};
+  ST.rec.start();document.getElementById('strec').disabled=true;document.getElementById('ststop').disabled=false;say('stmsg','Recording…');
+ }catch(x){say('stmsg','Microphone: '+x.message)}
+}
 document.addEventListener('toggle',e=>{const k=e.target.dataset.k;if(k)e.target.open?OPEN.add(k):OPEN.delete(k)},true);
 async function main(){
- const [me,words,log,ref]=await Promise.all([api('me'),api('words'),api('log'),api('ref')]);
+ const [me,words,log,ref,orth]=await Promise.all([api('me'),api('words'),api('log'),api('ref'),api('orthography')]);
  app.innerHTML=`<h1>Igbins review</h1><button class="alt" data-a="out">Sign out</button> <a href="/api/admin/backup">Download backup</a> · <a href="/api/admin/voices">Download voice recordings</a> · <a href="/record.html" target="_blank">Voice collection page</a>
  ${me.persistent?'':'<div class="warn"><b>No permanent storage.</b> Attach a Railway volume, or reviews and recordings vanish on the next deploy.</div>'}
  <p class="sm">A word shows as “reviewed” to children only after a fluent speaker has checked the spelling and tone marks. Changing the spelling, English or recording sends it back to pending. Recordings stay hidden until the word is reviewed.</p>
@@ -44,17 +78,26 @@ async function main(){
  <label>Edo variety / community</label><input type="text" data-f="variety" value="${esc(w.variety)}">
  <label>Source (book, speaker, dictionary)</label><input type="text" data-f="source" value="${esc(w.source)}">
  <button data-a="save">Save</button>
- <h3>Recording</h3>${w.audioMeta?`<audio controls preload="none" src="/api/admin/word/${w.id}/audio?v=${w.audioMeta.v}"></audio><p class="sm">Speaker: ${esc(w.audioMeta.speaker)}, ${esc(w.audioMeta.at.slice(0,10))}</p>`:'<p class="sm">None yet.</p>'}
+ <h3>Recording</h3>${w.audioMeta?`<audio controls preload="none" src="/api/admin/word/${w.id}/audio?v=${w.audioMeta.v}"></audio><p class="sm">Speaker: ${esc(w.audioMeta.speaker)}${w.audioMeta.voice?' ('+esc(w.audioMeta.voice)+' voice)':''}, ${esc(w.audioMeta.at.slice(0,10))}</p>`:'<p class="sm">None yet.</p>'}
  <label>Speaker’s name</label><input type="text" data-f="speaker"><input type="file" data-f="file" accept="audio/*">
  <label><input type="checkbox" data-f="consent"> The speaker agreed to this recording being used in Igbins</label><button class="alt" data-a="up">Upload recording</button>
  <h3>Review</h3><label>Your name (reviewer)</label><input type="text" data-f="reviewer" value="${esc(w.reviewer)}">
  <button data-a="rev">Mark reviewed</button><button class="alt" data-a="pen">Mark pending</button><p class="msg" role="status"></p></details>`).join('')}</details>`).join('')}
+ ${studioBox(words)}
+ <details class="card"><summary><b>Edo dictionary lookup (for checking only)</b></summary><p class="sm">Agheyisi, <i>An Edo-English Dictionary</i> (1986), read by scanner (OCR). It is <b>not proofread</b>: special letters and tone marks can be wrong, so check the printed page. Reviewers only; children never see it. Do not share it outside the team without the publisher’s permission.</p><input id="dq" type="search" placeholder="Edo word or English word" style="width:100%"><button data-a="dict">Search</button><div id="dres" aria-live="polite"></div></details>
+ <details class="card"><summary><b>Edo alphabet and tone guide</b></summary>${orthBox(orth)}</details>
  <details class="card"><summary><b>Reference art (${ref.length})</b></summary><p class="sm">AI-generated concept art, kept for reference only. It is not approved, its licence is unknown and several cultural details are flagged. Tap a picture to open it full size.</p><div class="rg">${ref.map(r=>`<figure><a href="/api/admin/ref/${esc(r.file)}" target="_blank" rel="noopener"><img loading="lazy" alt="${esc(r.title)}" src="/api/admin/ref/${esc(r.file)}"></a><figcaption class="sm"><b>${esc(r.n)}. ${esc(r.title)}</b><br>${esc(r.style)}${r.group?' · '+esc(r.group):''}<br>${esc(r.note)}</figcaption></figure>`).join('')}</div></details>
  <details class="card"><summary><b>Change log</b></summary><table><tr><th>When</th><th>Who</th><th>What</th></tr>${log.map(l=>`<tr><td>${esc(l.t.slice(0,16).replace('T',' '))}</td><td>${esc(l.who)}</td><td>${esc(l.action)} ${esc(l.id)} ${esc(l.detail)}</td></tr>`).join('')}</table></details>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(a==='login'){try{await api('login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:document.getElementById('pw').value})});main()}catch(x){say('m',x.message)}return}
  if(a==='out'){await api('logout',{method:'POST'});login();return}
  if(a==='openall'||a==='closeall'){document.querySelectorAll('.grp').forEach(d=>d.open=a==='openall');if(a==='closeall')document.querySelectorAll('details').forEach(d=>d.open=false);return}
+ if(a==='strec'){stRec();return}
+ if(a==='ststop'){if(ST.rec&&ST.rec.state!=='inactive'){ST.rec.stop();b.disabled=true;document.getElementById('strec').disabled=false}return}
+ if(a==='stup'){if(!ST.blob)return;b.disabled=true;say('stmsg','Saving…');
+  try{await api('word/'+ST.id+'/audio?speaker='+encodeURIComponent(ST.speaker)+'&voice='+ST.voice+'&consent='+(ST.consent?1:0),{method:'PUT',headers:{'content-type':'application/octet-stream'},body:ST.blob});
+   ST.blob=null;ST.advance=true;ST.msg='Saved. Next number is ready.';await main()}catch(x){b.disabled=false;if(x.message!=='auth')say('stmsg',x.message)}return}
+ if(a==='dict'){const q=document.getElementById('dq').value;try{const r=await api('dictionary?q='+encodeURIComponent(q));document.getElementById('dres').innerHTML=r.entries.length?'<p class="sm">'+r.total+' found'+(r.total>40?', showing 40':'')+'</p>'+r.entries.map(dictRow).join(''):'<p class="sm">Nothing found (type at least 2 letters).</p>'}catch(x){say('dres',x.message)}return}
  if(a==='add'){try{const r=await api('words',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:document.getElementById('bulk').value})});await main();alert(r.added+' added, '+r.skipped+' skipped')}catch(x){say('am',x.message)}return}
  const c=b.closest('.card'),id=c.dataset.id,f=k=>c.querySelector('[data-f='+k+']'),msg=c.querySelector('.msg'),J={'content-type':'application/json'};
  try{
@@ -65,5 +108,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
    await api('word/'+id+'/audio?speaker='+encodeURIComponent(f('speaker').value)+'&consent='+(f('consent').checked?1:0),{method:'PUT',headers:{'content-type':'application/octet-stream'},body:file})}
   await main();
  }catch(x){if(x.message!=='auth')msg.textContent=x.message}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='stnum'){ST.id=t.value;ST.blob=null;ST.msg='';main()}
+ else if(t.id==='stvoice')ST.voice=t.value;else if(t.id==='stspk')ST.speaker=t.value;else if(t.id==='stcons')ST.consent=t.checked});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='dq')document.querySelector('[data-a=dict]').click()});
 api('me').then(main).catch(()=>login());
 </script></body></html>

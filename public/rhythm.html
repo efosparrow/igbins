@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><title>Igbins: Rhythm Lock</title>
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html,body{margin:0;height:100%;overflow:hidden;background:#2b160c}canvas{width:100%;height:100%;display:block;touch-action:none;user-select:none}
+nav{position:fixed;left:8px;top:calc(8px + env(safe-area-inset-top,0px));display:flex;gap:8px}nav a,nav button{width:48px;height:48px;border:0;padding:0;display:grid;place-items:center;border-radius:50%;background:#3a1a08cc;text-decoration:none;font-size:24px}</style></head>
+<body><canvas id="c"></canvas><nav><a href="/" aria-label="Home">🏠</a><button id="mute" aria-label="Sound on or off">🔊</button></nav>
+<script>
+const get=k=>{try{return localStorage.getItem('igbins:'+k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem('igbins:'+k,v)}catch(e){}},json=(k,d)=>{try{return JSON.parse(get(k))||d}catch(e){return d}};
+const ST=json('set',{}),big=get('level')==='explorer',c=document.getElementById('c'),x=c.getContext('2d');
+let mute=ST.snd===false,ac,W,H,state='start',T=0,round=0,seq=[],at=0,clock=0,hit=[0,0,0],bits=[],cheer=0,cfg={roundsJ:4,roundsE:6,lenJ:3,lenE:4,gap:600};
+const img=s=>{const i=new Image();i.src=s;return i},hero=img('/img/characters/explorer.webp'),bg=img('/img/brand/village.webp'),drum=img('/img/rewards/drum-collectible.webp');
+fetch('/content.json').then(r=>r.json()).then(d=>Object.assign(cfg,(d.gcfg||{}).drum)).catch(()=>{});
+const track=ev=>{try{fetch('/api/play',{method:'POST',keepalive:true,body:JSON.stringify({g:'drum',ev,lv:big?'explorer':'junior'})}).catch(()=>{})}catch(e){}};
+function size(){const d=Math.min(devicePixelRatio||1,2);W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}addEventListener('resize',size);size();
+function tone(f,end,dur,vol){if(!ac||mute)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur)}
+function say(s){if(mute)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.rate=.9;u.pitch=1.2;speechSynthesis.speak(u)}catch(e){}}
+const COL=['#ff5d73','#ffc93c','#2fc4a8'],pos=i=>({X:W*(.18+i*.32),Y:H*(i===1?.82:.74)}),R=()=>Math.min(W*.15,H*.13,110);
+function burst(X,Y,col,n){for(let i=0;i<n;i++){const a=Math.random()*6.3,s=80+Math.random()*240;bits.push({x:X,y:Y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-130,life:.8,col:i%3?col:'#fff'})}}
+function beat(i){hit[i]=1;tone([220,170,130][i],50,.3,.6);const p=pos(i);burst(p.X,p.Y-R(),COL[i],8)}
+function listen(wait){state='listen';at=0;clock=-(wait||1)}
+function newRound(){const n=(big?cfg.lenE:cfg.lenJ)+round;while(seq.length<n)seq.push(Math.random()*3|0);listen(1.2)}
+function win(){state='win';clock=0;say('You did it! Well done!');track('done');put('pts',(+get('pts')||0)+40);const b=json('badges',[]);if(!b.includes('beat')){b.push('beat');put('badges',JSON.stringify(b))}const h=json('rh',[]);h.unshift({t:'Beat Keeper',p:40,ts:Date.now()});put('rh',JSON.stringify(h.slice(0,30)))}
+function tap(i){if(state==='start'){state='wait';round=0;seq=[];say('Listen, then play it back!');newRound();return}
+if(state==='win'){if(clock>1.5)state='start';return}
+if(state!=='play'||i<0)return;beat(i);
+if(i!==seq[at]){say('Nearly! Listen again.');listen(1.6);return}
+if(++at===seq.length){round++;cheer=1;burst(W/2,H*.35,'#ffc93c',40);if(round>=(big?cfg.roundsE:cfg.roundsJ))win();else{say('Great!');state='wait';newRound()}}}
+c.onpointerdown=e=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(_){}
+const r=c.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top;
+tap([0,1,2].findIndex(i=>{const p=pos(i);return Math.abs(X-p.X)<W*.16&&Math.abs(Y-p.Y+R()*.3)<R()*1.5}))};
+addEventListener('keydown',e=>{const i='123'.indexOf(e.key);if(i>=0)tap(i)});
+function frame(dt){T+=dt;clock+=dt;cheer=Math.max(0,cheer-dt);
+if(state==='listen'&&clock>=0){if(at<seq.length){beat(seq[at++]);clock=-cfg.gap/1000}else{state='play';at=0}}
+x.fillStyle='#8fd0f0';x.fillRect(0,0,W,H);if(bg.complete){const s=Math.max(W/bg.width,H/bg.height)||1;x.drawImage(bg,(W-bg.width*s)/2,(H-bg.height*s)/2,bg.width*s,bg.height*s)}
+if(state==='play'){x.fillStyle='#0002';x.fillRect(0,0,W,H)}
+const r=R();
+if(hero.complete){const h=H*.36,w=h*hero.width/hero.height,j=cheer?Math.abs(Math.sin(T*13))*35:Math.max(...hit)*14;x.save();x.translate(W/2,H*.6-j);x.rotate((hit[0]-hit[2])*.18);x.drawImage(hero,-w/2,-h,w,h);x.restore()}
+for(let i=0;i<3;i++){const p=pos(i),s=hit[i];hit[i]=Math.max(0,s-dt*4);
+ x.fillStyle=COL[i];x.globalAlpha=.45+s*.55;x.beginPath();x.ellipse(p.X,p.Y+r*.95,r*(1+s*.35),r*.35,0,0,7);x.fill();x.globalAlpha=state==='listen'&&!s?.65:1;
+ if(drum.complete){const h=r*2.2*(1-s*.12),w=r*2.2*drum.width/drum.height*(1+s*.14);x.drawImage(drum,p.X-w/2,p.Y+r*1.05-h,w,h)}x.globalAlpha=1;
+ if(state==='play'&&!big&&seq[at]===i){x.font=r*.7+'px system-ui';x.textAlign='center';x.fillText('👇',p.X,p.Y-r*1.3+Math.sin(T*7)*8)}}
+x.textAlign='center';x.textBaseline='middle';
+if(state==='start'||state==='win'){x.fillStyle='#fff';x.beginPath();x.arc(W/2,H*.16,r*(1+Math.sin(T*4)*.07),0,7);x.fill();x.font=r+'px system-ui';x.fillText(state==='win'?'🏆':'▶️',W/2,H*.165);if(state==='win'&&Math.random()<.2)burst(Math.random()*W,Math.random()*H*.4,COL[Math.random()*3|0],14)}
+else{x.font='56px system-ui';x.fillText(state==='play'?'🥁':'👂',W/2,H*.13);const n=big?cfg.roundsE:cfg.roundsJ;x.font=Math.min(32,(W-40)/n)+'px system-ui';for(let i=0;i<n;i++){x.fillStyle=i<round?'#ffc93c':'#3a1a0888';x.fillText('★',W/2+(i-(n-1)/2)*Math.min(36,(W-40)/n),H*.22)}}
+for(const p of bits){p.life-=dt;p.vy+=500*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;x.fillStyle=p.col;x.beginPath();x.arc(p.x,p.y,Math.max(0,p.life*9),0,7);x.fill()}bits=bits.filter(p=>p.life>0)}
+const mb=document.getElementById('mute'),icon=()=>mb.textContent=mute?'🔇':'🔊';icon();mb.onclick=()=>{mute=!mute;icon();if(mute)try{speechSynthesis.cancel()}catch(e){}};
+let prev=0;requestAnimationFrame(function loop(t){const dt=Math.min(.05,(t-prev)/1000||0);prev=t;frame(dt);requestAnimationFrame(loop)});
+</script></body></html>

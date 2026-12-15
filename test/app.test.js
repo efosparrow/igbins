@@ -176,3 +176,15 @@ test('art: every /img, icon and splash file the app and service worker use exist
     assert.match(r.headers.get('content-type'), /^image\//, f);
   }
 });
+
+test('playable mission: script is served, cached offline, and the story still has its three clues and number words', async () => {
+  const r = await call('/mission-play.js');
+  assert.equal(r.status, 200);
+  assert.match(r.headers.get('content-type'), /javascript/);
+  assert.match(await r.text(), /Sneak & Follow/);
+  assert.match(fs.readFileSync(path.join(__dirname, '../public/sw.js'), 'utf8'), /\/mission-play\.js/);
+  assert.match(fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8'), /<script src="\/mission-play\.js"><\/script>/);
+  const c = await (await call('/content.json')).json(), ids = [...c.words, ...(c.bank || [])].map(w => w.id);
+  ['koyo', 'iye', 'erha', 'eva', 'eha'].forEach(i => assert.ok(ids.includes(i), 'word ' + i));
+  assert.deepEqual(c.story.clues.map(x => x.id), ['c1', 'c2', 'c3']);
+});

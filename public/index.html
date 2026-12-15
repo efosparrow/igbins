@@ -258,8 +258,8 @@ const ART = {
 const icon = k => (ART[k] || (() => ''))();
 const BC = ['#22d3ee', '#2ee66b', '#ffd23f', '#ff9f2e', '#ff4fa3', '#a66bff'];
 const PADC = ['#ff4fa3', '#22d3ee', '#2ee66b'];
-const FLOW = { junior: ['welcome','explore','listen','play','drum','discover','keeper','reward'],
-               explorer: ['welcome','explore','listen','play','solve','drum','discover','keeper','reward'] };
+const FLOW = { junior: ['welcome','trail','fix','finale','discover','keeper','reward'],
+               explorer: ['welcome','trail','fix','finale','discover','keeper','reward'] };
 let C, S = { level: store.get('level'), step: 'home', seen: [], qs: [], qi: 0, res: null, ans: null, ki: 0 };
 const keeperCards = () => C.story.keeper.cards.filter(c => c.for === 'all' || S.level === 'explorer');
 const KIND = { history: 'History', oral: 'Told in stories', fiction: 'Made up for this game', think: 'Think about it' };
@@ -286,7 +286,7 @@ const GAMES = [
   { id: 'binum', t: 'Bini Numbers', d: 'Hear, choose and say numbers.', sc: 8, img: '/img/games/speak-edo-cover.webp', cat: 'Words', diff: 1, age: 'Ages 3–15', badge: 'bini', how: 'Listen and choose, pick the Bini word, then say it before the countdown ends. Pass the stage to open bigger numbers.' },
   { id: 'biword', t: 'Bini Words', d: 'Hear, choose and say everyday words.', sc: 8, img: '/img/games/speak-edo-cover.webp', cat: 'Words', diff: 1, age: 'Ages 3–15', badge: 'bini', how: 'Listen and choose, pick the Bini word, then say it yourself. Pass the stage to open the next one.' },
   { id: 'market', t: 'The Great Edo Market', d: 'Catch falling food in your basket. Count and add as you play!', sc: 4, img: '/img/games/edo-market-cover.webp', cat: 'Math', diff: 1, age: 'Ages 3–15', badge: 'market', how: 'Drag your basket, or use the arrow keys. Juniors catch what is shown. Explorers reach the coin number exactly. Three hearts per stage.' },
-  { id: 'mission', t: 'The Missing Royal Drum', d: 'A mission with clues, Edo words and a rhythm lock.', sc: 6, img: '/img/games/missing-royal-drum-cover.webp', cat: 'Adventure', diff: 1, age: 'Ages 3–15', badge: 'drum', how: 'Search the exhibition hall for three clues, learn Edo words, catch the matching word bubbles, open the rhythm lock and meet the Storykeeper. Pause any time; the mission saves at every step.' },
+  { id: 'mission', t: 'The Missing Royal Drum', d: 'Sneak through the palace, fix the workshop and play the royal drum.', sc: 6, img: '/img/games/missing-royal-drum-cover.webp', cat: 'Adventure', diff: 1, age: 'Ages 3–15', badge: 'drum', how: 'Steer Igbin along the glowing footprints and greet Iye and Érhá. Rub the dust off the note, rebuild the drum stand and pack the right number of drumsticks. Then play the royal drum with the Trickster and meet the Storykeeper. Pause any time; the mission saves at every step.' },
   { id: 'catch', t: 'Word Catch', d: 'Catch the bubble that matches the Edo word.', sc: 8, cat: 'Words', diff: 1, age: 'Ages 3–15', badge: 'catch', how: 'Tap the bubble that matches the Edo word before it floats away. Do not run out of lives.' },
   { id: 'drum', t: 'Rhythm Lock', d: 'Copy the drum beat to open the door.', sc: 2, cat: 'Music', diff: 2, age: 'Ages 3–15', badge: 'beat', how: 'Listen to Igbin’s drum beat, then tap the pads in the same order. Each round adds a beat.' }
 ];
@@ -366,6 +366,7 @@ function go(step){
   else if (FLOW[S.level] && flow().includes(step) && !S.solo) jset('save', { level: S.level, step });
   render(); app.focus(); window.scrollTo(0, 0);
   if (step === 'play') startCatch(); if (step === 'drum') drumReset();
+  if (window.MP) MP.on(step);
 }
 
 // The Great Edo Market: catch falling goods in your basket. Endless stages.
@@ -746,7 +747,7 @@ const view = {
 
 let G = null, D = null, TIM = [];
 const later = (fn, ms) => TIM.push(setTimeout(fn, ms));
-function stopGame(){ if (G) cancelAnimationFrame(G.raf); G = null; D = null; TIM.forEach(clearTimeout); TIM = []; }
+function stopGame(){ if (window.MP) MP.stop(); if (G) cancelAnimationFrame(G.raf); G = null; D = null; TIM.forEach(clearTimeout); TIM = []; }
 
 // Game 1: catch the bubble that matches the Edo word
 function startCatch(){
@@ -847,7 +848,7 @@ function resumeGame(){
   else if (G && G.won) next();
   else if (D) { if (D.round >= (S.level === 'junior' ? 3 : 4)) next(); else drumPlay(); }
 }
-function gameHold(){ if (S.step === 'play' || S.step === 'drum') pauseGame(); }
+function gameHold(){ if (['play', 'drum', 'trail', 'finale'].includes(S.step)) pauseGame(); }
 function pauseDlg(){
   overlay(`<h2>Paused</h2><button class="btn" data-act="resume">Resume</button><button class="btn alt" data-act="restart">Restart</button><button class="btn alt" data-act="tog" data-v="snd">Sound: ${ST.snd ? 'On' : 'Off'}</button><button class="btn alt" data-act="quit">${S.solo ? 'Quit' : 'Quit and save'}</button>`);
 }
@@ -881,7 +882,7 @@ const acts = {
   tut(v){ if (v === 'end' || +v >= TUT.length) { closeOv(); store.set('tut', '1'); } else tutDlg(+v); },
   obj(){ gameHold(); overlay(`<h2>Objectives</h2><p>${OBJ[S.step] || ''}</p><button class="btn" data-act="hclose">Close</button>`); },
   hint(){ gameHold(); overlay(`<h2>Hint</h2><p>${HINT[S.step] || ''}</p><button class="btn" data-act="hclose">Close</button>`); },
-  hclose(){ if (S.step === 'play' || S.step === 'drum') resumeGame(); else closeOv(); },
+  hclose(){ if (['play', 'drum', 'trail', 'finale'].includes(S.step)) resumeGame(); else closeOv(); },
 
   cont(){ const sv = jget('save', null); if (!sv || !sv.step) return; S.level = sv.level; store.set('level', sv.level); go(sv.step); },
   pause(){ pauseGame(); pauseDlg(); },
@@ -971,6 +972,7 @@ fetch('/content.json').then(r => r.json()).then(j => { C = j; applyGcfg(); S.ste
   .catch(() => { app.textContent = 'Could not load. Please check your connection and try again.'; hideSplash(); });
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 </script>
+<script src="/mission-play.js"></script>
 
 </body>
 </html>

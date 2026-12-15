@@ -51,6 +51,7 @@ if (missing.length) { store.words.push(...missing.map(fresh)); save(); }
 // ---- game settings (admin can change every game) and anonymous play counters ----
 const P = (k, label, def, min, max, help) => ({ k, label, def, min, max, help });
 const GAME_SCHEMA = {
+  run: { name: 'Drum Run', params: [] },
   binum: { name: 'Bini Numbers', params: [P('start', 'Numbers in stage 1 (1 up to this)', 10, 3, 200, 'Stage 1 asks numbers from 1 up to this value.'), P('step', 'Add this many numbers each stage', 10, 0, 100, 'Stage 2 reaches start + step, and so on, until every number is in.'), P('questions', 'Questions per stage', 8, 3, 20), P('pass', 'Right answers needed to pass', 6, 1, 20), P('choices', 'Answer choices on screen', 3, 2, 4), P('allFrom', 'From this stage use every number (0 = never)', 0, 0, 50)] },
   biword: { name: 'Bini Words', params: [P('questions', 'Questions per stage', 8, 3, 20), P('pass', 'Right answers needed to pass', 6, 1, 20), P('choices', 'Answer choices on screen', 3, 2, 4)] },
   market: { name: 'The Great Edo Market', params: [P('goalJ', 'Junior: items to catch, stage 1', 6, 2, 30), P('goalStepJ', 'Junior: extra items each stage', 2, 0, 10), P('goalE', 'Explorer: coin target, stage 1', 14, 5, 60), P('goalStepE', 'Explorer: extra coins each stage', 5, 0, 20), P('hearts', 'Hearts (mistakes allowed)', 3, 1, 9), P('speed', 'Fall speed (pixels per second)', 110, 40, 400), P('speedStep', 'Faster each stage by', 12, 0, 60), P('spawn', 'Seconds between falling items', 1, .3, 3), P('wanted', 'Junior: how often a needed item falls (%)', 50, 20, 100), P('timeE', 'Explorer: time limit in seconds (0 = none)', 75, 0, 300)] },
@@ -64,7 +65,7 @@ store.gorder = Array.isArray(store.gorder) ? store.gorder : [];
 store.plays = store.plays && typeof store.plays === 'object' ? store.plays : {};
 const gcfgFor = id => { const o = store.gcfg[id] || {}, v = { ...gdef(id) }; for (const k of Object.keys(v)) if (typeof o[k] === 'number') v[k] = o[k]; return { ...v, off: !!o.off, t: o.t || '', d: o.d || '' }; };
 const gcfgPublic = () => Object.fromEntries(Object.keys(GAME_SCHEMA).map(id => [id, gcfgFor(id)]));
-const GAME_IDS = ['binum', 'biword', 'market', 'mission', 'catch', 'drum'];
+const GAME_IDS = ['run', 'binum', 'biword', 'market', 'mission', 'catch', 'drum'];
 const dayOf = () => new Date().toISOString().slice(0, 10);
 function countPlay(b, ip) { // anonymous: game, event, level only. No name, no IP, no device id is stored.
   const g = str(b.g, 12), ev = str(b.ev, 8), lv = b.lv === 'explorer' ? 'explorer' : 'junior';

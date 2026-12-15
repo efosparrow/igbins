@@ -22,3 +22,16 @@ test('server serves pages, health check, 404s and blocks traversal', async () =>
   assert.notEqual((await get('/..%2fserver.js')).status, 200);
   server.close();
 });
+
+test('/api/words lists words and hides audio until reviewed', async () => {
+  await new Promise(r => server.listen(0, r));
+  const r = await fetch('http://127.0.0.1:' + server.address().port + '/api/words');
+  assert.equal(r.status, 200);
+  const { words } = await r.json();
+  assert.ok(words.length >= 5);
+  for (const w of words) {
+    assert.ok(w.key && w.edo && w.english);
+    if (!w.reviewed) assert.equal(w.audioUrl, '');
+  }
+  server.close();
+});

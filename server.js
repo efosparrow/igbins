@@ -318,6 +318,10 @@ const server = http.createServer(async (req, res) => {
     let p; try { p = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { return send(res, 400, { error: 'bad_request' }); }
     if (p === '/healthz') { res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok'); }
     if (p === '/content.json') { res.writeHead(200, { 'content-type': TYPES['.json'], 'cache-control': 'no-cache' }); return res.end(JSON.stringify(publicContent())); }
+    if (p === '/api/words' && req.method === 'GET') { // simple public word list; audioUrl only for reviewed recordings (same rules as /content.json)
+      const c = publicContent();
+      return send(res, 200, { words: c.words.concat(c.bank).map(w => ({ key: w.id, edo: w.edo, english: w.en, reviewed: w.review === 'reviewed', status: w.review === 'reviewed' ? 'reviewed' : 'pending', audioUrl: w.audio || '' })) });
+    }
     let a = /^\/audio\/([a-z0-9-]+)\.(mp3|m4a|ogg|wav|webm)$/.exec(p);
     if (a) { const w = store.words.find(x => x.id === a[1]); // only reviewed recordings are public
       return w && w.review === 'reviewed' && w.audioMeta && w.audioMeta.ext === a[2] ? sendFile(res, audioFile(w), MIME[a[2]], 'no-cache') : send(res, 404, { error: 'not_found' }); }

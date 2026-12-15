@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Igbins — The Missing Royal Drum</title>
+  <style>
+    :root {
+      --bg-dark: #181009;
+      --panel: #291b10;
+      --panel-light: #3a2617;
+      --gold: #d4943a;
+      --gold-bright: #f2be6b;
+      --cream: #fdf6e7;
+      --muted: #cbb799;
+      --teal: #57a796;
+      --success: #4ea86b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+
+    body {
+      background: var(--bg-dark);
+      color: var(--cream);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 860px;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--panel);
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.7);
+    }
+
+    #hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: #1f140b;
+      border-bottom: 2px solid var(--gold);
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-pill {
+      background: var(--panel-light);
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .badge-pill.earned {
+      background: var(--success);
+      border-color: #8be0a6;
+      color: #0b1f12;
+    }
+
+    button {
+      background: var(--gold);
+      color: #181009;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    button:hover { background: var(--gold-bright); }
+    button:active { transform: scale(0.96); }
+    button.secondary {
+      background: var(--panel-light);
+      color: var(--cream);
+      border: 1px solid var(--gold);
+    }
+
+    #stage-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+      background: #23180f;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    #word-strip {
+      display: flex;
+      gap: 6px;
+      padding: 6px 12px;
+      background: #22160d;
+      border-top: 1px solid rgba(212, 148, 58, 0.35);
+      overflow-x: auto;
+    }
+
+    .word-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--panel-light);
+      border: 1px solid rgba(212, 148, 58, 0.5);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .word-chip strong { color: var(--gold-bright); font-size: 13px; }
+    .word-chip span.status { font-size: 11px; color: var(--muted); }
+
+    #action-bar {
+      min-height: 78px;
+      padding: 10px 14px;
+      background: #1f140b;
+      border-top: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    #prompt-text {
+      font-size: 15px;
+      line-height: 1.35;
+      color: var(--cream);
+      flex: 1;
+    }
+
+    #action-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(20, 13, 7, 0.93);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      z-index: 10;
+      overflow-y: auto;
+    }
+
+    .overlay.hidden { display: none; }
+
+    .card {
+      max-width: 560px;
+      width: 100%;
+      background: var(--panel);
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card h1 { color: var(--gold-bright); font-size: 24px; }
+    .card h2 { color: var(--gold-bright); font-size: 20px; }
+    .card p { color: var(--cream); font-size: 14px; line-height: 1.45; }
+    .muted-note { color: var(--muted) !important; font-size: 12px !important; }
+
+    .mode-choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mode-card {
+      background: var(--panel-light);
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .mode-card.selected {
+      border-color: var(--gold-bright);
+      background: #4a311e;
+    }
+
+    .mode-card strong { display: block; color: var(--gold-bright); margin-bottom: 4px; }
+    .mode-card span { font-size: 12px; color: var(--muted); }
+
+    #drum-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+    }
+
+    #rhythm-status {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      min-height: 24px;
+    }
+
+    #beat-dots {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .beat-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--panel-light);
+      border: 2px solid var(--gold);
+      transition: transform 0.1s ease, background 0.1s ease;
+    }
+
+    .beat-dot.active {
+      background: var(--gold-bright);
+      transform: scale(1.25);
+    }
+
+    .beat-dot.hit {
+      background: var(--success);
+      border-color: #9be8b4;
+    }
+
+    .drum-pads {
+      display: flex;
+      gap: 18px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .drum-pad {
+      width: 128px;
+      height: 128px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #e89b46, #8f4717);
+      border: 5px solid var(--gold-bright);
+      color: var(--cream);
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 0 #4d2409;
+    }
+
+    .drum-pad:active {
+      transform: translateY(5px);
+      box-shadow: 0 3px 0 #4d2409;
+    }
+
+    .history-box {
+      background: var(--panel-light);
+      border-left: 4px solid var(--teal);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: left;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="hud">
+      <div class="hud-group">
+        <strong>Igbins</strong>
+        <span class="badge-pill">Clues: <span id="hud-clues">0</span>/3</span>
+        <span class="badge-pill" id="hud-badge">Badge: Locked</span>
+      </div>
+      <div class="hud-group">
+        <button class="secondary" id="btn-mode-toggle">Junior (3–6)</button>
+        <button class="secondary" id="btn-restart">Restart</button>
+        <button class="secondary" id="btn-back" onclick="location.href='/'">Back</button>
+      </div>
+    </div>
+
+    <div id="stage-wrap">
+      <canvas id="game-canvas" width="860" height="460"></canvas>
+
+      <div class="overlay" id="start-overlay">
+        <div class="card">
+          <h1>The Missing Royal Drum</h1>
+          <p>
+            The royal drum has vanished from the palace exhibition! Help <strong>Igbin</strong> follow the trail,
+            greet family in Edo, gather three clues, and find out who took the drum and why.
+          </p>
+          <div class="mode-choices">
+            <div class="mode-card selected" id="pick-junior">
+              <strong>Junior (Ages 3–6)</strong>
+              <span>Guided voice hints, friendly path, no guard resets.</span>
+            </div>
+            <div class="mode-card" id="pick-explorer">
+              <strong>Explorer (Ages 7–10)</strong>
+              <span>Patrolling guards with lantern cones—stay out of the light!</span>
+            </div>
+          </div>
+          <button id="btn-start-game">Start Adventure</button>
+          <p class="muted-note">
+            Note: This adventure is a made-up story. Edo spellings and recordings are unlocked once marked reviewed.
+          </p>
+        </div>
+      </div>
+
+      <div class="overlay hidden" id="rhythm-overlay">
+        <div class="card">
+          <h2>You Found the Trickster!</h2>
+          <p id="rhythm-story">
+            The Trickster borrowed the Royal Drum to rehearse for the festival and forgot to ask!
+            Listen to the beat count in Edo, then tap the drums to jam together.
+          </p>
+          <div id="drum-stage">
+            <div id="rhythm-status">Round 1 of 2: Listen...</div>
+            <div id="beat-dots"></div>
+            <div class="drum-pads">
+              <button class="drum-pad" id="drum-left">
+                <span>🥁</span>
+                <span>Left Drum</span>
+              </button>
+              <button class="drum-pad" id="drum-right">
+                <span>🥁</span>
+                <span>Right Drum</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="overlay hidden" id="victory-overlay">
+        <div class="card">
+          <h2>Royal Drum Badge Earned!</h2>
+          <p>
+            <strong>Who &amp; Why:</strong> The Trickster took the drum to rehearse for the festival and simply forgot to ask.
+            The drum is safely back in place!
+          </p>
+          <div class="history-box">
+            <strong>Benin Court Drumming (Historical Note — Pending Reviewer Sign-Off):</strong>
+            In the historical Benin Kingdom, royal percussion and ceremonial music held important roles in court life and festivals.
+            This adventure story is fictional, and final historical text and audio are gated until reviewed by an Edo speaker/cultural expert.
+          </div>
+          <div class="hud-group" style="justify-content: center; margin-top: 4px;">
+            <button id="btn-play-again">Play Again</button>
+            <button class="secondary" id="btn-close-victory">View Map</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="word-strip" aria-label="Edo vocabulary soundboard"></div>
+
+    <div id="action-bar">
+      <div id="prompt-text">Walk Igbin to Iye near the courtyard gate.</div>
+      <div id="action-buttons"></div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_WORDS = {
+      koyo: { key: "koyo", edo: "Kóyo", english: "Hello", reviewed: false, audioUrl: "" },
+      iye:  { key: "iye",  edo: "Iye",  english: "Mother", reviewed: false, audioUrl: "" },
+      erha: { key: "erha", edo: "Érhá", english: "Father", reviewed: false, audioUrl: "" },
+      eva:  { key: "eva",  edo: "Eva",  english: "Two", reviewed: false, audioUrl: "" },
+      eha:  { key: "eha",  edo: "Eha",  english: "Three", reviewed: false, audioUrl: "" }
+    };
+
+    let wordsMap = structuredClone(DEFAULT_WORDS);
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playDrumTone(pitch = 160, duration = 0.16) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(pitch, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(55, ctx.currentTime + duration);
+      gain.gain.setValueAtTime(0.35, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    }
+
+    function playAlertTone() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(320, ctx.currentTime);
+      osc.frequency.linearRampToValueAtTime(210, ctx.currentTime + 0.22);
+      gain.gain.setValueAtTime(0.2, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.24);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.25);
+    }
+
+    function speakEdo(key) {
+      const entry = wordsMap[key];
+      if (!entry || !entry.reviewed || !entry.audioUrl) return;
+      const audio = new Audio(entry.audioUrl);
+      audio.play().catch(() => {});
+    }
+
+    async function loadReviewedWordsFromServer() {
+      try {
+        const res = await fetch("/api/words", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        const list = Array.isArray(data) ? data : (data.words || []);
+        for (const item of list) {
+          const k = (item.key || item.id || "").toLowerCase();
+          if (wordsMap[k]) {
+            const isReviewed = Boolean(item.reviewed);
+            wordsMap[k] = {
+              ...wordsMap[k],
+              edo: item.edo || item.spelling || wordsMap[k].edo,
+              english: item.english || item.meaning || wordsMap[k].english,
+              reviewed: isReviewed,
+              audioUrl: isReviewed ? (item.audioUrl || "") : ""
+            };
+          }
+        }
+        renderWordStrip();
+      } catch (_) {}
+    }
+
+    const canvas = document.getElementById("game-canvas");
+    const ctx = canvas.getContext("2d");
+    const promptEl = document.getElementById("prompt-text");
+    const actionButtonsEl = document.getElementById("action-buttons");
+    const wordStripEl = document.getElementById("word-strip");
+    const hudCluesEl = document.getElementById("hud-clues");
+    const hudBadgeEl = document.getElementById("hud-badge");
+    const modeToggleBtn = document.getElementById("btn-mode-toggle");
+
+    const startOverlay = document.getElementById("start-overlay");
+    const rhythmOverlay = document.getElementById("rhythm-overlay");
+    const victoryOverlay = document.getElementById("victory-overlay");
+
+    const BADGE_STORAGE_KEY = "igbins_royal_drum_badge_v1";
+
+    const state = {
+      started: false,
+      explorerMode: false,
+      rhythmActive: false,
+      mysterySolved: false,
+      gateOpen: false,
+      checkpoint: { x: 85, y: 230 },
+      player: { x: 85, y: 230, r: 20, speed: 3.6, targetX: 85, targetY: 230 },
+      gate: { x: 250, y: 0, w: 22, h: 460 },
+      npcs: [
+        { id: "iye", name: "Iye", role: "Mother", x: 205, y: 215, r: 22, color: "#e07a5f", greeted: false },
+        { id: "erha", name: "Érhá", role: "Father", x: 425, y: 125, r: 22, color: "#4e93c9", greeted: false },
+        { id: "trickster", name: "Trickster", role: "Festival Rehearsal", x: 755, y: 235, r: 26, color: "#f2be6b" }
+      ],
+      clues: [
+        { id: "footprints", title: "Eva (2) Footprints", wordKey: "eva", x: 350, y: 365, found: false },
+        { id: "drumsticks", title: "Eha (3) Drumsticks", wordKey: "eha", x: 565, y: 110, found: false },
+        { id: "note", title: "Note: 'Rehearsing for festival – T'", wordKey: "koyo", x: 585, y: 360, found: false }
+      ],
+      guards: [
+        { x: 485, y: 120, minY: 90, maxY: 380, speed: 1.45, dir: 1, angle: Math.PI, r: 17 },
+        { x: 655, y: 340, minY: 95, maxY: 380, speed: 1.65, dir: -1, angle: Math.PI, r: 17 }
+      ]
+    };
+
+    function hasBadge() {
+      try {
+        return localStorage.getItem(BADGE_STORAGE_KEY) === "earned";
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function earnBadge() {
+      try {
+        localStorage.setItem(BADGE_STORAGE_KEY, "earned");
+      } catch (_) {}
+      refreshHud();
+    }
+
+    function refreshHud() {
+      const foundCount = state.clues.filter(c => c.found).length;
+      hudCluesEl.textContent = foundCount;
+      if (hasBadge()) {
+        hudBadgeEl.textContent = "Badge: Royal Drum ★";
+        hudBadgeEl.classList.add("earned");
+      } else {
+        hudBadgeEl.textContent = "Badge: Locked";
+        hudBadgeEl.classList.remove("earned");
+      }
+      modeToggleBtn.textContent = state.explorerMode ? "Explorer (7–10)" : "Junior (3–6)";
+    }
+
+    function renderWordStrip() {
+      wordStripEl.innerHTML = "";
+      for (const key of Object.keys(wordsMap)) {
+        const w = wordsMap[key];
+        const chip = document.createElement("div");
+        chip.className = "word-chip";
+        const statusText = w.reviewed
+          ? `(${w.english}) ${w.audioUrl ? "✔ reviewed 🔊" : "✔ reviewed"}`
+          : "(pending review)";
+        chip.innerHTML = `<strong>${w.edo}</strong> <span class="status">${statusText}</span>`;
+        chip.onclick = () => {
+          if (w.reviewed && w.audioUrl) speakEdo(w.key);
+        };
+        wordStripEl.appendChild(chip);
+      }
+    }
+
+    function setActionBar(text, buttons = []) {
+      promptEl.textContent = text;
+      actionButtonsEl.innerHTML = "";
+      for (const b of buttons) {
+        const btn = document.createElement("button");
+        btn.textContent = b.label;
+        if (b.secondary) btn.classList.add("secondary");
+        btn.onclick = b.onClick;
+        actionButtonsEl.appendChild(btn);
+      }
+    }
+
+    const keysDown = new Set();
+
+    window.addEventListener("keydown", (e) => {
+      keysDown.add(e.key.toLowerCase());
+      if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(e.key.toLowerCase())) {
+        state.player.targetX = state.player.x;
+        state.player.targetY = state.player.y;
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      keysDown.delete(e.key.toLowerCase());
+    });
+
+    canvas.addEventListener("pointerdown", (e) => {
+      if (!state.started || state.rhythmActive) return;
+      getAudioCtx();
+      const rect = canvas.getBoundingClientRect();
+      state.player.targetX = ((e.clientX - rect.left) / rect.width) * canvas.width;
+      state.player.targetY = ((e.clientY - rect.top) / rect.height) * canvas.height;
+    });
+
+    function dist(a, b) {
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    }
+
+    function resetRun(keepMode = true) {
+      if (!keepMode) state.explorerMode = false;
+      state.rhythmActive = false;
+      state.mysterySolved = false;
+      state.gateOpen = false;
+      state.checkpoint = { x: 85, y: 230 };
+      state.player.x = 85;
+      state.player.y = 230;
+      state.player.targetX = 85;
+      state.player.targetY = 230;
+
+      for (const npc of state.npcs) {
+        if (npc.greeted !== undefined) npc.greeted = false;
+      }
+      for (const clue of state.clues) {
+        clue.found = false;
+      }
+
+      rhythmOverlay.classList.add("hidden");
+      victoryOverlay.classList.add("hidden");
+      refreshHud();
+      setActionBar("Walk Igbin to Iye near the courtyard gate.");
+    }
+
+    function pointInGuardCone(guard, px, py) {
+      const dx = px - guard.x;
+      const dy = py - guard.y;
+      const d = Math.hypot(dx, dy);
+      if (d > 115) return false;
+      const angleToPlayer = Math.atan2(dy, dx);
+      let diff = Math.abs(angleToPlayer - guard.angle);
+      while (diff > Math.PI) diff = Math.abs(diff - Math.PI * 2);
+      return diff < 0.42;
+    }
+
+    function updateGameplay() {
+      if (!state.started || state.rhythmActive || state.mysterySolved) return;
+
+      let mx = 0, my = 0;
+      if (keysDown.has("arrowup") || keysDown.has("w")) my -= 1;
+      if (keysDown.has("arrowdown") || keysDown.has("s")) my += 1;
+      if (keysDown.has("arrowleft") || keysDown.has("a")) mx -= 1;
+      if (keysDown.has("arrowright") || keysDown.has("d")) mx += 1;
+
+      if (mx !== 0 || my !== 0) {
+        const mag = Math.hypot(mx, my);
+        state.player.x += (mx / mag) * state.player.speed;
+        state.player.y += (my / mag) * state.player.speed;
+        state.player.targetX = state.player.x;
+        state.player.targetY = state.player.y;
+      } else {
+        const dx = state.player.targetX - state.player.x;
+        const dy = state.player.targetY - state.player.y;
+        const d = Math.hypot(dx, dy);
+        if (d > 4) {
+          state.player.x += (dx / d) * Math.min(state.player.speed, d);
+          state.player.y += (dy / d) * Math.min(state.player.speed, d);
+        }
+      }
+
+      state.player.x = Math.max(28, Math.min(canvas.width - 28, state.player.x));
+      state.player.y = Math.max(32, Math.min(canvas.height - 28, state.player.y));
+
+      if (!state.gateOpen && state.player.x + state.player.r > state.gate.x) {
+        state.player.x = state.gate.x - state.player.r;
+      }
+
+      for (const g of state.guards) {
+        g.y += g.speed * g.dir;
+        if (g.y >= g.maxY) { g.y = g.maxY; g.dir = -1; }
+        if (g.y <= g.minY) { g.y = g.minY; g.dir = 1; }
+
+        if (state.explorerMode && pointInGuardCone(g, state.player.x, state.player.y)) {
+          playAlertTone();
+          state.player.x = state.checkpoint.x;
+          state.player.y = state.checkpoint.y;
+          state.player.targetX = state.checkpoint.x;
+          state.player.targetY = state.checkpoint.y;
+          setActionBar("Spotted by a lantern! Igbin slipped back to the checkpoint—try again.");
+          return;
+        }
+      }
+
+      for (const clue of state.clues) {
+        if (!clue.found && dist(state.player, clue) < 42) {
+          clue.found = true;
+          speakEdo(clue.wordKey);
+          refreshHud();
+          const count = state.clues.filter(c => c.found).length;
+          const btns = [];
+          if (wordsMap[clue.wordKey].reviewed && wordsMap[clue.wordKey].audioUrl) {
+            btns.push({
+              label: `🔊 Hear "${wordsMap[clue.wordKey].edo}"`,
+              secondary: true,
+              onClick: () => speakEdo(clue.wordKey)
+            });
+          }
+          setActionBar(`Found clue (${count}/3): ${clue.title}!`, btns);
+        }
+      }
+
+      const iye = state.npcs.find(n => n.id === "iye");
+      const erha = state.npcs.find(n => n.id === "erha");
+      const trickster = state.npcs.find(n => n.id === "trickster");
+
+      if (dist(state.player, iye) < 62 && !iye.greeted) {
+        setActionBar("Iye (Mother) is by the gate. Greet her in Edo to open the path!", [
+          {
+            label: `Greet with "${wordsMap.koyo.edo}" (Hello)`,
+            onClick: () => {
+              speakEdo("koyo");
+              iye.greeted = true;
+              state.gateOpen = true;
+              state.checkpoint = { x: 295, y: 230 };
+              setActionBar("Iye says 'Kóyo!' The gate opens—follow the trail and gather all 3 clues.");
+            }
+          }
+        ]);
+        return;
+      }
+
+      if (dist(state.player, erha) < 62 && !erha.greeted) {
+        setActionBar("Érhá (Father) saw someone dash past! Greet him for a clue tip.", [
+          {
+            label: `Greet Érhá ("${wordsMap.koyo.edo}")`,
+            onClick: () => {
+              speakEdo("koyo");
+              setTimeout(() => speakEdo("erha"), 550);
+              erha.greeted = true;
+              setActionBar("Érhá points toward Eva (2) footprints, Eha (3) drumsticks, and a note.");
+            }
+          }
+        ]);
+        return;
+      }
+
+      if (dist(state.player, trickster) < 68) {
+        const count = state.clues.filter(c => c.found).length;
+        if (count < 3) {
+          setActionBar(`You hear drumming ahead! Collect all 3 clues first (${count}/3 found).`);
+        } else {
+          setActionBar("You found the Trickster rehearsing with the Royal Drum!", [
+            { label: "🥁 Play Drum Finale", onClick: startDrumRhythmFinale }
+          ]);
+        }
+      }
+    }
+
+    const RHYTHM_ROUNDS = [
+      { wordKey: "eva", beats: 2, label: "Eva (Two)" },
+      { wordKey: "eha", beats: 3, label: "Eha (Three)" }
+    ];
+
+    let rhythmRoundIdx = 0;
+    let rhythmPhase = "idle";
+    let playerTaps = 0;
+    let rhythmTimers = [];
+
+    const rhythmStatusEl = document.getElementById("rhythm-status");
+    const beatDotsEl = document.getElementById("beat-dots");
+
+    function clearRhythmTimers() {
+      for (const t of rhythmTimers) clearTimeout(t);
+      rhythmTimers = [];
+    }
+
+    function renderBeatDots(total, litCount, isSuccess = false) {
+      beatDotsEl.innerHTML = "";
+      for (let i = 0; i < total; i++) {
+        const dot = document.createElement("div");
+        dot.className = "beat-dot";
+        if (i < litCount) dot.classList.add(isSuccess ? "hit" : "active");
+        beatDotsEl.appendChild(dot);
+      }
+    }
+
+    function startDrumRhythmFinale() {
+      state.rhythmActive = true;
+      rhythmRoundIdx = 0;
+      rhythmOverlay.classList.remove("hidden");
+      runRhythmRound();
+    }
+
+    function runRhythmRound() {
+      clearRhythmTimers();
+      const round = RHYTHM_ROUNDS[rhythmRoundIdx];
+      rhythmPhase = "demo";
+      playerTaps = 0;
+      renderBeatDots(round.beats, 0, false);
+      rhythmStatusEl.textContent = `Round ${rhythmRoundIdx + 1} of 2: Listen for ${round.label} beats...`;
+
+      speakEdo(round.wordKey);
+
+      for (let i = 0; i < round.beats; i++) {
+        const t = setTimeout(() => {
+          playDrumTone(i % 2 === 0 ? 175 : 145, 0.16);
+          renderBeatDots(round.beats, i + 1, false);
+        }, 450 + i * 480);
+        rhythmTimers.push(t);
+      }
+
+      const endDemo = setTimeout(() => {
+        rhythmPhase = "input";
+        playerTaps = 0;
+        renderBeatDots(round.beats, 0, false);
+        rhythmStatusEl.textContent = `Your turn! Tap ${round.beats} times (${round.label}).`;
+      }, 450 + round.beats * 480 + 250);
+      rhythmTimers.push(endDemo);
+    }
+
+    function handleDrumTap(isLeft) {
+      if (!state.rhythmActive || rhythmPhase !== "input") return;
+      getAudioCtx();
+      playDrumTone(isLeft ? 175 : 145, 0.16);
+
+      const round = RHYTHM_ROUNDS[rhythmRoundIdx];
+      playerTaps += 1;
+      renderBeatDots(round.beats, playerTaps, true);
+
+      if (playerTaps >= round.beats) {
+        rhythmPhase = "demo";
+        speakEdo(round.wordKey);
+        if (rhythmRoundIdx + 1 < RHYTHM_ROUNDS.length) {
+          rhythmStatusEl.textContent = `Great beat! Next: ${RHYTHM_ROUNDS[rhythmRoundIdx + 1].label}...`;
+          const nextTimer = setTimeout(() => {
+            rhythmRoundIdx += 1;
+            runRhythmRound();
+          }, 950);
+          rhythmTimers.push(nextTimer);
+        } else {
+          rhythmStatusEl.textContent = "Festival beat complete!";
+          const doneTimer = setTimeout(() => {
+            clearRhythmTimers();
+            state.rhythmActive = false;
+            state.mysterySolved = true;
+            earnBadge();
+            rhythmOverlay.classList.add("hidden");
+            victoryOverlay.classList.remove("hidden");
+            setActionBar("Mystery solved! The Trickster borrowed the drum to rehearse and forgot to ask.");
+          }, 700);
+          rhythmTimers.push(doneTimer);
+        }
+      }
+    }
+
+    document.getElementById("drum-left").addEventListener("pointerdown", () => handleDrumTap(true));
+    document.getElementById("drum-right").addEventListener("pointerdown", () => handleDrumTap(false));
+
+    function drawScene() {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.fillStyle = "#2c1e13";
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = "rgba(212, 148, 58, 0.22)";
+      ctx.lineWidth = 36;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(85, 230);
+      ctx.lineTo(250, 230);
+      ctx.lineTo(425, 135);
+      ctx.lineTo(565, 110);
+      ctx.moveTo(280, 230);
+      ctx.lineTo(350, 365);
+      ctx.lineTo(585, 360);
+      ctx.lineTo(755, 235);
+      ctx.stroke();
+
+      ctx.fillStyle = state.gateOpen ? "rgba(212, 148, 58, 0.16)" : "#d4943a";
+      ctx.fillRect(state.gate.x, state.gate.y, state.gate.w, state.gate.h);
+      if (!state.gateOpen) {
+        ctx.fillStyle = "#fdf6e7";
+        ctx.font = "bold 12px system-ui";
+        ctx.save();
+        ctx.translate(state.gate.x + 15, h / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = "center";
+        ctx.fillText("COURTYARD GATE", 0, 0);
+        ctx.restore();
+      }
+
+      for (const clue of state.clues) {
+        if (clue.found) continue;
+        ctx.fillStyle = "#57a796";
+        ctx.beginPath();
+        ctx.arc(clue.x, clue.y, 15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#fdf6e7";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#fdf6e7";
+        ctx.font = "bold 12px system-ui";
+        ctx.textAlign = "center";
+        ctx.fillText(clue.title, clue.x, clue.y - 22);
+      }
+
+      for (const g of state.guards) {
+        if (state.explorerMode) {
+          ctx.fillStyle = "rgba(242, 190, 107, 0.22)";
+          ctx.beginPath();
+          ctx.moveTo(g.x, g.y);
+          ctx.arc(g.x, g.y, 115, g.angle - 0.42, g.angle + 0.42);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.fillStyle = "#7c5c46";
+        ctx.beginPath();
+        ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#cbb799";
+        ctx.font = "11px system-ui";
+        ctx.textAlign = "center";
+        ctx.fillText(state.explorerMode ? "Guard" : "Dozing Guard", g.x, g.y - 22);
+      }
+
+      for (const npc of state.npcs) {
+        ctx.fillStyle = npc.color;
+        ctx.beginPath();
+        ctx.arc(npc.x, npc.y, npc.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#181009";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#fdf6e7";
+        ctx.font = "bold 13px system-ui";
+        ctx.textAlign = "center";
+        ctx.fillText(`${npc.name} (${npc.role})`, npc.x, npc.y - npc.r - 10);
+      }
+
+      ctx.fillStyle = "#f4a261";
+      ctx.beginPath();
+      ctx.arc(state.player.x, state.player.y, state.player.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#fdf6e7";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = "#4d2b12";
+      for (const [ox, oy] of [[-6, -5], [6, -4], [-2, 6], [7, 5]]) {
+        ctx.beginPath();
+        ctx.arc(state.player.x + ox, state.player.y + oy, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = "#fdf6e7";
+      ctx.font = "bold 13px system-ui";
+      ctx.textAlign = "center";
+      ctx.fillText("Igbin", state.player.x, state.player.y + state.player.r + 15);
+    }
+
+    function gameLoop() {
+      updateGameplay();
+      drawScene();
+      requestAnimationFrame(gameLoop);
+    }
+
+    const pickJunior = document.getElementById("pick-junior");
+    const pickExplorer = document.getElementById("pick-explorer");
+
+    pickJunior.onclick = () => {
+      state.explorerMode = false;
+      pickJunior.classList.add("selected");
+      pickExplorer.classList.remove("selected");
+    };
+
+    pickExplorer.onclick = () => {
+      state.explorerMode = true;
+      pickExplorer.classList.add("selected");
+      pickJunior.classList.remove("selected");
+    };
+
+    document.getElementById("btn-start-game").onclick = () => {
+      getAudioCtx();
+      state.started = true;
+      startOverlay.classList.add("hidden");
+      refreshHud();
+      setActionBar("Walk Igbin to Iye near the courtyard gate.");
+    };
+
+    modeToggleBtn.onclick = () => {
+      state.explorerMode = !state.explorerMode;
+      refreshHud();
+    };
+
+    document.getElementById("btn-restart").onclick = () => {
+      clearRhythmTimers();
+      resetRun(true);
+    };
+
+    document.getElementById("btn-play-again").onclick = () => {
+      resetRun(true);
+    };
+
+    document.getElementById("btn-close-victory").onclick = () => {
+      victoryOverlay.classList.add("hidden");
+      setActionBar("Royal Drum Badge earned! Tap Restart anytime to play again.");
+    };
+
+    renderWordStrip();
+    refreshHud();
+    loadReviewedWordsFromServer();
+    requestAnimationFrame(gameLoop);
+  </script>
+</body>
+</html>

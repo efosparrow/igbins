@@ -69,14 +69,16 @@ function gamesBox(G,PL){
   <label>Short description</label><input type="text" data-g="d" value="${esc(c.d)}" placeholder="empty keeps the original">
   ${sc.params.map(p=>`<label>${esc(p.label)} <span class="sm">(default ${p.def})</span></label><input type="number" data-g="${p.k}" value="${c[p.k]}" min="${p.min}" max="${p.max}" step="any">`).join('')}
   <button data-a="gsave">Save</button><button class="alt" data-a="greset">Back to defaults</button><button class="alt" data-a="gup"${i?'':' disabled'}>Move up</button><button class="alt" data-a="gdown"${i<order.length-1?'':' disabled'}>Move down</button><p class="msg" role="status"></p></div>`}).join('')}</details>`}
-const LB={q:'',page:0,data:null};
-function libRows(){const d=LB.data;if(!d)return '';if(!d.found)return '<p class="sm">Nothing found.</p>';
- return `<p class="sm">${d.found} found, showing ${d.page*25+1}–${d.page*25+d.items.length}</p>`+d.items.map(it=>`<div class="dict" data-i="${it.i}"><b>${esc(it.edo)}</b>: ${esc(it.en)}${it.used?'<br><span class="st ok">already in the game</span>':`<br><label>Bini spelling for the game</label><input type="text" data-l="edo" value="${esc(it.edo)}"><label>Short English (one or two words)</label><input type="text" data-l="en"><label>Number value (only if it is a number)</label><input type="text" data-l="num" inputmode="numeric"><button data-a="luse">Use as a game word</button>`}</div>`).join('')+`<button class="alt" data-a="lprev"${d.page?'':' disabled'}>Back</button><button class="alt" data-a="lnext"${(d.page+1)*25<d.found?'':' disabled'}>Next</button>`}
-function libBox(){return `<details class="card" data-k="library"${OPEN.has('library')?' open':''}><summary><b>Edo-Bini dictionary (reference library)</b></summary>
- <p class="sm">Search the full Edo-Bini dictionary by Bini word or English meaning. Entries are for reference only and are not shown to children. Pick one, write a short English meaning, and it becomes a draft game word that still needs review.</p>
+const LB={q:'',l:'',page:0,data:null};
+function libRows(){const d=LB.data;if(!d)return '';if(!d.found)return '<p class="sm">Nothing found.</p>';const pages=Math.ceil(d.found/d.size);
+ const nav=`<p class="sm">${d.found} of ${d.total} entries · page ${d.page+1} of ${pages}</p><button class="alt" data-a="lprev"${d.page?'':' disabled'}>Back</button><button class="alt" data-a="lnext"${d.page+1<pages?'':' disabled'}>Next</button> <label style="display:inline">Go to page <input id="lpg" type="number" min="1" max="${pages}" value="${d.page+1}" style="width:5em"></label><button class="alt" data-a="lgo">Go</button>`;
+ return nav+d.items.map(it=>`<div class="dict" data-i="${it.i}"><b>${esc(it.edo)}</b>: ${esc(it.en)}${it.used?'<br><span class="st ok">already in the game</span>':`<details><summary class="sm">Use in the game</summary><label>Bini spelling for the game</label><input type="text" data-l="edo" value="${esc(it.edo)}"><label>Short English (one or two words)</label><input type="text" data-l="en"><label>Number value (only if it is a number)</label><input type="text" data-l="num" inputmode="numeric"><button data-a="luse">Use as a game word</button></details>`}</div>`).join('')+nav}
+function libBox(){return `<details class="card" data-k="library"${OPEN.has('library')?' open':''}><summary><b>Edo-Bini dictionary (all 3,800 entries)</b></summary>
+ <p class="sm">Browse every entry or search by Bini word or English meaning. Entries are for reference only and are not shown to children. Open one, write a short English meaning, and it becomes a draft game word that still needs review.</p>
+ <button data-a="lall">Show all</button><div style="margin:6px 0">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c=>`<button class="alt" data-a="lletter" data-c="${c}" style="padding:4px 8px;margin:2px">${c}</button>`).join('')}</div>
  <label for="lq">Search</label><input id="lq" type="text" value="${esc(LB.q)}"><button data-a="lsearch">Search</button><p class="msg" id="lm" role="status"></p><div id="lres">${libRows()}</div></details>`}
-async function libGo(p){const q=document.getElementById('lq').value.trim();if(!q){say('lm','Type a word to search.');return}
- LB.q=q;LB.page=p;try{LB.data=await api('library?q='+encodeURIComponent(q)+'&page='+p);document.getElementById('lres').innerHTML=libRows();say('lm','')}catch(x){if(x.message!=='auth')say('lm',x.message)}}
+async function libGo(p){const q=document.getElementById('lq').value.trim();LB.q=q;LB.page=p;
+ try{LB.data=await api('library?q='+encodeURIComponent(q)+'&l='+LB.l+'&page='+p);document.getElementById('lres').innerHTML=libRows();say('lm','')}catch(x){if(x.message!=='auth')say('lm',x.message)}}
 function numbersBox(words){
  const by={};words.forEach(w=>{const n=numOf(w);if(n)(by[n]=by[n]||[]).push(w)});
  const want=Array.from({length:100},(_,i)=>i+1).concat([200,1000,2000]),extra=Object.keys(by).map(Number).filter(n=>!want.includes(n)).sort((a,b)=>a-b);
@@ -126,7 +128,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
    else{const o=[...document.querySelectorAll('[data-gid]')].map(e=>e.dataset.gid),i=o.indexOf(id),j=a==='gup'?i-1:i+1;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];await api('games/order',{method:'POST',headers:H,body:JSON.stringify({order:o})})}
    await main();
   }catch(x){if(x.message!=='auth'){msg.textContent=x.message;alert(x.message)}}return}
- if(a==='lsearch'){libGo(0);return}if(a==='lnext'){libGo(LB.page+1);return}if(a==='lprev'){libGo(Math.max(0,LB.page-1));return}
+ if(a==='lsearch'){LB.l='';libGo(0);return}if(a==='lall'){LB.l='';document.getElementById('lq').value='';libGo(0);return}if(a==='lletter'){LB.l=b.dataset.c.toLowerCase();libGo(0);return}
+ if(a==='lnext'){libGo(LB.page+1);return}if(a==='lprev'){libGo(Math.max(0,LB.page-1));return}if(a==='lgo'){libGo(Math.max(0,(+document.getElementById('lpg').value||1)-1));return}
  if(a==='luse'){const d=b.closest('[data-i]'),g=k=>d.querySelector('[data-l='+k+']').value;
   try{const r=await api('library/use',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({i:+d.dataset.i,edo:g('edo'),en:g('en'),num:g('num')})});OPEN.add('library');await main();alert(r.added?'Added as a draft game word.':'Already in the game.');if(LB.q)libGo(LB.page)}catch(x){if(x.message!=='auth')alert(x.message)}return}
  if(a==='strec'){stRec();return}

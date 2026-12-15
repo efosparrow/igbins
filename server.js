@@ -28,18 +28,23 @@ const missing = ALL.filter(w => !store.words.some(x => x.id === w.id)); // words
 if (missing.length) { store.words.push(...missing.map(fresh)); save(); }
 // ---- Edo-Bini learning library (library/): numbers go into the game, the dictionary stays a searchable reference ----
 const readLib = f => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'library', f), 'utf8')); } catch { return []; } };
-const DICT = readLib('dictionary.json'), LIBNUMS = readLib('numbers.json');
+const DICT = readLib('dictionary.json'), LIBNUMS = readLib('numbers.json'), LIBWORDS = readLib('game-words.json');
 { // add library numbers the store does not have yet; never touches existing words, spellings, reviews or recordings
   const have = new Set(store.words.map(w => w.num || (/^n(\d+)$/.exec(w.id) || [])[1] * 1 || 0).filter(Boolean)); ['eva', 'eha'].forEach((id, i) => store.words.some(w => w.id === id) && have.add(i + 2));
   const add = LIBNUMS.filter(n => !have.has(n.num)).map(n => fresh({ id: 'n' + n.num, edo: n.edo, en: n.en, num: n.num, icon: 'hello', audio: null, review: 'pending', libnum: true }));
   const ids = new Set(store.words.map(w => w.id)), fin = add.filter(w => !ids.has(w.id));
   if (fin.length) { store.words.push(...fin); save(); }
 }
+{ // curated everyday words from the dictionary go into Bini Words as drafts (admin can switch them off in Games > Bini Words)
+  const ids = new Set(store.words.map(w => w.id)), has = w => store.words.some(x => x.edo.toLowerCase() === w.edo.toLowerCase() || x.en.toLowerCase() === w.en.toLowerCase());
+  const add = LIBWORDS.filter(w => !ids.has('l-' + w.edo) && !has(w)).map(w => fresh({ id: 'l-' + w.edo, edo: w.edo, en: w.en, icon: 'hello', audio: null, review: 'pending', src: 'library', source: 'Agheyisi Edo-Bini dictionary (library)' }));
+  if (add.length) { store.words.push(...add); save(); }
+}
 // ---- game settings (admin can change every game) and anonymous play counters ----
 const P = (k, label, def, min, max, help) => ({ k, label, def, min, max, help });
 const GAME_SCHEMA = {
   binum: { name: 'Bini Numbers', params: [P('start', 'Numbers in stage 1 (1 up to this)', 10, 3, 200, 'Stage 1 asks numbers from 1 up to this value.'), P('step', 'Add this many numbers each stage', 10, 0, 100, 'Stage 2 reaches start + step, and so on, until every number is in.'), P('questions', 'Questions per stage', 8, 3, 20), P('pass', 'Right answers needed to pass', 6, 1, 20), P('choices', 'Answer choices on screen', 3, 2, 4), P('allFrom', 'From this stage use every number (0 = never)', 0, 0, 50)] },
-  biword: { name: 'Bini Words', params: [P('questions', 'Questions per stage', 8, 3, 20), P('pass', 'Right answers needed to pass', 6, 1, 20), P('choices', 'Answer choices on screen', 3, 2, 4)] },
+  biword: { name: 'Bini Words', params: [P('questions', 'Questions per stage', 8, 3, 20), P('pass', 'Right answers needed to pass', 6, 1, 20), P('choices', 'Answer choices on screen', 3, 2, 4), P('lib', 'Use the dictionary library words (1 = yes, 0 = no)', 1, 0, 1)] },
   market: { name: 'The Great Edo Market', params: [P('goalJ', 'Junior: items to catch, stage 1', 6, 2, 30), P('goalStepJ', 'Junior: extra items each stage', 2, 0, 10), P('goalE', 'Explorer: coin target, stage 1', 14, 5, 60), P('goalStepE', 'Explorer: extra coins each stage', 5, 0, 20), P('hearts', 'Hearts (mistakes allowed)', 3, 1, 9), P('speed', 'Fall speed (pixels per second)', 110, 40, 400), P('speedStep', 'Faster each stage by', 12, 0, 60), P('spawn', 'Seconds between falling items', 1, .3, 3), P('wanted', 'Junior: how often a needed item falls (%)', 50, 20, 100), P('timeE', 'Explorer: time limit in seconds (0 = none)', 75, 0, 300)] },
   catch: { name: 'Word Catch', params: [P('goalJ', 'Junior: bubbles to catch', 10, 3, 40), P('goalE', 'Explorer: bubbles to catch', 16, 3, 60), P('livesJ', 'Junior: lives (0 = no lives)', 5, 0, 9), P('livesE', 'Explorer: lives', 3, 1, 9), P('speedJ', 'Junior: bubble speed', 55, 20, 300), P('speedE', 'Explorer: bubble speed', 100, 20, 400), P('gapJ', 'Junior: seconds between bubbles', 1.2, .3, 4), P('gapE', 'Explorer: seconds between bubbles', .8, .3, 4)] },
   drum: { name: 'Rhythm Lock', params: [P('roundsJ', 'Junior: rounds to open the door', 4, 1, 12), P('roundsE', 'Explorer: rounds to open the door', 6, 1, 12), P('lenJ', 'Junior: beats in round 1', 3, 2, 8), P('lenE', 'Explorer: beats in round 1', 4, 2, 8), P('gap', 'Milliseconds between beats', 600, 250, 1200)] },
@@ -66,7 +71,7 @@ function countPlay(b, ip) { // anonymous: game, event, level only. No name, no I
 const plays = new Map();
 let playSave = null;
 const addLog = (who, action, id, detail) => { store.log.unshift({ t: new Date().toISOString(), who, action, id, detail }); store.log = store.log.slice(0, 500); };
-const pub = w => ({ num: w.num || undefined, id: w.id, edo: w.edo, en: w.en, icon: (ALL.find(x => x.id === w.id) || w).icon, review: w.review,
+const pub = w => ({ lib: w.src === 'library' ? 1 : undefined, num: w.num || undefined, id: w.id, edo: w.edo, en: w.en, icon: (ALL.find(x => x.id === w.id) || w).icon, review: w.review,
   audio: w.review === 'reviewed' && w.audioMeta ? `/audio/${w.id}.${w.audioMeta.ext}?v=${w.audioMeta.v}` : null });
 const inBank = w => !SEED.words.some(x => x.id === w.id);
 const publicContent = () => ({ ...SEED, gcfg: gcfgPublic(), gorder: store.gorder, words: store.words.filter(w => !inBank(w)).map(pub), bank: store.words.filter(inBank).map(pub) });
@@ -144,10 +149,11 @@ async function adminRoute(req, res, u, seg) {
     if (added) { addLog('admin', 'words added', '', String(added)); save(); }
     return send(res, 200, { added, skipped });
   }
-  if (seg[0] === 'library' && m === 'GET') { // search the Edo-Bini dictionary (reference only, not shown to children)
-    const q = str(u.searchParams.get('q'), 60).toLowerCase(), pg = Math.max(0, +u.searchParams.get('page') || 0), N = 25;
-    const hit = []; if (q) DICT.forEach((e, i) => { if (e.edo.toLowerCase().includes(q) || e.en.toLowerCase().includes(q)) hit.push({ i, edo: e.edo, en: e.en, used: store.words.some(w => w.src === 'dict:' + i) }); });
-    return send(res, 200, { total: DICT.length, found: hit.length, page: pg, items: hit.slice(pg * N, pg * N + N) });
+  if (seg[0] === 'library' && m === 'GET') { // browse or search the Edo-Bini dictionary (reference only, not shown to children)
+    const q = str(u.searchParams.get('q'), 60).toLowerCase(), L = str(u.searchParams.get('l'), 1).toLowerCase(), pg = Math.max(0, +u.searchParams.get('page') || 0), N = 50;
+    const hit = []; DICT.forEach((e, i) => { if ((!L || e.edo.toLowerCase().startsWith(L)) && (!q || e.edo.toLowerCase().includes(q) || e.en.toLowerCase().includes(q))) hit.push({ i, edo: e.edo, en: e.en, used: store.words.some(w => w.src === 'dict:' + i) }); });
+    hit.sort((x, y) => x.edo.localeCompare(y.edo, 'en') || x.i - y.i);
+    return send(res, 200, { total: DICT.length, found: hit.length, page: pg, size: N, items: hit.slice(pg * N, pg * N + N) });
   }
   if (seg[0] === 'library' && seg[1] === 'use' && m === 'POST') { // turn one dictionary entry into a game word (draft, needs review)
     const b = await jbody(req), e = DICT[+b.i], edo = str(b.edo, 60), en = str(b.en, 60);

@@ -456,7 +456,7 @@ let BQ = null;
 const bqAll = () => C.words.concat(C.bank || []);
 const bqBtn = (v, t, alt) => `<button class="btn${alt ? ' alt' : ''}" data-act="bq" data-v="${v}">${t}</button>`;
 const bqNum = w => BQ_NUM.indexOf(w.id) + 1 || w.num || 0;
-const bqPool = () => BQ.kind === 'num' ? bqAll().filter(bqNum).map(w => Object.assign({ n: bqNum(w) }, w)).sort((a, b) => a.n - b.n) : bqAll().filter(w => !bqNum(w));
+const bqPool = () => BQ.kind === 'num' ? bqAll().filter(bqNum).map(w => Object.assign({ n: bqNum(w) }, w)).sort((a, b) => a.n - b.n) : bqAll().filter(w => !bqNum(w) && (!w.lib || gv('biword', 'lib', 1)));
 const bqAns = w => BQ.kind === 'num' ? w.n : esc(w.en);
 function bqStart(kind){ BQ = { kind, lv: +jget('bq_' + kind, 1) }; bqStage(); }
 const bqId = () => BQ.kind === 'num' ? 'binum' : 'biword';
@@ -595,7 +595,24 @@ addEventListener('keydown', e => {
 
 const NUMS = 'one two three four five six seven eight nine ten'.split(' ');
 const libAll = () => C.words.concat(C.bank || []).map(w => ({ ...w, n: w.num || NUMS.indexOf(String(w.en).toLowerCase()) + 1 }));
+const dictState = () => S.ld = S.ld || { q: '', l: '', page: 0, data: null };
+let dictTimer;
+async function dictLoad(){
+  const d = dictState(); d.busy = true;
+  try { const r = await fetch('/api/library?q=' + encodeURIComponent(d.q) + '&l=' + d.l + '&page=' + d.page); d.data = r.ok ? await r.json() : { error: 1 }; } catch (e) { d.data = { error: 1 }; }
+  d.busy = false; const l = $('#llist'); if (l && S.step === 'library' && S.lt === 'dict') l.innerHTML = dictCards();
+}
+function dictCards(){
+  const d = dictState(), x = d.data;
+  const az = `<div class="row"><button class="opt" data-act="dletter" data-v="" aria-pressed="${!d.l}">All</button>${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c => `<button class="opt" data-act="dletter" data-v="${c}" aria-pressed="${d.l === c.toLowerCase()}">${c}</button>`).join('')}</div>`;
+  if (!x) return az + '<p class="small">Loading the dictionary…</p>';
+  if (x.error) return az + '<p>The dictionary could not load. Check your connection and try again.</p>';
+  const pages = Math.max(1, Math.ceil(x.found / x.size)), nav = `<div class="row"><button class="btn alt" data-act="dpage" data-v="-1" ${x.page ? '' : 'disabled'}>◀ Back</button><span class="small">Page ${x.page + 1} of ${pages}</span><button class="btn alt" data-act="dpage" data-v="1" ${x.page + 1 < pages ? '' : 'disabled'}>Next ▶</button></div>`;
+  return az + `<p class="small">${x.found} of ${x.total} entries. Reference only: meanings are from a dictionary and spellings are drafts until a fluent speaker checks them.</p>` + nav
+    + x.items.map(w => `<div class="card"><h2>${esc(w.edo)}</h2><p>${esc(w.en)}</p></div>`).join('') + nav;
+}
 function libCards(){
+  if (S.lt === 'dict') return dictCards();
   const nums = S.lt !== 'words', flat = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), q = flat(S.lq || '');
   const l = libAll().filter(w => !!w.n === nums && (!q || flat(w.edo + ' ' + w.en + ' ' + (w.n || '')).includes(q))).sort((a, b) => nums ? a.n - b.n : String(a.en).localeCompare(b.en));
   return `<p class="small">${l.length} ${nums ? 'numbers' : 'words'}</p><div class="grid">${l.map(w => `<div class="card">${w.n ? `<p><b>${w.n}</b></p>` : ''}<h2>${esc(w.edo)}</h2><p>${esc(w.en)}</p><span class="tag">${w.review === 'reviewed' ? '✔ reviewed' : 'draft'}</span>
@@ -605,8 +622,8 @@ function libCards(){
 const view = {
   library(){
     const T = (v, t) => `<button class="opt" data-act="ltab" data-v="${v}" aria-pressed="${(S.lt || 'numbers') === v}">${t}</button>`;
-    return `<h1>Edo Library</h1><div class="row">${T('numbers', 'Numbers')}${T('words', 'Words')}</div>
-    <label for="lq"><b>Search</b></label><input id="lq" type="search" autocomplete="off" placeholder="Edo, English or number" value="${esc(S.lq || '')}"><div id="llist">${libCards()}</div>`;
+    return `<h1>Edo Library</h1><div class="row">${T('numbers', 'Numbers')}${T('words', 'Words')}${T('dict', 'Dictionary')}</div>
+    <label for="lq"><b>Search</b></label><input id="lq" type="search" autocomplete="off" placeholder="${S.lt === 'dict' ? 'Search the dictionary' : 'Edo, English or number'}" value="${esc(S.lt === 'dict' ? dictState().q : S.lq || '')}"><div id="llist">${libCards()}</div>`;
   },
   games(){
     const lv = S.level || 'junior', B = (a, v, t, on) => `<button class="opt" data-act="${a}" data-v="${v}" aria-pressed="${on}">${t}</button>`;
@@ -884,7 +901,9 @@ const acts = {
   voice(v){ ST.voice = v; jset('set', ST); render(); speak('Hello, I will read to you.'); },
   mk(v){ mkAct(v); },
   nav(v){ go(v); },
-  ltab(v){ S.lt = v; render(); },
+  ltab(v){ S.lt = v; render(); if (v === 'dict' && !dictState().data) dictLoad(); },
+  dletter(v){ const d = dictState(); d.l = v.toLowerCase(); d.page = 0; dictLoad(); render(); },
+  dpage(v){ const d = dictState(); d.page = Math.max(0, d.page + +v); dictLoad(); scrollTo(0, 0); },
   lplay(v){ if (v && ST.snd) new Audio(v).play().catch(() => {}); },
   claim(v){ const c = CH.find(x => x.k === v), i = chInfo(c); if (!i.done || i.claimed) return; const cl = jget('claims', {}); cl[i.key] = 1; jset('claims', cl); store.set('pts', pts() + c.p); logRH(c.t, c.p); render(); toast('+' + c.p + ' points!'); },
   nread(v){ const r = jget('nread', []); if (!r.includes(v)) jset('nread', [...r, v]); render(); },
@@ -970,7 +989,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
   if (b && !b.disabled) acts[b.dataset.act](b.dataset.v);
 });
-document.addEventListener('input', e => { if (e.target.id === 'lq') { S.lq = e.target.value; const l = $('#llist'); if (l) l.innerHTML = libCards(); } });
+document.addEventListener('input', e => { if (e.target.id === 'lq' && S.lt === 'dict') { const d = dictState(); d.q = e.target.value; d.l = ''; d.page = 0; clearTimeout(dictTimer); dictTimer = setTimeout(dictLoad, 300); } else if (e.target.id === 'lq') { S.lq = e.target.value; const l = $('#llist'); if (l) l.innerHTML = libCards(); } });
 document.addEventListener('input', e => { if (e.target.id === 'gq') { S.q = e.target.value; const l = $('#glist'); if (l) l.innerHTML = gcards(); } });
 addEventListener('click', musicSync);
 addEventListener('keydown', e => {

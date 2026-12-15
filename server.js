@@ -319,6 +319,12 @@ const server = http.createServer(async (req, res) => {
     if (a) { const w = store.words.find(x => x.id === a[1]); // only reviewed recordings are public
       return w && w.review === 'reviewed' && w.audioMeta && w.audioMeta.ext === a[2] ? sendFile(res, audioFile(w), MIME[a[2]], 'no-cache') : send(res, 404, { error: 'not_found' }); }
     if (p === '/admin' || p === '/admin/') return sendFile(res, path.join(__dirname, 'views', 'admin.html'), TYPES['.html'], 'no-store');
+    if (p === '/api/library') { // public, read-only dictionary browse and search for the Library tab
+      const q = new URL(req.url, 'http://x').searchParams, t = str(q.get('q'), 60).toLowerCase(), L = str(q.get('l'), 1).toLowerCase(), pg = Math.max(0, +q.get('page') || 0), N = 40, hit = [];
+      DICT.forEach(e => { if ((!L || e.edo.toLowerCase().startsWith(L)) && (!t || e.edo.toLowerCase().includes(t) || e.en.toLowerCase().includes(t))) hit.push({ edo: e.edo, en: e.en }); });
+      hit.sort((x, y) => x.edo.localeCompare(y.edo, 'en'));
+      return send(res, 200, { total: DICT.length, found: hit.length, page: pg, size: N, items: hit.slice(pg * N, pg * N + N) });
+    }
     if (p === '/api/play') { if (req.method !== 'POST') return send(res, 404, { error: 'not_found' }); const ok = countPlay(await jbody(req), ipOf(req)); if (ok) { clearTimeout(playSave); playSave = setTimeout(save, 5000); playSave.unref(); } return send(res, ok ? 200 : 400, { ok }); }
     if (p.startsWith('/api/user/')) return await userRoute(req, res, p.slice(10));
     if (p === '/api/voice') return await voiceRoute(req, res, new URL(req.url, 'http://x').searchParams);

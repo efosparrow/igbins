@@ -222,7 +222,7 @@ const LI = {
   heart: IC('<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>')
 };
 LI.heartOn = LI.heart.replace('fill="none"', 'fill="currentColor"');
-const SCREENS = ['home', 'games', 'gdetail', 'saves', 'learn', 'rewards', 'profile', 'settings', 'help', 'parent', 'notifs', 'history'];
+const SCREENS = ['home', 'games', 'gdetail', 'saves', 'learn', 'library', 'rewards', 'profile', 'settings', 'help', 'parent', 'notifs', 'history'];
 function applySet(){
   document.documentElement.style.setProperty('--ts', ST.ts);
   document.documentElement.classList.toggle('calm', ST.calm);
@@ -593,7 +593,21 @@ addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') move(BACK, FWD); else if (e.key === 'ArrowRight') move(FWD, BACK);
 });
 
+const NUMS = 'one two three four five six seven eight nine ten'.split(' ');
+const libAll = () => C.words.concat(C.bank || []).map(w => ({ ...w, n: w.num || NUMS.indexOf(String(w.en).toLowerCase()) + 1 }));
+function libCards(){
+  const nums = S.lt !== 'words', flat = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), q = flat(S.lq || '');
+  const l = libAll().filter(w => !!w.n === nums && (!q || flat(w.edo + ' ' + w.en + ' ' + (w.n || '')).includes(q))).sort((a, b) => nums ? a.n - b.n : String(a.en).localeCompare(b.en));
+  return `<p class="small">${l.length} ${nums ? 'numbers' : 'words'}</p><div class="grid">${l.map(w => `<div class="card">${w.n ? `<p><b>${w.n}</b></p>` : ''}<h2>${esc(w.edo)}</h2><p>${esc(w.en)}</p><span class="tag">${w.review === 'reviewed' ? '✔ reviewed' : 'draft'}</span>
+    <button class="btn alt" data-act="lplay" data-v="${esc(w.audio || '')}" ${w.audio ? '' : 'disabled'}>${w.audio ? 'Hear it' : 'No recording yet'}</button></div>`).join('')}</div>`;
+}
+
 const view = {
+  library(){
+    const T = (v, t) => `<button class="opt" data-act="ltab" data-v="${v}" aria-pressed="${(S.lt || 'numbers') === v}">${t}</button>`;
+    return `<h1>Edo Library</h1><div class="row">${T('numbers', 'Numbers')}${T('words', 'Words')}</div>
+    <label for="lq"><b>Search</b></label><input id="lq" type="search" autocomplete="off" placeholder="Edo, English or number" value="${esc(S.lq || '')}"><div id="llist">${libCards()}</div>`;
+  },
   games(){
     const lv = S.level || 'junior', B = (a, v, t, on) => `<button class="opt" data-act="${a}" data-v="${v}" aria-pressed="${on}">${t}</button>`;
     return `<h1>Games</h1>
@@ -870,6 +884,8 @@ const acts = {
   voice(v){ ST.voice = v; jset('set', ST); render(); speak('Hello, I will read to you.'); },
   mk(v){ mkAct(v); },
   nav(v){ go(v); },
+  ltab(v){ S.lt = v; render(); },
+  lplay(v){ if (v && ST.snd) new Audio(v).play().catch(() => {}); },
   claim(v){ const c = CH.find(x => x.k === v), i = chInfo(c); if (!i.done || i.claimed) return; const cl = jget('claims', {}); cl[i.key] = 1; jset('claims', cl); store.set('pts', pts() + c.p); logRH(c.t, c.p); render(); toast('+' + c.p + ' points!'); },
   nread(v){ const r = jget('nread', []); if (!r.includes(v)) jset('nread', [...r, v]); render(); },
   nall(){ jset('nread', NEWS.map(x => x.id)); render(); },
@@ -946,7 +962,7 @@ function render(){
   $('#lvl').textContent = inFlow ? (S.level === 'junior' ? 'Junior' : 'Explorer') : '';
   $('#hpause').hidden = !inFlow; $('#hhelp').hidden = inFlow; $('#hset').hidden = inFlow;
   document.body.classList.toggle('hasnav', nav); $('#nav').hidden = !nav;
-  if (nav) $('#nav').innerHTML = [['home', 'Home', LI.home], ['games', 'Games', LI.games], ['learn', 'Learn', LI.learn], ['rewards', 'Rewards', LI.rewards], ['profile', 'Me', LI.me]]
+  if (nav) $('#nav').innerHTML = [['home', 'Home', LI.home], ['games', 'Games', LI.games], ['learn', 'Learn', LI.learn], ['library', 'Library', LI.learn], ['rewards', 'Rewards', LI.rewards], ['profile', 'Me', LI.me]]
     .map(([id, t, i]) => `<button data-act="nav" data-v="${id}" ${S.step === id || (id === 'profile' && ['parent', 'saves', 'history'].includes(S.step)) || (id === 'home' && S.step === 'notifs') || (id === 'games' && S.step === 'gdetail') ? 'aria-current="page"' : ''}><span aria-hidden="true">${i}</span>${t}</button>`).join('');
   app.innerHTML = (S.step === 'start' ? '' : navBar()) + view[S.step]() + (inFlow && OBJ[S.step] ? '<div class="row"><button class="btn alt" data-act="obj">Objectives</button><button class="btn alt" data-act="hint">Hint</button></div>' : '');
 }
@@ -954,6 +970,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
   if (b && !b.disabled) acts[b.dataset.act](b.dataset.v);
 });
+document.addEventListener('input', e => { if (e.target.id === 'lq') { S.lq = e.target.value; const l = $('#llist'); if (l) l.innerHTML = libCards(); } });
 document.addEventListener('input', e => { if (e.target.id === 'gq') { S.q = e.target.value; const l = $('#glist'); if (l) l.innerHTML = gcards(); } });
 addEventListener('click', musicSync);
 addEventListener('keydown', e => {

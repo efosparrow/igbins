@@ -19,6 +19,9 @@ const A={"village": "data:image/webp;base64,UklGRoiIAQBXRUJQVlA4IHyIAQDQlAWdASro
 const get=k=>{try{return localStorage.getItem('igbins:'+k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem('igbins:'+k,v)}catch(e){}},json=(k,d)=>{try{return JSON.parse(get(k))||d}catch(e){return d}};
 const ST=json('set',{});let mute=ST.snd===false;
 const track=ev=>{try{fetch('/api/play',{method:'POST',keepalive:true,body:JSON.stringify({g:'run',ev,lv:big?'explorer':'junior'})}).catch(()=>{})}catch(e){}};
+const EDO={},NAMES='one two three four five six seven eight nine ten'.split(' ');
+fetch('/content.json').then(r=>r.json()).then(d=>{for(const w of d.words.concat(d.bank||[])){const n=w.num||NAMES.indexOf(String(w.en).toLowerCase())+1;if(n&&!EDO[n])EDO[n]=w}}).catch(()=>{});
+function count(n){const w=EDO[n],s=n%5?String(n):n+'! Wow!';if(!mute&&w&&w.audio){try{speechSynthesis.cancel()}catch(e){}new Audio(w.audio).play().catch(()=>{})}else say(s)}
 function reward(){track('done');put('pts',(+get('pts')||0)+10);const b=json('badges',[]);if(!b.includes('drum')){b.push('drum');put('badges',JSON.stringify(b))}const r=json('rh',[]);r.unshift({t:'Drum Run',p:10,ts:Date.now()});put('rh',JSON.stringify(r.slice(0,30)))}
 const c=document.getElementById('c'),x=c.getContext('2d'),menu=document.getElementById('menu'),GOAL=15;
 let W,H,state='menu',big=false,lane=0,px=0,jy=0,vy=0,got=0,T=0,D=0,items=[],fx=[],spawn=0,shake=0,hurt=0,beat=0,drumZ=1,hits=0,pop=0,ac;
@@ -64,7 +67,7 @@ if(state==='run'){
  for(const o of items){o.z-=speed*dt;
   if(!o.done&&o.z<.04){const near=Math.abs(o.l-px)<.5;
    if(near&&o.bad&&jy<H*.05){o.done=1;hurt=.6;shake=big?14:6;tone(120,.25,'sawtooth',.2,60);if(big)got=Math.max(0,got-1)}
-   else if(near&&!o.bad){o.done=o.gone=1;got++;pop=1;const p=proj(o.l,0);burst(p.X,p.Y-60,18);tone(500+got*45,.18,'triangle',.3,900+got*45);fx.push({x:p.X,y:p.Y-H*.2,vx:0,vy:-260,life:1,txt:got});if(got%5===0){shake=10;for(let i=1;i<5;i++)burst(W*i/5,H*.3,16)}if(got===GOAL){say('Now play the drum!');drumZ=1.2}else say(got%5?String(got):got+'! Wow!')}
+   else if(near&&!o.bad){o.done=o.gone=1;got++;pop=1;const p=proj(o.l,0);burst(p.X,p.Y-60,18);tone(500+got*45,.18,'triangle',.3,900+got*45);fx.push({x:p.X,y:p.Y-H*.2,vx:0,vy:-260,life:1,txt:got});if(got%5===0){shake=10;for(let i=1;i<5;i++)burst(W*i/5,H*.3,16)}if(got===GOAL){say('Now play the drum!');drumZ=1.2}else count(got)}
    else o.done=1}}
  items=items.filter(o=>!o.gone&&o.z>-.12);
  if(got>=GOAL){drumZ-=speed*dt*1.4;if(drumZ<=.15){state='drum';items=[]}}
@@ -90,7 +93,7 @@ if(state==='drum'||state==='win'){
  pic('drum',W/2,H*.9,u*.55,0,pop*.14);
  if(state==='win'){if(Math.random()<.25)burst(Math.random()*W,Math.random()*H*.4,14);for(let i=0;i<3;i++)pic('star',W/2+(i-1)*u*.27,H*.19-(i==1?18:0),u*.23,Math.sin(T*3+i)*.15)}
  else if(!pop){x.font=u*.15+'px system-ui';x.textAlign='center';x.fillText('👆',W/2,H*.74+Math.sin(T*8)*14)}}
-for(const f of fx){f.life-=dt;f.vy+=500*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.txt){x.font='900 72px system-ui';x.textAlign='center';x.lineWidth=10;x.strokeStyle='#7a2e0c';x.strokeText(f.txt,f.x,f.y);x.fillStyle='#ffe27a';x.fillText(f.txt,f.x,f.y)}else{x.fillStyle=f.col;x.beginPath();x.arc(f.x,f.y,Math.max(0,f.life*9),0,7);x.fill()}}
+for(const f of fx){f.life-=dt;f.vy+=500*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.txt){x.font='900 72px system-ui';x.textAlign='center';x.lineWidth=10;x.strokeStyle='#7a2e0c';x.strokeText(f.txt,f.x,f.y);x.fillStyle='#ffe27a';x.fillText(f.txt,f.x,f.y);const w=EDO[f.txt];if(w){x.font='900 34px system-ui';const t=w.edo+(w.review==='reviewed'?'':' (draft)');x.lineWidth=7;x.strokeText(t,f.x,f.y+46);x.fillText(t,f.x,f.y+46)}}else{x.fillStyle=f.col;x.beginPath();x.arc(f.x,f.y,Math.max(0,f.life*9),0,7);x.fill()}}
 fx=fx.filter(f=>f.life>0);x.restore();
 if(state==='run'||state==='drum'){const n=state==='run'?got/GOAL:hits/10,w=Math.min(W-90,360),X=(W-w-44)/2;
  x.fillStyle='#3a1a08cc';x.beginPath();x.roundRect(X,14,w,24,12);x.fill();

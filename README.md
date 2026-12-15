@@ -119,3 +119,11 @@ New file `public/mission-play.js` (loaded at the end of `index.html`, cache `igb
 - **Tuning**: speeds, timing windows and sizes are constants at the top of each function in `mission-play.js` (field is 300 x 420 logical units). Pause, Objectives and Hint work in the mission steps.
 - Saved games from the old flow restart at the first new step.
 - **Not done**: no new art (Igbin, the parents and props are drawn in code; the Trickster uses `img/characters/trickster.webp`), no sound files, and the Iye/Érhá people are simple placeholders to be replaced with approved art. Game settings in `/admin` do not control these three steps yet.
+
+## Dictionary word pool (v1.1)
+The dictionary (`library/edo-dictionary.json`, 3,808 entries, Agheyisi 1986, OCR) is now the main source of vocabulary, not just the 128-word phrasebook list.
+- `node tools/mine-dictionary.js` mines it into `library/edo-dictionary-words.json`: nouns and adjectives whose first meaning is a simple everyday word (animals, food and drink, body, family and people, home things, nature and places, colours and sizes). Only the headword, our own one-word English label, the topic and the page number are kept; the dictionary's definitions and example sentences are not copied. Edit the word lists at the top of the script to widen or narrow the pool, then run it again and restart the server.
+- On start the server adds them (`dx-NNNNN`) as pending library words, skipping any word the app already has (82 added in the first run, 14 duplicates skipped). They show in `/admin` under **Word library: ... (dictionary)** with the headword, OCR pronunciation and page. Headwords have **no underdots or tone marks**, and OCR has mangled some (for example "Omomg"): the reviewer must correct each one against the printed page.
+- They reach the Bini Words game as draft words while `SHOW_DRAFT_WORDS` is on. **Set `SHOW_DRAFT_WORDS=0` before launch** so children only see reviewed words.
+- Explorer now counts one to five in the mission (the trail signs and the satchel use the number words from the numbers library).
+- Rights: the dictionary is copyrighted. This pool uses single headwords only, but get the publisher's permission before launch and keep the reviewer-only rule for its text.

@@ -8,6 +8,7 @@
 (function () {
   'use strict';
   const W = 300, H = 420; // logical field size for all three steps (aspect 5:7)
+  const NUMW = ['n1', 'eva', 'eha', 'n4', 'n5']; // Edo number words 1-5 (from the word bank / numbers library)
 
   const CSS = `
 .mp-wrap{width:100%;max-width:430px;margin:6px auto}
@@ -126,17 +127,17 @@ html.calm .mp-f *,html.calm .mp-f{animation:none!important;transition:none!impor
 
   function trailStart() {
     S.mc = []; const f = $('#mpf'); if (!f) return;
-    const ex = !junior(), ask = Math.random() < .5 ? 'eva' : 'eha', n = ask === 'eva' ? 2 : 3, lane = Math.random() < .5 ? 'L' : 'R';
+    const ex = !junior(), n = ex ? 2 + (Math.random() * 3 | 0) : 2, ask = NUMW[n - 1], wn = n === 2 ? 3 : Math.random() < .5 ? n - 1 : n + 1, lane = Math.random() < .5 ? 'L' : 'R';
     const divider = [140, 70, 160, 142], dead = lane === 'L' ? [160, 70, 260, 82] : [40, 70, 140, 82], gate = [40, 194, 260, 206];
     const sticks = k => '<i class="mp-stk"></i>'.repeat(k);
-    const T = TS = { ex, ask, n, lane, x: 150, y: 392, tx: 0, ty: 0, hasT: false, down: false, keys: {}, open: false, done: false, got: 0,
+    const T = TS = { ex, ask, n, wn, lane, x: 150, y: 392, tx: 0, ty: 0, hasT: false, down: false, keys: {}, open: false, done: false, got: 0,
       cp: { x: 150, y: 392 }, grace: 0, stuck: 0, deadAt: 0, hinted: 0, flip: 1, rects: [divider, dead], gate,
       guards: [{ x: 70, y: 330, t: 0, c: 3.6, s: -1 }, { x: 232, y: 272, t: 1.9, c: 3.6, s: -1 }] };
     f.innerHTML =
       rect('hedge', [0, 0, 40, H]) + rect('hedge', [260, 0, W, H]) + rect('hedge', divider) + rect('hedge', dead) + rect('gate', gate).replace('class="mp-r gate"', 'class="mp-r gate" id="mpgate"') +
       box('mp-door', 150, 38, 66, ART.door()) +
-      box('mp-sign' + (ex ? '' : (lane === 'L' ? ' glow' : '')), 92, 154, 57, sticks(lane === 'L' ? n : 5 - n)) +
-      box('mp-sign' + (ex ? '' : (lane === 'R' ? ' glow' : '')), 208, 154, 57, sticks(lane === 'R' ? n : 5 - n)) +
+      box('mp-sign' + (ex ? '' : (lane === 'L' ? ' glow' : '')), 92, 154, 57, sticks(lane === 'L' ? n : wn)) +
+      box('mp-sign' + (ex ? '' : (lane === 'R' ? ' glow' : '')), 208, 154, 57, sticks(lane === 'R' ? n : wn)) +
       PR.map((p, i) => box('mp-print', p[0], p[1], 24, '🐾', '', i).replace('class="mp-e mp-print"', `class="mp-e mp-print" data-i="${i}"`)).join('') +
       T.guards.map((g, i) => box('mp-guard', g.x, g.y, 42, `<span class="face">😴</span><span class="ring"></span>`).replace('class="mp-e mp-guard"', `class="mp-e mp-guard" id="mpg${i}"`)).join('') +
       box('mp-npc', 112, 198, 45, person('#ff9f2e') + `<b>${esc(wd('iye').edo)}</b>`, '').replace('class="mp-e mp-npc"', 'class="mp-e mp-npc" id="mpiye"') +
@@ -285,7 +286,7 @@ html.calm .mp-f *,html.calm .mp-f{animation:none!important;transition:none!impor
   // Step 3: pack the right number of drumsticks into the satchel (Edo number words)
   function sticks(f) {
     addClue('c3', true);
-    const ex = !junior(), ask = ex ? (Math.random() < .5 ? 'eva' : 'eha') : 'eva', n = ask === 'eva' ? 2 : 3, order = ['n1', 'eva', 'eha'];
+    const ex = !junior(), n = ex ? 2 + (Math.random() * 4 | 0) : 2, ask = NUMW[n - 1], order = NUMW;
     let count = 0, over = 0;
     const c3 = C.story.clues.find(c => c.id === 'c3');
     msg(`3 of 3 · Pack <b>${esc(wd(ask).edo)}</b> drumsticks in the satchel${ex ? '.' : ` (${n}).`}`, `${c3.text} Pack ${n} drumsticks in the satchel.`);
@@ -361,8 +362,8 @@ html.calm .mp-f *,html.calm .mp-f{animation:none!important;transition:none!impor
   // ======================================================================
   // wiring into the app
   // ======================================================================
-  view.trail = () => shell('trail', ['koyo', 'iye', 'erha', 'eva', 'eha']);
-  view.fix = () => shell('fix', ['n1', 'eva', 'eha']);
+  view.trail = () => shell('trail', ['koyo', 'iye', 'erha', 'eva', 'eha', 'n4', 'n5']);
+  view.fix = () => shell('fix', ['n1', 'eva', 'eha', 'n4', 'n5']);
   view.finale = () => shell('fin', ['eva', 'eha']);
   const w = id => wd(id).edo;
   Object.defineProperties(OBJ, {
@@ -371,8 +372,8 @@ html.calm .mp-f *,html.calm .mp-f{animation:none!important;transition:none!impor
     finale: { get: () => junior() ? 'Tap the drums when the glowing balls reach them to fill the Festival Meter.' : 'Hit each ball on its drum. The Trickster calls the count in Edo. Fill the Festival Meter.', enumerable: true }
   });
   Object.defineProperties(HINT, {
-    trail: { get: () => junior() ? 'Touch where you want Igbin to go. Glowing footprints and the glowing path show the way.' : `Hold and drag to walk, let go to freeze. ${w('eva')} means two and ${w('eha')} means three. Count the sticks on each sign.`, enumerable: true },
-    fix: { get: () => `Drag with your finger. ${w('eva')} means two and ${w('eha')} means three. Extra sticks jump back out of the satchel.`, enumerable: true },
+    trail: { get: () => junior() ? 'Touch where you want Igbin to go. Glowing footprints and the glowing path show the way.' : `Hold and drag to walk, let go to freeze. number words are ${NUMW.map(i => w(i)).join(', ')} (one to five). Count the sticks on each sign.`, enumerable: true },
+    fix: { get: () => `Drag with your finger. The number words are ${NUMW.map(i => w(i)).join(', ')} (one to five). Extra sticks jump back out of the satchel.`, enumerable: true },
     finale: { get: () => junior() ? 'You cannot lose. Tap any drum to make music, or tap when a ball is on the drum for a big boost.' : 'Tap the drum in the same colour as the ball when it is on the drum. Missing makes the meter drop a little.', enumerable: true }
   });
   Object.assign(STEPN, { trail: 'Sneaking to the music room', fix: 'In the workshop', finale: 'Playing the royal drum' });
@@ -389,7 +390,7 @@ html.calm .mp-f *,html.calm .mp-f{animation:none!important;transition:none!impor
       if (step === 'trail') trailStart(); else if (step === 'fix') fixStart(); else if (step === 'finale') finStart();
     },
     stop() { cleanups.forEach(c => c()); cleanups = []; TS = null; },
-    steps: ['trail', 'fix', 'finale'],
+    steps: ['trail', 'fix', 'finale'], wd,
     live: step => step === 'trail' || step === 'finale'
   };
 })();

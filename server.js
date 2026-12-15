@@ -35,6 +35,11 @@ LIB.notes = LIB.notes || {};
     LIB.notes[w.id] = { status, label, agheyisi: e.dictForm || '', page: d ? d.pg : null, wikivoyage: e.edo, src: 'Numbers list (1-100)', note: extra, category: 'numbers' };
   }
 })();
+(function mergeDictionaryWords() { // child-friendly pool mined from the dictionary (node tools/mine-dictionary.js); pending until a reviewer checks each word
+  const X = readLib('edo-dictionary-words.json'); if (!X) return;
+  const known = new Set(SEED.words.concat(SEED.bank || [], LIB.words).map(w => fold(w.edo) + '|' + fold(w.en)));
+  for (const w of X.words) { if (known.has(fold(w.edo) + '|' + fold(w.en)) || LIB.words.some(x => x.id === w.id)) continue; const { topic, ...rest } = w; LIB.words.push(rest); LIB.notes[w.id] = X.notes[w.id]; }
+})();
 const ALL = SEED.words.concat(SEED.bank || [], LIB.words);
 const fresh = w => ({ ...w, variety: '', source: '', reviewer: '', reviewedAt: '', audioMeta: null });
 let store;

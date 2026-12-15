@@ -21,8 +21,8 @@ async function api(p,o={}){const r=await fetch('/api/admin/'+p,{credentials:'sam
 const say=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t};
 function login(){app.innerHTML=`<div class="card"><h1>Igbins review</h1><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"><button data-a="login">Sign in</button><p class="msg" id="m" role="status"></p></div>`}
 const OPEN=new Set(),NUMS=['n1','eva','eha','n4','n5','n6','n7','n8','n9','n10'],DRUM=['koyo','iye','erha'];
-const CAT={greetings:'Greetings',numbers:'Numbers',calendar_seasons:'Days, months and seasons',colours:'Colours',body_parts:'Body parts',family:'Family',food_ingredients_fruit:'Food and fruit'};
-const DST={confirmed:'ok',corrected:'pe',meaning_differs:'bad',not_found:'bad'};
+const CAT={greetings:'Greetings',numbers:'Numbers',calendar_seasons:'Days, months and seasons',colours:'Colours',body_parts:'Body parts',family:'Family',food_ingredients_fruit:'Food and fruit',animals:'Animals (dictionary)',food_drink:'Food and drink (dictionary)',body:'Body (dictionary)',family_people:'Family and people (dictionary)',home_things:'Home and things (dictionary)',nature_places:'Nature and places (dictionary)',colours_shapes:'Colours and sizes (dictionary)'};
+const DST={confirmed:'ok',corrected:'pe',meaning_differs:'bad',not_found:'bad',from_dictionary:'pe'};
 function groups(all){const words=all.filter(w=>!w.lib),lib=all.filter(w=>w.lib);return[
  ['g-num','Bini Numbers (Two and Three are also in the drum mission)',words.filter(w=>w.num||NUMS.includes(w.id))],
  ['g-drum','Missing Royal Drum, Word Catch and Bini Words',words.filter(w=>DRUM.includes(w.id))],

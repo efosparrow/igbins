@@ -21,16 +21,10 @@ async function api(p,o={}){const r=await fetch('/api/admin/'+p,{credentials:'sam
 const say=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t};
 function login(){app.innerHTML=`<div class="card"><h1>Igbins review</h1><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"><button data-a="login">Sign in</button><p class="msg" id="m" role="status"></p></div>`}
 const OPEN=new Set(),NUMS=['n1','eva','eha','n4','n5','n6','n7','n8','n9','n10'],DRUM=['koyo','iye','erha'];
-const CAT={greetings:'Greetings',numbers:'Numbers',calendar_seasons:'Days, months and seasons',colours:'Colours',body_parts:'Body parts',family:'Family',food_ingredients_fruit:'Food and fruit',animals:'Animals (dictionary)',food_drink:'Food and drink (dictionary)',body:'Body (dictionary)',family_people:'Family and people (dictionary)',home_things:'Home and things (dictionary)',nature_places:'Nature and places (dictionary)',colours_shapes:'Colours and sizes (dictionary)'};
-const DST={confirmed:'ok',corrected:'pe',meaning_differs:'bad',not_found:'bad',from_dictionary:'pe'};
-function groups(all){const words=all.filter(w=>!w.lib),lib=all.filter(w=>w.lib);return[
+function groups(words){return[
  ['g-num','Bini Numbers (Two and Three are also in the drum mission)',words.filter(w=>w.num||NUMS.includes(w.id))],
  ['g-drum','Missing Royal Drum, Word Catch and Bini Words',words.filter(w=>DRUM.includes(w.id))],
- ['g-word','Bini Words only',words.filter(w=>!w.num&&!NUMS.includes(w.id)&&!DRUM.includes(w.id))],
- ...Object.keys(CAT).map(c=>['g-lib-'+c,'Word library: '+CAT[c]+' (hidden from children until reviewed)',lib.filter(w=>w.dict&&w.dict.category===c).sort((a,b)=>c==='numbers'?(a.num||0)-(b.num||0):0)]).filter(g=>g[2].length)]}
-const dictBox=d=>!d?'':`<div class="dict"><b>Dictionary check:</b> <span class="st ${DST[d.status]}">${esc(d.label)}</span><br>Agheyisi 1986: ${d.agheyisi?'<b>'+esc(d.agheyisi)+'</b>':'—'}${d.page?', p. '+esc(d.page):''} · ${esc(d.src||'Wikivoyage')} had: ${esc(d.wikivoyage)||'—'}${d.note?'<br><span class="sm">'+esc(d.note)+'</span>':''}</div>`;
-const orthBox=o=>!o||!o.oral_vowels?'<p class="sm">Not available.</p>':['oral_vowels','Oral vowels','nasal_vowels','Nasal vowels','consonants','Consonants'].reduce((h,x,i,a)=>i%2?h:h+'<h3>'+a[i+1]+'</h3><p>'+o[x].map(g=>'<b>'+esc(g.grapheme)+'</b> '+esc(g.example)+' ('+esc(g.english_gloss)+')').join(' · ')+'</p>','')+'<h3>Tone</h3><p class="sm">High: '+esc(o.tone_system.high_tone)+'<br>Low: '+esc(o.tone_system.low_tone)+'<br>Mid: '+esc(o.tone_system.mid_tone)+'<br>'+esc(o.tone_system.note)+'</p><p class="sm">Source: '+esc(o.source)+'</p>';
-const dictRow=e=>'<div class="dict"><b>'+esc(e.edo)+'</b> ['+esc(e.pron)+'] <i>'+esc(e.pos)+'</i> — '+esc(e.en)+'<br><span class="sm">p. '+esc(e.pg)+' · '+esc(e.id)+(e.rv==='needs_human_verification'?'':' · check this entry')+'</span></div>';
+ ['g-word','Bini Words only',words.filter(w=>!w.num&&!NUMS.includes(w.id)&&!DRUM.includes(w.id))]]}
 const ST={id:'',voice:'male',speaker:'',consent:false,blob:null,rec:null,parts:[],advance:false,msg:''};
 const numOf=w=>w.num||NUMS.indexOf(w.id)+1||0;
 function studioBox(words){
@@ -75,6 +69,14 @@ function gamesBox(G,PL){
   <label>Short description</label><input type="text" data-g="d" value="${esc(c.d)}" placeholder="empty keeps the original">
   ${sc.params.map(p=>`<label>${esc(p.label)} <span class="sm">(default ${p.def})</span></label><input type="number" data-g="${p.k}" value="${c[p.k]}" min="${p.min}" max="${p.max}" step="any">`).join('')}
   <button data-a="gsave">Save</button><button class="alt" data-a="greset">Back to defaults</button><button class="alt" data-a="gup"${i?'':' disabled'}>Move up</button><button class="alt" data-a="gdown"${i<order.length-1?'':' disabled'}>Move down</button><p class="msg" role="status"></p></div>`}).join('')}</details>`}
+const LB={q:'',page:0,data:null};
+function libRows(){const d=LB.data;if(!d)return '';if(!d.found)return '<p class="sm">Nothing found.</p>';
+ return `<p class="sm">${d.found} found, showing ${d.page*25+1}–${d.page*25+d.items.length}</p>`+d.items.map(it=>`<div class="dict" data-i="${it.i}"><b>${esc(it.edo)}</b>: ${esc(it.en)}${it.used?'<br><span class="st ok">already in the game</span>':`<br><label>Bini spelling for the game</label><input type="text" data-l="edo" value="${esc(it.edo)}"><label>Short English (one or two words)</label><input type="text" data-l="en"><label>Number value (only if it is a number)</label><input type="text" data-l="num" inputmode="numeric"><button data-a="luse">Use as a game word</button>`}</div>`).join('')+`<button class="alt" data-a="lprev"${d.page?'':' disabled'}>Back</button><button class="alt" data-a="lnext"${(d.page+1)*25<d.found?'':' disabled'}>Next</button>`}
+function libBox(){return `<details class="card" data-k="library"${OPEN.has('library')?' open':''}><summary><b>Edo-Bini dictionary (reference library)</b></summary>
+ <p class="sm">Search the full Edo-Bini dictionary by Bini word or English meaning. Entries are for reference only and are not shown to children. Pick one, write a short English meaning, and it becomes a draft game word that still needs review.</p>
+ <label for="lq">Search</label><input id="lq" type="text" value="${esc(LB.q)}"><button data-a="lsearch">Search</button><p class="msg" id="lm" role="status"></p><div id="lres">${libRows()}</div></details>`}
+async function libGo(p){const q=document.getElementById('lq').value.trim();if(!q){say('lm','Type a word to search.');return}
+ LB.q=q;LB.page=p;try{LB.data=await api('library?q='+encodeURIComponent(q)+'&page='+p);document.getElementById('lres').innerHTML=libRows();say('lm','')}catch(x){if(x.message!=='auth')say('lm',x.message)}}
 function numbersBox(words){
  const by={};words.forEach(w=>{const n=numOf(w);if(n)(by[n]=by[n]||[]).push(w)});
  const want=Array.from({length:100},(_,i)=>i+1).concat([200,1000,2000]),extra=Object.keys(by).map(Number).filter(n=>!want.includes(n)).sort((a,b)=>a-b);
@@ -87,18 +89,17 @@ function numbersBox(words){
  <button data-a="numadd">Add to the game</button><p class="msg" id="nam" role="status"></p></details>`}
 document.addEventListener('toggle',e=>{const k=e.target.dataset.k;if(k)e.target.open?OPEN.add(k):OPEN.delete(k)},true);
 async function main(){
- const [me,words,log,ref,orth,GM,PL]=await Promise.all([api('me'),api('words'),api('log'),api('ref'),api('orthography'),api('games'),api('plays')]);
+ const [me,words,log,ref,GM,PL]=await Promise.all([api('me'),api('words'),api('log'),api('ref'),api('games'),api('plays')]);
  app.innerHTML=`<h1>Igbins review</h1><button class="alt" data-a="out">Sign out</button> <a href="/api/admin/backup">Download backup</a> · <a href="/api/admin/voices">Download voice recordings</a> · <a href="/record.html" target="_blank">Voice collection page</a>
  ${me.persistent?'':'<div class="warn"><b>No permanent storage.</b> Attach a Railway volume, or reviews and recordings vanish on the next deploy.</div>'}
  <p class="sm">A word shows as “reviewed” to children only after a fluent speaker has checked the spelling and tone marks. Changing the spelling, English or recording sends it back to pending. Recordings stay hidden until the word is reviewed.</p>
- <p class="sm"><b>Word library:</b> words checked against Agheyisi’s <i>Edo-English Dictionary</i> (1986). Children do not see them until you mark them reviewed. A red “check” means the dictionary disagrees or has no entry, so look closely.</p>
- <details class="card"><summary><b>Add words to the library</b></summary><p class="sm">One per line: Bini, English. For numbers add the value: Bini, English, 11. Up to 100 lines.</p><textarea id="bulk" rows="6" style="width:100%"></textarea><button data-a="add">Add words</button><p class="msg" id="am" role="status"></p></details>
+ <details class="card"><summary><b>Add words</b></summary><p class="sm">One per line: Bini, English. For numbers add the value: Bini, English, 11. Up to 100 lines.</p><textarea id="bulk" rows="6" style="width:100%"></textarea><button data-a="add">Add words</button><p class="msg" id="am" role="status"></p></details>
  <button class="alt" data-a="openall">Open all games</button><button class="alt" data-a="closeall">Close all</button>
- ${groups(words).map(([k,title,list])=>`<details class="grp" data-k="${k}"${OPEN.has(k)?' open':''}><summary>${title} (${list.filter(w=>w.review==='reviewed').length} of ${list.length} reviewed)</summary>${list.map(w=>`<details class="card" data-id="${w.id}" data-k="${w.id}"${OPEN.has(w.id)?' open':''}><summary><h2>${esc(w.en)}: ${esc(w.edo)} <span class="st ${w.review==='reviewed'?'ok':'pe'}">${w.review==='reviewed'?'reviewed by '+esc(w.reviewer)+' on '+esc(w.reviewedAt.slice(0,10)):'pending'}</span>${w.audioMeta?' 🎙':''}${w.dict&&w.dict.status!=='confirmed'?' <span class="st bad">check</span>':''}</h2></summary>${dictBox(w.dict)}
+ ${groups(words).map(([k,title,list])=>`<details class="grp" data-k="${k}"${OPEN.has(k)?' open':''}><summary>${title} (${list.filter(w=>w.review==='reviewed').length} of ${list.length} reviewed)</summary>${list.map(w=>`<details class="card" data-id="${w.id}" data-k="${w.id}"${OPEN.has(w.id)?' open':''}><summary><h2>${esc(w.en)}: ${esc(w.edo)} <span class="st ${w.review==='reviewed'?'ok':'pe'}">${w.review==='reviewed'?'reviewed by '+esc(w.reviewer)+' on '+esc(w.reviewedAt.slice(0,10)):'pending'}</span>${w.audioMeta?' 🎙':''}</h2></summary>
  <label>Edo spelling (with tone marks)</label><input type="text" data-f="edo" value="${esc(w.edo)}">
  <label>English</label><input type="text" data-f="en" value="${esc(w.en)}">
  <label>Edo variety / community</label><input type="text" data-f="variety" value="${esc(w.variety)}">
- <label>Source (book, speaker, dictionary)</label><input type="text" data-f="source" value="${esc(w.source)}">
+ <label>Source (speaker, family, other)</label><input type="text" data-f="source" value="${esc(w.source)}">
  <button data-a="save">Save</button>
  <h3>Recording</h3>${w.audioMeta&&w.audioMeta.auto&&w.review!=='reviewed'?'<p class="sm"><b>Auto-attached from the voice collection page.</b> Listen to it before you mark this word reviewed. Uploading another recording replaces it.</p>':''}${w.audioMeta?`<audio controls preload="none" src="/api/admin/word/${w.id}/audio?v=${w.audioMeta.v}"></audio><p class="sm">Speaker: ${esc(w.audioMeta.speaker)}${w.audioMeta.voice?' ('+esc(w.audioMeta.voice)+' voice)':''}, ${esc(w.audioMeta.at.slice(0,10))}</p>`:'<p class="sm">None yet.</p>'}
  <label>Speaker’s name</label><input type="text" data-f="speaker"><input type="file" data-f="file" accept="audio/*,.m4a,.mp3,.wav,.ogg,.opus,.webm">
@@ -107,9 +108,8 @@ async function main(){
  <button data-a="rev">Mark reviewed</button><button class="alt" data-a="pen">Mark pending</button><p class="msg" role="status"></p></details>`).join('')}</details>`).join('')}
  ${gamesBox(GM,PL)}
  ${numbersBox(words)}
+ ${libBox()}
  ${studioBox(words)}
- <details class="card"><summary><b>Edo dictionary lookup (for checking only)</b></summary><p class="sm">Agheyisi, <i>An Edo-English Dictionary</i> (1986), read by scanner (OCR). It is <b>not proofread</b>: special letters and tone marks can be wrong, so check the printed page. Reviewers only; children never see it. Do not share it outside the team without the publisher’s permission.</p><input id="dq" type="search" placeholder="Edo word or English word" style="width:100%"><button data-a="dict">Search</button><div id="dres" aria-live="polite"></div></details>
- <details class="card"><summary><b>Edo alphabet and tone guide</b></summary>${orthBox(orth)}</details>
  <details class="card"><summary><b>Reference art (${ref.length})</b></summary><p class="sm">AI-generated concept art, kept for reference only. It is not approved, its licence is unknown and several cultural details are flagged. Tap a picture to open it full size.</p><div class="rg">${ref.map(r=>`<figure><a href="/api/admin/ref/${esc(r.file)}" target="_blank" rel="noopener"><img loading="lazy" alt="${esc(r.title)}" src="/api/admin/ref/${esc(r.file)}"></a><figcaption class="sm"><b>${esc(r.n)}. ${esc(r.title)}</b><br>${esc(r.style)}${r.group?' · '+esc(r.group):''}<br>${esc(r.note)}</figcaption></figure>`).join('')}</div></details>
  <details class="card"><summary><b>Change log</b></summary><table><tr><th>When</th><th>Who</th><th>What</th></tr>${log.map(l=>`<tr><td>${esc(l.t.slice(0,16).replace('T',' '))}</td><td>${esc(l.who)}</td><td>${esc(l.action)} ${esc(l.id)} ${esc(l.detail)}</td></tr>`).join('')}</table></details>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
@@ -126,12 +126,14 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
    else{const o=[...document.querySelectorAll('[data-gid]')].map(e=>e.dataset.gid),i=o.indexOf(id),j=a==='gup'?i-1:i+1;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];await api('games/order',{method:'POST',headers:H,body:JSON.stringify({order:o})})}
    await main();
   }catch(x){if(x.message!=='auth'){msg.textContent=x.message;alert(x.message)}}return}
+ if(a==='lsearch'){libGo(0);return}if(a==='lnext'){libGo(LB.page+1);return}if(a==='lprev'){libGo(Math.max(0,LB.page-1));return}
+ if(a==='luse'){const d=b.closest('[data-i]'),g=k=>d.querySelector('[data-l='+k+']').value;
+  try{const r=await api('library/use',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({i:+d.dataset.i,edo:g('edo'),en:g('en'),num:g('num')})});OPEN.add('library');await main();alert(r.added?'Added as a draft game word.':'Already in the game.');if(LB.q)libGo(LB.page)}catch(x){if(x.message!=='auth')alert(x.message)}return}
  if(a==='strec'){stRec();return}
  if(a==='ststop'){if(ST.rec&&ST.rec.state!=='inactive'){ST.rec.stop();b.disabled=true;document.getElementById('strec').disabled=false}return}
  if(a==='stup'){if(!ST.blob)return;b.disabled=true;say('stmsg','Saving…');
   try{await api('word/'+ST.id+'/audio?speaker='+encodeURIComponent(ST.speaker)+'&voice='+ST.voice+'&consent='+(ST.consent?1:0),{method:'PUT',headers:{'content-type':'application/octet-stream'},body:ST.blob});
    ST.blob=null;ST.advance=true;ST.msg='Saved. Next number is ready.';await main()}catch(x){b.disabled=false;if(x.message!=='auth')say('stmsg',x.message)}return}
- if(a==='dict'){const q=document.getElementById('dq').value;try{const r=await api('dictionary?q='+encodeURIComponent(q));document.getElementById('dres').innerHTML=r.entries.length?'<p class="sm">'+r.total+' found'+(r.total>40?', showing 40':'')+'</p>'+r.entries.map(dictRow).join(''):'<p class="sm">Nothing found (type at least 2 letters).</p>'}catch(x){say('dres',x.message)}return}
  if(a==='add'){try{const r=await api('words',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:document.getElementById('bulk').value})});await main();alert(r.added+' added, '+r.skipped+' skipped')}catch(x){say('am',x.message)}return}
  const c=b.closest('.card'),id=c.dataset.id,f=k=>c.querySelector('[data-f='+k+']'),msg=c.querySelector('.msg'),J={'content-type':'application/json'};
  try{
@@ -145,6 +147,5 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
 document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='stnum'){ST.id=t.value;ST.blob=null;ST.msg='';main()}
  else if(t.id==='stvoice')ST.voice=t.value;else if(t.id==='stspk')ST.speaker=t.value;else if(t.id==='stcons')ST.consent=t.checked});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='dq')document.querySelector('[data-a=dict]').click()});
 api('me').then(main).catch(()=>login());
 </script></body></html>

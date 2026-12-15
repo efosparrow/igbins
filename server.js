@@ -10,48 +10,34 @@ fs.mkdirSync(path.join(DATA, 'audio'), { recursive: true }); fs.mkdirSync(path.j
 // ---- store: one JSON file on the volume (written atomically) ----
 const SEED = JSON.parse(fs.readFileSync(path.join(ROOT, 'content.json'), 'utf8'));
 const FILE = path.join(DATA, 'store.json');
-// checked word library (admin only until each word is reviewed)
-const LIB = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'library', 'dictionary-check.json'), 'utf8')); } catch { return { words: [], notes: {} }; } })();
-const readLib = f => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'library', f), 'utf8')); } catch { return null; } };
-// reviewer-only dictionary (Agheyisi 1986, OCR). Never sent to children; searched from /admin.
-const DICT = (readLib('edo-dictionary.json') || { entries: [] }).entries;
-const ORTH = readLib('edo-orthography.json') || {};
-const fold = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-DICT.forEach(e => { e.f = fold(e.edo); e.g = fold(e.en); });
-// numbers 1-100: add the ones the app lacks (hidden until reviewed) and attach the dictionary check to the ones it has
-const NUMLIB = (readLib('edo-numbers-1-100.json') || { entries: [] }).entries;
-const NSTAT = { dictionary_confirmed: ['confirmed', 'Matches the dictionary'], dictionary_spelling_differs: ['corrected', 'Dictionary spelling differs'], pattern_differs_from_dictionary: ['corrected', 'Pattern differs from the dictionary'], not_in_dictionary_ocr: ['not_found', 'Not found in the dictionary'] };
-const NUM_IDS = ['n1', 'eva', 'eha', 'n4', 'n5', 'n6', 'n7', 'n8', 'n9', 'n10'];
-LIB.notes = LIB.notes || {};
-(function mergeNumbers() {
-  const have = {}; SEED.words.concat(SEED.bank || [], LIB.words).forEach(w => { const n = NUM_IDS.indexOf(w.id) + 1 || w.num; if (n) have[n] = w; });
-  for (const e of NUMLIB) {
-    let w = have[e.n];
-    if (!w) { w = { id: 'num-' + e.n, edo: e.edo, en: e.en[0].toUpperCase() + e.en.slice(1), icon: 'hello', review: 'pending', lib: true, audio: null, num: e.n }; LIB.words.push(w); }
-    const [status, label] = NSTAT[e.check] || ['not_found', 'Not checked'], d = DICT.find(x => x.id === e.dictId);
-    const extra = [e.status === 'pattern_based_unverified' ? 'Built from the counting pattern, not attested in the source list.' : '', e.checkNote, e.note].filter(Boolean).join(' ');
-    const old = LIB.notes[w.id];
-    if (old) { if (fold(w.edo) !== fold(e.edo)) old.note = ((old.note || '') + ` Numbers list (1-100) has: ${e.edo}. ${extra}`).trim(); continue; }
-    LIB.notes[w.id] = { status, label, agheyisi: e.dictForm || '', page: d ? d.pg : null, wikivoyage: e.edo, src: 'Numbers list (1-100)', note: extra, category: 'numbers' };
-  }
-})();
-(function mergeDictionaryWords() { // child-friendly pool mined from the dictionary (node tools/mine-dictionary.js); pending until a reviewer checks each word
-  const X = readLib('edo-dictionary-words.json'); if (!X) return;
-  const known = new Set(SEED.words.concat(SEED.bank || [], LIB.words).map(w => fold(w.edo) + '|' + fold(w.en)));
-  for (const w of X.words) { if (known.has(fold(w.edo) + '|' + fold(w.en)) || LIB.words.some(x => x.id === w.id)) continue; const { topic, ...rest } = w; LIB.words.push(rest); LIB.notes[w.id] = X.notes[w.id]; }
-})();
-const ALL = SEED.words.concat(SEED.bank || [], LIB.words);
+const ALL = SEED.words.concat(SEED.bank || []);
 const fresh = w => ({ ...w, variety: '', source: '', reviewer: '', reviewedAt: '', audioMeta: null });
 let store;
 const save = () => { fs.writeFileSync(FILE + '.tmp', JSON.stringify(store)); fs.renameSync(FILE + '.tmp', FILE); };
 try { store = JSON.parse(fs.readFileSync(FILE, 'utf8')); }
 catch { store = { words: ALL.map(fresh), log: [] }; save(); }
+{ // one-time clean-up: drop words that came from the removed word library (a copy of the old store is kept first; audio files are not deleted)
+  const keep = store.words.filter(w => !w.lib);
+  if (keep.length !== store.words.length) {
+    const bak = path.join(DATA, 'store-before-library-removal.json');
+    if (!fs.existsSync(bak)) fs.writeFileSync(bak, JSON.stringify(store));
+    store.words = keep; save();
+  }
+}
 const missing = ALL.filter(w => !store.words.some(x => x.id === w.id)); // words added in a later version
 if (missing.length) { store.words.push(...missing.map(fresh)); save(); }
+// ---- Edo-Bini learning library (library/): numbers go into the game, the dictionary stays a searchable reference ----
+const readLib = f => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'library', f), 'utf8')); } catch { return []; } };
+const DICT = readLib('dictionary.json'), LIBNUMS = readLib('numbers.json');
+{ // add library numbers the store does not have yet; never touches existing words, spellings, reviews or recordings
+  const have = new Set(store.words.map(w => w.num || (/^n(\d+)$/.exec(w.id) || [])[1] * 1 || 0).filter(Boolean)); ['eva', 'eha'].forEach((id, i) => store.words.some(w => w.id === id) && have.add(i + 2));
+  const add = LIBNUMS.filter(n => !have.has(n.num)).map(n => fresh({ id: 'n' + n.num, edo: n.edo, en: n.en, num: n.num, icon: 'hello', audio: null, review: 'pending', libnum: true }));
+  const ids = new Set(store.words.map(w => w.id)), fin = add.filter(w => !ids.has(w.id));
+  if (fin.length) { store.words.push(...fin); save(); }
+}
 // ---- game settings (admin can change every game) and anonymous play counters ----
 const P = (k, label, def, min, max, help) => ({ k, label, def, min, max, help });
 const GAME_SCHEMA = {
-  run: { name: 'Drum Run', params: [] },
   binum: { name: 'Bini Numbers', params: [P('start', 'Numbers in stage 1 (1 up to this)', 10, 3, 200, 'Stage 1 asks numbers from 1 up to this value.'), P('step', 'Add this many numbers each stage', 10, 0, 100, 'Stage 2 reaches start + step, and so on, until every number is in.'), P('questions', 'Questions per stage', 8, 3, 20), P('pass', 'Right answers needed to pass', 6, 1, 20), P('choices', 'Answer choices on screen', 3, 2, 4), P('allFrom', 'From this stage use every number (0 = never)', 0, 0, 50)] },
   biword: { name: 'Bini Words', params: [P('questions', 'Questions per stage', 8, 3, 20), P('pass', 'Right answers needed to pass', 6, 1, 20), P('choices', 'Answer choices on screen', 3, 2, 4)] },
   market: { name: 'The Great Edo Market', params: [P('goalJ', 'Junior: items to catch, stage 1', 6, 2, 30), P('goalStepJ', 'Junior: extra items each stage', 2, 0, 10), P('goalE', 'Explorer: coin target, stage 1', 14, 5, 60), P('goalStepE', 'Explorer: extra coins each stage', 5, 0, 20), P('hearts', 'Hearts (mistakes allowed)', 3, 1, 9), P('speed', 'Fall speed (pixels per second)', 110, 40, 400), P('speedStep', 'Faster each stage by', 12, 0, 60), P('spawn', 'Seconds between falling items', 1, .3, 3), P('wanted', 'Junior: how often a needed item falls (%)', 50, 20, 100), P('timeE', 'Explorer: time limit in seconds (0 = none)', 75, 0, 300)] },
@@ -65,7 +51,7 @@ store.gorder = Array.isArray(store.gorder) ? store.gorder : [];
 store.plays = store.plays && typeof store.plays === 'object' ? store.plays : {};
 const gcfgFor = id => { const o = store.gcfg[id] || {}, v = { ...gdef(id) }; for (const k of Object.keys(v)) if (typeof o[k] === 'number') v[k] = o[k]; return { ...v, off: !!o.off, t: o.t || '', d: o.d || '' }; };
 const gcfgPublic = () => Object.fromEntries(Object.keys(GAME_SCHEMA).map(id => [id, gcfgFor(id)]));
-const GAME_IDS = ['run', 'binum', 'biword', 'market', 'mission', 'catch', 'drum'];
+const GAME_IDS = ['binum', 'biword', 'market', 'mission', 'catch', 'drum'];
 const dayOf = () => new Date().toISOString().slice(0, 10);
 function countPlay(b, ip) { // anonymous: game, event, level only. No name, no IP, no device id is stored.
   const g = str(b.g, 12), ev = str(b.ev, 8), lv = b.lv === 'explorer' ? 'explorer' : 'junior';
@@ -82,9 +68,8 @@ let playSave = null;
 const addLog = (who, action, id, detail) => { store.log.unshift({ t: new Date().toISOString(), who, action, id, detail }); store.log = store.log.slice(0, 500); };
 const pub = w => ({ num: w.num || undefined, id: w.id, edo: w.edo, en: w.en, icon: (ALL.find(x => x.id === w.id) || w).icon, review: w.review,
   audio: w.review === 'reviewed' && w.audioMeta ? `/audio/${w.id}.${w.audioMeta.ext}?v=${w.audioMeta.v}` : null });
-const showDrafts = () => process.env.SHOW_DRAFT_WORDS !== '0'; // library words reach the games as drafts; set SHOW_DRAFT_WORDS=0 to hide them until reviewed
 const inBank = w => !SEED.words.some(x => x.id === w.id);
-const publicContent = () => ({ ...SEED, gcfg: gcfgPublic(), gorder: store.gorder, words: store.words.filter(w => !inBank(w)).map(pub), bank: store.words.filter(w => inBank(w) && (!w.lib || showDrafts() || w.review === 'reviewed')).map(pub) });
+const publicContent = () => ({ ...SEED, gcfg: gcfgPublic(), gorder: store.gorder, words: store.words.filter(w => !inBank(w)).map(pub), bank: store.words.filter(inBank).map(pub) });
 function backup() { // daily copy, last 7 kept
   const f = path.join(DATA, 'backups', 'store-' + new Date().toISOString().slice(0, 10) + '.json');
   if (!fs.existsSync(f)) fs.writeFileSync(f, JSON.stringify(store));
@@ -159,7 +144,19 @@ async function adminRoute(req, res, u, seg) {
     if (added) { addLog('admin', 'words added', '', String(added)); save(); }
     return send(res, 200, { added, skipped });
   }
-  if (seg[0] === 'words') return send(res, 200, store.words.map(w => LIB.notes[w.id] ? { ...w, dict: LIB.notes[w.id] } : w));
+  if (seg[0] === 'library' && m === 'GET') { // search the Edo-Bini dictionary (reference only, not shown to children)
+    const q = str(u.searchParams.get('q'), 60).toLowerCase(), pg = Math.max(0, +u.searchParams.get('page') || 0), N = 25;
+    const hit = []; if (q) DICT.forEach((e, i) => { if (e.edo.toLowerCase().includes(q) || e.en.toLowerCase().includes(q)) hit.push({ i, edo: e.edo, en: e.en, used: store.words.some(w => w.src === 'dict:' + i) }); });
+    return send(res, 200, { total: DICT.length, found: hit.length, page: pg, items: hit.slice(pg * N, pg * N + N) });
+  }
+  if (seg[0] === 'library' && seg[1] === 'use' && m === 'POST') { // turn one dictionary entry into a game word (draft, needs review)
+    const b = await jbody(req), e = DICT[+b.i], edo = str(b.edo, 60), en = str(b.en, 60);
+    if (!e || !edo || !en) return send(res, 400, { error: 'empty' });
+    if (store.words.some(w => w.src === 'dict:' + (+b.i) || (w.edo.toLowerCase() === edo.toLowerCase() && w.en.toLowerCase() === en.toLowerCase()))) return send(res, 200, { added: 0 });
+    const n = str(b.num, 8), w = { id: 'w-' + crypto.randomBytes(4).toString('hex'), edo, en, num: /^\d+$/.test(n) ? +n : null, review: 'pending', variety: '', source: 'Agheyisi Edo-Bini dictionary (library)', reviewer: '', reviewedAt: '', audioMeta: null, src: 'dict:' + (+b.i) };
+    store.words.push(w); addLog('admin', 'word from library', w.id, `${edo} = ${en}`); save(); return send(res, 200, { added: 1 });
+  }
+  if (seg[0] === 'words') return send(res, 200, store.words);
   if (seg[0] === 'games' && m === 'GET') return send(res, 200, { schema: GAME_SCHEMA, cfg: gcfgPublic(), order: store.gorder, ids: GAME_IDS });
   if (seg[0] === 'games' && seg[1] === 'order' && m === 'POST') {
     const o = (await jbody(req)).order; if (!Array.isArray(o)) return send(res, 400, { error: 'bad_request' });
@@ -178,13 +175,6 @@ async function adminRoute(req, res, u, seg) {
     const days = Object.keys(store.plays).sort().slice(-14), tot = {};
     for (const d of days) for (const [g, x] of Object.entries(store.plays[d])) { const t = tot[g] = tot[g] || { start: 0, done: 0, lost: 0, junior: 0, explorer: 0, secs: 0, stage: 0 }; for (const k of Object.keys(t)) t[k] += x[k] || 0; }
     return send(res, 200, { days, totals: tot, perDay: days.map(d => ({ day: d, start: Object.values(store.plays[d]).reduce((a, x) => a + x.start, 0) })) });
-  }
-  if (seg[0] === 'orthography') return send(res, 200, ORTH);
-  if (seg[0] === 'dictionary') { // reviewer lookup, max 40 hits
-    const q = fold(str(u.searchParams.get('q'), 60)).trim(); if (q.length < 2) return send(res, 200, { total: 0, entries: [] });
-    const rank = e => e.f === q ? 0 : e.f.startsWith(q) ? 1 : e.f.includes(q) ? 2 : e.g.includes(q) ? 3 : 9;
-    const hits = DICT.map(e => [rank(e), e]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || a[1].f.localeCompare(b[1].f));
-    return send(res, 200, { total: hits.length, entries: hits.slice(0, 40).map(([, e]) => ({ id: e.id, edo: e.edo, pron: e.pron, pos: e.pos, en: e.en, pg: e.pg, rv: e.rv })) });
   }
   if (seg[0] === 'voices') return sendTar(res);
   if (seg[0] === 'log') return send(res, 200, store.log.slice(0, 100));
@@ -319,10 +309,6 @@ const server = http.createServer(async (req, res) => {
     let p; try { p = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { return send(res, 400, { error: 'bad_request' }); }
     if (p === '/healthz') { res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok'); }
     if (p === '/content.json') { res.writeHead(200, { 'content-type': TYPES['.json'], 'cache-control': 'no-cache' }); return res.end(JSON.stringify(publicContent())); }
-    if (p === '/api/words' && req.method === 'GET') { // simple public word list; audioUrl only for reviewed recordings (same rules as /content.json)
-      const c = publicContent();
-      return send(res, 200, { words: c.words.concat(c.bank).map(w => ({ key: w.id, edo: w.edo, english: w.en, reviewed: w.review === 'reviewed', status: w.review === 'reviewed' ? 'reviewed' : 'pending', audioUrl: w.audio || '' })) });
-    }
     let a = /^\/audio\/([a-z0-9-]+)\.(mp3|m4a|ogg|wav|webm)$/.exec(p);
     if (a) { const w = store.words.find(x => x.id === a[1]); // only reviewed recordings are public
       return w && w.review === 'reviewed' && w.audioMeta && w.audioMeta.ext === a[2] ? sendFile(res, audioFile(w), MIME[a[2]], 'no-cache') : send(res, 404, { error: 'not_found' }); }

@@ -1,0 +1,522 @@
+[
+{
+"num": 1,
+"edo": "owo",
+"en": "One"
+},
+{
+"num": 2,
+"edo": "eva",
+"en": "Two"
+},
+{
+"num": 3,
+"edo": "eha",
+"en": "Three"
+},
+{
+"num": 4,
+"edo": "enẹn",
+"en": "Four"
+},
+{
+"num": 5,
+"edo": "isẹn",
+"en": "Five"
+},
+{
+"num": 6,
+"edo": "ehan",
+"en": "Six"
+},
+{
+"num": 7,
+"edo": "ihinron",
+"en": "Seven"
+},
+{
+"num": 8,
+"edo": "erẹnrẹn",
+"en": "Eight"
+},
+{
+"num": 9,
+"edo": "ihinrin",
+"en": "Nine"
+},
+{
+"num": 10,
+"edo": "igbe",
+"en": "Ten"
+},
+{
+"num": 11,
+"edo": "owọrọ",
+"en": "Eleven"
+},
+{
+"num": 12,
+"edo": "iweva",
+"en": "Twelve"
+},
+{
+"num": 13,
+"edo": "iweha",
+"en": "Thirteen"
+},
+{
+"num": 14,
+"edo": "iwenen",
+"en": "Fourteen"
+},
+{
+"num": 15,
+"edo": "ekesugie",
+"en": "Fifteen"
+},
+{
+"num": 16,
+"edo": "enẹn ẹi rrọ vbe ugie",
+"en": "Sixteen"
+},
+{
+"num": 17,
+"edo": "eha ẹi rrọ vbe ugie",
+"en": "Seventeen"
+},
+{
+"num": 18,
+"edo": "eva ẹi rrọ vbe ugie",
+"en": "Eighteen"
+},
+{
+"num": 19,
+"edo": "ọkpa ẹi rrọ vbe ugie",
+"en": "Nineteen"
+},
+{
+"num": 20,
+"edo": "ugie",
+"en": "Twenty"
+},
+{
+"num": 21,
+"edo": "ọkpa yaen ugie",
+"en": "Twenty-one"
+},
+{
+"num": 22,
+"edo": "eva yaen ugie",
+"en": "Twenty-two"
+},
+{
+"num": 23,
+"edo": "eha yaen ugie",
+"en": "Twenty-three"
+},
+{
+"num": 24,
+"edo": "enẹn yaen ugie",
+"en": "Twenty-four"
+},
+{
+"num": 25,
+"edo": "isẹn yaen ugie",
+"en": "Twenty-five"
+},
+{
+"num": 26,
+"edo": "enẹn ẹi rrọ vbe ọgban",
+"en": "Twenty-six"
+},
+{
+"num": 27,
+"edo": "eha ẹi rrọ vbe ọgban",
+"en": "Twenty-seven"
+},
+{
+"num": 28,
+"edo": "eva ẹi rrọ vbe ọgban",
+"en": "Twenty-eight"
+},
+{
+"num": 29,
+"edo": "ọkpa ẹi rrọ vbe ọgban",
+"en": "Twenty-nine"
+},
+{
+"num": 30,
+"edo": "ọgban",
+"en": "Thirty"
+},
+{
+"num": 31,
+"edo": "ọkpa yaen ọgban",
+"en": "Thirty-one"
+},
+{
+"num": 32,
+"edo": "eva yaen ọgban",
+"en": "Thirty-two"
+},
+{
+"num": 33,
+"edo": "eha yaen ọgban",
+"en": "Thirty-three"
+},
+{
+"num": 34,
+"edo": "enẹn yaen ọgban",
+"en": "Thirty-four"
+},
+{
+"num": 35,
+"edo": "isẹn yaen ọgban",
+"en": "Thirty-five"
+},
+{
+"num": 36,
+"edo": "enẹn ẹi rrọ vbe iyeva",
+"en": "Thirty-six"
+},
+{
+"num": 37,
+"edo": "eha ẹi rrọ vbe iyeva",
+"en": "Thirty-seven"
+},
+{
+"num": 38,
+"edo": "eva ẹi rrọ vbe iyeva",
+"en": "Thirty-eight"
+},
+{
+"num": 39,
+"edo": "ọkpa ẹi rrọ vbe iyeva",
+"en": "Thirty-nine"
+},
+{
+"num": 40,
+"edo": "iyeva",
+"en": "Forty"
+},
+{
+"num": 41,
+"edo": "owo yaen iyeva",
+"en": "Forty-one"
+},
+{
+"num": 42,
+"edo": "eva yaen iyeva",
+"en": "Forty-two"
+},
+{
+"num": 43,
+"edo": "eha yaen iyeva",
+"en": "Forty-three"
+},
+{
+"num": 44,
+"edo": "enẹn yaen iyeva",
+"en": "Forty-four"
+},
+{
+"num": 45,
+"edo": "isẹn yaen iyeva",
+"en": "Forty-five"
+},
+{
+"num": 46,
+"edo": "enẹn ẹi rrọ vbe ekigbesiyeha",
+"en": "Forty-six"
+},
+{
+"num": 47,
+"edo": "eha ẹi rrọ vbe ekigbesiyeha",
+"en": "Forty-seven"
+},
+{
+"num": 48,
+"edo": "eva ẹi rrọ vbe ekigbesiyeha",
+"en": "Forty-eight"
+},
+{
+"num": 49,
+"edo": "ọkpa ẹi rrọ vbe ekigbesiyeha",
+"en": "Forty-nine"
+},
+{
+"num": 50,
+"edo": "ekigbesiyeha",
+"en": "Fifty"
+},
+{
+"num": 51,
+"edo": "owo yaen ekigbesiyeha",
+"en": "Fifty-one"
+},
+{
+"num": 52,
+"edo": "eva yaen ekigbesiyeha",
+"en": "Fifty-two"
+},
+{
+"num": 53,
+"edo": "eha yaen ekigbesiyeha",
+"en": "Fifty-three"
+},
+{
+"num": 54,
+"edo": "enẹn yaen ekigbesiyeha",
+"en": "Fifty-four"
+},
+{
+"num": 55,
+"edo": "isẹn yaen ekigbesiyeha",
+"en": "Fifty-five"
+},
+{
+"num": 56,
+"edo": "enẹn ẹi rrọ vbe iyeha",
+"en": "Fifty-six"
+},
+{
+"num": 57,
+"edo": "eha ẹi rrọ vbe iyeha",
+"en": "Fifty-seven"
+},
+{
+"num": 58,
+"edo": "eva ẹi rrọ vbe iyeha",
+"en": "Fifty-eight"
+},
+{
+"num": 59,
+"edo": "ọkpa ẹi rrọ vbe iyeha",
+"en": "Fifty-nine"
+},
+{
+"num": 60,
+"edo": "iyeha",
+"en": "Sixty"
+},
+{
+"num": 61,
+"edo": "owo yaen iyeha",
+"en": "Sixty-one"
+},
+{
+"num": 62,
+"edo": "eva yaen iyeha",
+"en": "Sixty-two"
+},
+{
+"num": 63,
+"edo": "eha yaen iyeha",
+"en": "Sixty-three"
+},
+{
+"num": 64,
+"edo": "enẹn yaen iyeha",
+"en": "Sixty-four"
+},
+{
+"num": 65,
+"edo": "isẹn yaen iyeha",
+"en": "Sixty-five"
+},
+{
+"num": 66,
+"edo": "enẹn ẹi rrọ vbe ekigbesiyenen",
+"en": "Sixty-six"
+},
+{
+"num": 67,
+"edo": "eha ẹi rrọ vbe ekigbesiyenen",
+"en": "Sixty-seven"
+},
+{
+"num": 68,
+"edo": "eva ẹi rrọ vbe ekigbesiyenen",
+"en": "Sixty-eight"
+},
+{
+"num": 69,
+"edo": "ọkpa ẹi rrọ vbe ekigbesiyenen",
+"en": "Sixty-nine"
+},
+{
+"num": 70,
+"edo": "ekigbesiyenen",
+"en": "Seventy"
+},
+{
+"num": 71,
+"edo": "owo yaen ekigbesiyenen",
+"en": "Seventy-one"
+},
+{
+"num": 72,
+"edo": "eva yaen ekigbesiyenen",
+"en": "Seventy-two"
+},
+{
+"num": 73,
+"edo": "eha yaen ekigbesiyenen",
+"en": "Seventy-three"
+},
+{
+"num": 74,
+"edo": "enẹn yaen ekigbesiyenen",
+"en": "Seventy-four"
+},
+{
+"num": 75,
+"edo": "isẹn yaen ekigbesiyenen",
+"en": "Seventy-five"
+},
+{
+"num": 76,
+"edo": "enẹn ẹi rrọ vbe iyenen",
+"en": "Seventy-six"
+},
+{
+"num": 77,
+"edo": "eha ẹi rrọ vbe iyenen",
+"en": "Seventy-seven"
+},
+{
+"num": 78,
+"edo": "eva ẹi rrọ vbe iyenen",
+"en": "Seventy-eight"
+},
+{
+"num": 79,
+"edo": "ọkpa ẹi rrọ vbe iyenen",
+"en": "Seventy-nine"
+},
+{
+"num": 80,
+"edo": "iyenen",
+"en": "Eighty"
+},
+{
+"num": 81,
+"edo": "owo yaen iyenen",
+"en": "Eighty-one"
+},
+{
+"num": 82,
+"edo": "eva yaen iyenen",
+"en": "Eighty-two"
+},
+{
+"num": 83,
+"edo": "eha yaen iyenen",
+"en": "Eighty-three"
+},
+{
+"num": 84,
+"edo": "enẹn yaen iyenen",
+"en": "Eighty-four"
+},
+{
+"num": 85,
+"edo": "isẹn yaen iyenen",
+"en": "Eighty-five"
+},
+{
+"num": 86,
+"edo": "enẹn ẹi rrọ vbe ekigbesiyisen",
+"en": "Eighty-six"
+},
+{
+"num": 87,
+"edo": "eha ẹi rrọ vbe ekigbesiyisen",
+"en": "Eighty-seven"
+},
+{
+"num": 88,
+"edo": "eva ẹi rrọ vbe ekigbesiyisen",
+"en": "Eighty-eight"
+},
+{
+"num": 89,
+"edo": "ọkpa ẹi rrọ vbe ekigbesiyisen",
+"en": "Eighty-nine"
+},
+{
+"num": 90,
+"edo": "ekigbesiyisen",
+"en": "Ninety"
+},
+{
+"num": 91,
+"edo": "owo yaen ekigbesiyisen",
+"en": "Ninety-one"
+},
+{
+"num": 92,
+"edo": "eva yaen ekigbesiyisen",
+"en": "Ninety-two"
+},
+{
+"num": 93,
+"edo": "eha yaen ekigbesiyisen",
+"en": "Ninety-three"
+},
+{
+"num": 94,
+"edo": "enẹn yaen ekigbesiyisen",
+"en": "Ninety-four"
+},
+{
+"num": 95,
+"edo": "isẹn yaen ekigbesiyisen",
+"en": "Ninety-five"
+},
+{
+"num": 96,
+"edo": "enẹn ẹi rrọ vbe iyisen",
+"en": "Ninety-six"
+},
+{
+"num": 97,
+"edo": "eha ẹi rrọ vbe iyisen",
+"en": "Ninety-seven"
+},
+{
+"num": 98,
+"edo": "eva ẹi rrọ vbe iyisen",
+"en": "Ninety-eight"
+},
+{
+"num": 99,
+"edo": "ọkpa ẹi rrọ vbe iyisen",
+"en": "Ninety-nine"
+},
+{
+"num": 100,
+"edo": "iyisen",
+"en": "One hundred"
+},
+{
+"num": 140,
+"edo": "ikiokhoe",
+"en": "One hundred and forty"
+},
+{
+"num": 200,
+"edo": "uri",
+"en": "Two hundred"
+},
+{
+"num": 1000,
+"edo": "arriaisen",
+"en": "One thousand"
+},
+{
+"num": 2000,
+"edo": "arriaigbe",
+"en": "Two thousand"
+}
+]

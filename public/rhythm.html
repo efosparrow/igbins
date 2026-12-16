@@ -11,7 +11,7 @@ fetch('/content.json').then(r=>r.json()).then(d=>Object.assign(cfg,(d.gcfg||{}).
 const track=ev=>{try{fetch('/api/play',{method:'POST',keepalive:true,body:JSON.stringify({g:'drum',ev,lv:big?'explorer':'junior'})}).catch(()=>{})}catch(e){}};
 function size(){const d=Math.min(devicePixelRatio||1,2);W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}addEventListener('resize',size);size();
 function tone(f,end,dur,vol){if(!ac||mute)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur)}
-function say(s){if(mute)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.rate=.9;u.pitch=1.2;speechSynthesis.speak(u)}catch(e){}}
+function say(s){}
 const COL=['#ff5d73','#ffc93c','#2fc4a8'],pos=i=>({X:W*(.18+i*.32),Y:H*(i===1?.82:.74)}),R=()=>Math.min(W*.15,H*.13,110);
 function burst(X,Y,col,n){for(let i=0;i<n;i++){const a=Math.random()*6.3,s=80+Math.random()*240;bits.push({x:X,y:Y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-130,life:.8,col:i%3?col:'#fff'})}}
 function beat(i){hit[i]=1;tone([220,170,130][i],50,.3,.6);const p=pos(i);burst(p.X,p.Y-R(),COL[i],8)}

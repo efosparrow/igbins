@@ -233,6 +233,12 @@ main:has(.dx-head){max-width:1080px;background:#05080f;--dxg:#2ee66b;--dxo:#f0b5
 .dx-set{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:0 14px;border:1px solid var(--dxl);border-radius:14px;background:var(--dxc);color:#c9d4ee;font:inherit;font-size:.88em;font-weight:700;cursor:pointer}
 .dx-sec p{margin:4px 0}.dx-sec ol,.dx-sec ul{margin:4px 0;padding-left:22px}.dx-sec li{margin:4px 0}
 .dx-tag{font-size:.78em;color:#9fb0d3}
+.itan{position:relative;overflow:hidden;border-radius:18px;padding:14px 16px 18px;margin:12px 0;min-height:9.5em;color:#fff;text-shadow:0 1px 3px #0009;background-size:250% 250%;animation:itanflow 9s ease-in-out infinite alternate}
+.itan.c0{background-image:linear-gradient(120deg,#7a1f5c,#b3401b,#5b2a86)}.itan.c1{background-image:linear-gradient(120deg,#0b5d4e,#1b4f9c,#0b6e75)}.itan.c2{background-image:linear-gradient(120deg,#8a2b12,#8a5a00,#a3123a)}.itan.c3{background-image:linear-gradient(120deg,#2b2a86,#7a1f7a,#10608a)}
+.itan b{font-size:.8em;letter-spacing:.08em;text-transform:uppercase;color:#ffe08a}.itan-edo{font-size:1.2em;font-weight:700;margin:6px 0;animation:itanin .7s ease both}.itan-en{margin:0 0 6px;animation:itanin .7s .25s ease both}
+.itan i{position:absolute;left:0;bottom:0;height:4px;width:100%;background:#ffe08a;transform-origin:left;animation:itanbar 9s linear both}
+@keyframes itanflow{to{background-position:100% 100%}}@keyframes itanin{from{opacity:0;transform:translateX(36px)}}@keyframes itanbar{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.itan,.itan *{animation:none}}
 .dx-prov{background:var(--dxc,#0d1524);border:1px solid var(--dxo,#f0b552);border-radius:18px;padding:12px 16px;margin:12px 0;color:var(--ink)}
 .dx-provh{display:flex;align-items:center;justify-content:space-between;gap:8px}.dx-provh b{color:var(--dxo,#f0b552);font-size:.8em;letter-spacing:.08em;text-transform:uppercase}
 .dx-provh button{min-height:44px;padding:0 14px;border:1px solid var(--dxl,#1f2d47);border-radius:12px;background:none;color:inherit;font:inherit;font-size:.85em;font-weight:700;cursor:pointer}
@@ -389,7 +395,7 @@ const GAMES = [
 ];
 const DIFF = ['', 'Easy', 'Medium'], CATS = ['Adventure', 'Math', 'Words', 'Music'];
 const OBJ = { welcome: 'Meet Igbin and hear about the missing drum.', explore: 'Find all 3 clues in the exhibition hall.', listen: 'Look at the Edo words. You will need them next.', play: 'Tap the bubble that matches the Edo word.', solve: 'Use the clues to decide who has the drum.', drum: 'Copy the drum beat to open the door.', discover: 'See what happened to the drum.', keeper: 'Listen to every card from the Storykeeper.' };
-const HINT = { welcome: 'Tap Read aloud to hear the story, then Let’s go!', explore: 'Tap each picture. A ✔ shows the clues you found. Find all 3 to go on.', listen: 'Say each word out loud. The pictures help you remember.', play: 'Wait for the word, then tap the bubble that matches it before it floats away.', solve: 'Think about the note and the drumsticks. Was anything else taken?', drum: 'Watch the pads light up, then tap them in the same order. You can try again.', discover: 'Tap the button to carry on.', keeper: 'Tap Next to read the next card.' };
+const HINT = { welcome: 'Read the story, then tap Let’s go!', explore: 'Tap each picture. A ✔ shows the clues you found. Find all 3 to go on.', listen: 'Say each word out loud. The pictures help you remember.', play: 'Wait for the word, then tap the bubble that matches it before it floats away.', solve: 'Think about the note and the drumsticks. Was anything else taken?', drum: 'Watch the pads light up, then tap them in the same order. You can try again.', discover: 'Tap the button to carry on.', keeper: 'Tap Next to read the next card.' };
 const STEPN = { welcome: 'Start of the mission', explore: 'Searching the hall', listen: 'Learning the words', play: 'Word Catch', solve: 'Solving the mystery', drum: 'Rhythm Lock', discover: 'Found the drum', keeper: 'With the Storykeeper' };
 const TUT = [['Your age group', 'Your age picks Junior (3–7) or Explorer (8 and up). A grown-up can change the age or level in Me, then Parent Area.'], ['Solve the mystery', 'Search for clues, learn Edo words and help Igbin find the royal drum.'], ['Stop any time', 'Tap Pause. Your mission is saved, and Continue brings you back.'], ['Collect badges', 'Finish games to earn points and badges in Rewards.']];
 const VOL = [0, .25, .5, .9], SVOL = [0, .25, .5, 1];
@@ -431,16 +437,8 @@ function musicSync(){
   } else if (MU) { clearInterval(MU); MU = null; }
 }
 
-function speak(t){
-  if (!('speechSynthesis' in window)) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(t); u.lang = 'en';
-  const male = ST.voice === 'm', en = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
-  const re = male ? /\bmale|daniel|david|george|alex\b|fred|arthur|guy|ryan/i : /female|samantha|karen|zira|susan|victoria|serena|moira|aria|jenny/i;
-  const pick = en.find(v => re.test(v.name)); if (pick) u.voice = pick;
-  u.pitch = pick ? 1 : male ? .6 : 1.3; speechSynthesis.speak(u); // English only; Edo needs real recordings
-}
-const readBtn = t => `<button class="btn alt" data-act="say" data-v="${esc(t)}">Read aloud</button>`;
+function speak() {} // robot voice removed: only real recordings play
+const readBtn = () => '';
 const words = () => C.words.slice(0, S.level === 'junior' ? 3 : 5);
 const flow = () => FLOW[S.level];
 const next = () => { if (S.solo) { go('games'); toast('Well done! Pick another game.'); return; } const f = flow(), i = f.indexOf(S.step); go(f[i + 1] || 'home'); };
@@ -760,17 +758,16 @@ function proverbCard(){
   if (!PRV || !PRV.length) return '';
   if (PI < 0 || PI >= PRV.length) PI = Math.floor(Math.random() * PRV.length);
   const p = PRV[PI];
-  return `<section class="dx-prov" aria-label="Proverb"><div class="dx-provh"><b>Itan · Proverb</b><button data-act="pnew" aria-label="Show another proverb">🔀 Another</button></div>
-  <p class="dx-provt" lang="bin">${esc(p.edo)}</p>
-  <details class="dx-sec"><summary>Meaning</summary><p class="dx-tag">Word for word</p><p>${esc(p.literal)}</p><p class="dx-tag">What it means</p><p>${esc(p.meaning)}</p><span class="dx-chip">draft</span></details></section>`;
+  return `<section class="itan c${PI % 4}" aria-label="Proverb"><b>Itan · Proverb</b><p class="itan-edo" lang="bin">${esc(p.edo)}</p><p class="itan-en">${esc(p.meaning || p.literal)}</p><span class="dx-chip">draft</span><i aria-hidden="true"></i></section>`;
 }
+setInterval(() => { if (document.hidden || S.brk || S.paused || !PRV || PRV.length < 2 || !document.querySelector('.pcard-slot')) return; PI = (PI + 1) % PRV.length; document.querySelectorAll('.pcard-slot').forEach(n => { n.innerHTML = proverbCard(); }); }, 9000);
 function proverbCards(){
   proverbLoad();
   const flat = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), q = flat(S.lq || '');
   if (!PRV) return '<p class="dx-note">Proverbs could not be loaded. Check your connection and try again.</p>';
   const l = PRV.filter(p => !q || flat(p.edo + ' ' + p.literal + ' ' + p.meaning).includes(q));
   return `<p class="dx-note">${l.length} proverb${l.length === 1 ? '' : 's'} · Itan · Spellings are drafts waiting for a fluent speaker’s review. Tap one to open it.</p>
-  ${l.map(p => `<details class="dx-sec"><summary lang="bin">${esc(p.edo)}</summary><p class="dx-tag">Word for word</p><p>${esc(p.literal)}</p><p class="dx-tag">What it means</p><p>${esc(p.meaning)}</p><span class="dx-chip">draft</span></details>`).join('') || '<p>No proverb matches your search.</p>'}`;
+  ${l.map(p => `<details class="dx-sec"><summary lang="bin">${esc(p.edo)}</summary><p class="dx-tag">Word for word</p><p>${esc(p.literal)}</p>${p.meaning ? `<p class="dx-tag">What it means</p><p>${esc(p.meaning)}</p>` : ''}<span class="dx-chip">draft</span></details>`).join('') || '<p>No proverb matches your search.</p>'}`;
 }
 function libCards(){
   if ((S.lt || 'dict') === 'dict') return dictCards();
@@ -850,7 +847,7 @@ const view = {
   settings(){
     const T = (k, t) => `<button class="opt" data-act="tog" data-v="${k}" aria-pressed="${ST[k]}">${t}: ${ST[k] ? 'On' : 'Off'}</button>`;
     const LV = ['Off', 'Low', 'Medium', 'High'], VB = k => `<div class="row">${LV.map((t, i) => `<button class="opt" data-act="vol" data-v="${k}:${i}" aria-pressed="${ST[k] === i}">${t}</button>`).join('')}</div>`;
-    return `<h1>Settings</h1>${T('snd', 'Sound effects')}<div class="card"><h2>Sound volume</h2>${VB('sv')}</div>${T('music', 'Background music')}<div class="card"><h2>Music volume</h2>${VB('mv')}</div><div class="card"><h2>Reading voice</h2><div class="row">${[['f', 'Female'], ['m', 'Male']].map(([v, t]) => `<button class="opt" data-act="voice" data-v="${v}" aria-pressed="${(ST.voice || 'f') === v}">${t}</button>`).join('')}</div></div><p class="small">Tap a volume to hear it. If you hear nothing, turn off your phone’s silent switch and raise the phone volume.</p>${T('calm', 'Reduced motion')}${T('bg', 'Background pictures')}
+    return `<h1>Settings</h1>${T('snd', 'Sound effects')}<div class="card"><h2>Sound volume</h2>${VB('sv')}</div>${T('music', 'Background music')}<div class="card"><h2>Music volume</h2>${VB('mv')}</div><p class="small">Tap a volume to hear it. If you hear nothing, turn off your phone’s silent switch and raise the phone volume.</p>${T('calm', 'Reduced motion')}${T('bg', 'Background pictures')}
     <div class="card"><h2>Text size</h2><div class="row">${[[1, 'Normal'], [1.2, 'Large'], [1.4, 'Extra large']].map(([v, t]) => `<button class="opt" data-act="ts" data-v="${v}" aria-pressed="${ST.ts === v}">${t}</button>`).join('')}</div></div>
     <button class="btn alt" data-act="signout">Sign out</button><button class="btn alt" data-act="fs">Full Screen</button><button class="btn alt" data-act="resetset">Reset Settings</button>`;
   },
@@ -877,7 +874,9 @@ const view = {
   home(){
     const badge = badges().includes('drum'), sv = jget('save', null), P = prof(), u = ME(), lv = S.level, d = CH[0], di = chInfo(d);
     const SHORT = { market: 'Edo Market', catch: 'Word Catch', drum: 'Rhythm Lock' }, picks = ['market', 'catch', 'drum'].map(id => GAMES.find(g => g.id === id)).filter(g => g && !g.off);
-    return `<div class="card hi"><div class="avatar${avCls(avOf(P.av))}" style="background-image:url(${avUrl(avOf(P.av))})" role="img" aria-label="${avOf(P.av)[1]}"></div>
+    return `<div class="pcard-slot">${proverbCard()}</div>
+    ${u ? '' : '<button class="btn alt" data-act="nav" data-v="start">Sign in or create account</button>'}
+    <div class="card hi"><div class="avatar${avCls(avOf(P.av))}" style="background-image:url(${avUrl(avOf(P.av))})" role="img" aria-label="${avOf(P.av)[1]}"></div>
     <div><h2>Hi, ${esc(u ? u.name : P.name)}!</h2><p class="small">${AGE() ? 'Age ' + ageTxt(AGE()) + ' · ' : ''}${lv ? (lv === 'junior' ? 'Junior' : 'Explorer') + ' · ' : ''}${pts()} points · ${badges().length} of ${BADGES.length} badges</p></div></div>
     ${AGE() ? '' : `<div class="card"><h2>How old are you?</h2><label>Age <select id="ha">${ageOpts(0)}</select></label><button class="btn" data-act="saveage" data-v="ha">Save age</button></div>`}
     <div class="thumb tall" style="background-image:url(/img/brand/loading.webp)" role="img" aria-label="The four Igbins friends looking over an Edo-inspired valley"></div><h1 class="sr">Igbins</h1>
@@ -885,7 +884,6 @@ const view = {
     ${sv && sv.step ? '<button class="btn alt" data-act="cont">Continue your mission</button><button class="btn alt" data-act="gplay" data-v="mission">Start a new mission</button>' : '<button class="btn alt" data-act="gplay" data-v="mission">Start the mission</button>'}
     <div class="card"><h2>${d.t}</h2><p>${d.d} (${di.cnt} of ${d.n})</p><div class="pbar" aria-hidden="true"><i style="width:${Math.round(di.cnt / d.n * 100)}%"></i></div>
     ${di.claimed ? '<p class="small">Done today ✔</p>' : di.done ? `<button class="btn" data-act="claim" data-v="${d.k}">Claim ${d.p} points</button>` : ''}</div>
-    <div class="pcard-slot">${proverbCard()}</div>
     <h2>Play something quick</h2><div class="tiles">${picks.map(g => `<button class="tile" data-act="gplay" data-v="${g.id}" style="background-image:url(${gimg(g)})"><span>${SHORT[g.id] || g.t}</span></button>`).join('')}</div>
     <button class="btn alt" data-act="nav" data-v="games">See all games</button>
     ${C.words.some(w => w.review !== 'reviewed') || C.story.keeper.cards.some(c => c.review === 'pending') ? '<div class="banner">Preview: the Edo words and history notes are drafts waiting for review by a fluent speaker and a history reviewer. Recordings are coming.</div>' : ''}
@@ -1195,7 +1193,7 @@ let sp = false; try { sp = !sessionStorage.getItem('igsplash'); sessionStorage.s
 if (sp) splash.hidden = false;
 const hideSplash = cb => setTimeout(() => { splash.style.opacity = 0; setTimeout(() => { splash.hidden = true; if (cb) cb(); }, sp ? 500 : 0); }, sp ? Math.max(0, 1500 - (Date.now() - t0)) : 0);
 if (navigator.serviceWorker) navigator.serviceWorker.ready.then(r => r.active && r.active.postMessage('media'));
-fetch('/content.json').then(r => r.json()).then(j => { C = j; applyGcfg(); S.step = 'start'; render(); musicSync(); hideSplash(() => { if (!store.get('tut')) tutDlg(0); }); })
+fetch('/content.json').then(r => r.json()).then(j => { C = j; applyGcfg(); go('home'); musicSync(); hideSplash(); })
   .catch(() => { app.textContent = 'Could not load. Please check your connection and try again.'; hideSplash(); });
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 </script>

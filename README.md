@@ -136,7 +136,7 @@ The dictionary (`library/edo-dictionary.json`, 3,808 entries, Agheyisi 1986, OCR
 
 ## Master Library v2.0 and Proverbs
 - `library/dictionary.json` is rebuilt from Master Library V2.0 (5,189 master records) with `python3 tools-build-library.py path/to/MASTER_LIBRARY_V1`: 5,050 entries are shown. The 202 numbered OCR records removed in V2.0 are gone; 145 headwords that still end in an index number ("ibie 1", "sin2") are shown without it (original kept in `ocr`); 138 exact duplicates (same headword and meaning, ignoring case, tone marks and punctuation) are shown once with their audio, picture and sources merged. The master library is not changed.
-- New **Proverbs** tab in the Library (`public/proverbs.json`, 11 itan, written by the build script). Each proverb is folded by default; open it for the word-for-word and plain meaning. Marked draft until a fluent reviewer approves the Edo spelling. The remote audio links in the master are not used.
+- New **Proverbs** tab in the Library (`public/proverbs.json`, 90 itan from Master Library V2.5 (originally 11), written by the build script). Each proverb is folded by default; open it for the word-for-word and plain meaning. Marked draft until a fluent reviewer approves the Edo spelling. The remote audio links in the master are not used.
 - Cache is `igbins-v40`.
 - Rebuilt from Master Library V2.4 (grammar draft): same 5,050 entries as V2.0; no new audio or pictures; the V2.4 part-of-speech labels and draft notes are not shown in the app.
 

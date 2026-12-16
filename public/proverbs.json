@@ -64,5 +64,479 @@
   "edo": "Ẹde ma khiota, ai ren no gue ehi duwa.",
   "literal": "Until the day reaches evening, one does not know who negotiated wealth with their guardian spirit (ẹhi).",
   "meaning": "You cannot judge a person’s ultimate fortune or success until the end of their life or journey."
+ },
+ {
+  "id": "user_added_608d4b236b6e",
+  "edo": "Omo na gba shi ukoko, o vha mi eseke a rhue",
+  "literal": "A child on the back doesn’t find a fortune.",
+  "meaning": "You have to leave your comfort zone to achieve success."
+ },
+ {
+  "id": "user_added_387c27ba8b15",
+  "edo": "Erhali o ka to se omo a, o mi ewuen na",
+  "literal": "A child once scalded by fire gets scared of ashes.",
+  "meaning": "Experience is the best teacher."
+ },
+ {
+  "id": "user_added_0fb368154e5b",
+  "edo": "Ogbe no gbe, la a mase a a na",
+  "literal": "One can only plan for a day that has come.",
+  "meaning": "Learn to make do with what you have."
+ },
+ {
+  "id": "user_added_787fbbf6b56d",
+  "edo": "Ai kha me ovbie orimwin ighe oma he erha vbi iye se",
+  "literal": "You don’t tell the children of the deceased that they didn’t bury their parents properly.",
+  "meaning": "Don’t remind people who are hurt about their problems."
+ },
+ {
+  "id": "user_added_3f2ee7b907af",
+  "edo": "A khe li omo o de e de, oli gbaga",
+  "literal": "When a child is cautioned, they should heed such.",
+  "meaning": "It’s important to heed warnings when you get them."
+ },
+ {
+  "id": "user_added_5c6e2bd04658",
+  "edo": "Ai vben ekpo mase no fien uvun",
+  "literal": "Not having a pocket is better than having one with holes.",
+  "meaning": "What’s worth doing is worth doing well."
+ },
+ {
+  "id": "user_added_6d5769af22fa",
+  "edo": "Erokhi ma mien ebe, ele",
+  "literal": "If the chameleon doesn’t see danger, it won’t run.",
+  "meaning": "There’s a reason for everything."
+ },
+ {
+  "id": "user_added_d1feb325a002",
+  "edo": "Okhiami o la a gbe ima ghue le",
+  "literal": "One’s stomach could be full even when they’re hungry.",
+  "meaning": "You can keep a clear mind even in chaos."
+ },
+ {
+  "id": "user_added_d380198f60d2",
+  "edo": "Omo o wa lewe, lo rhi okholi gbe enejo",
+  "literal": "That a child isn’t entitled to eat kolanut is why the elderly were captured on the battlefield.",
+  "meaning": "Don’t be quick to disregard the opinions of those you deem beneath you."
+ },
+ {
+  "id": "user_added_b138232ba6c8",
+  "edo": "Omo o kha khii le dobe tu agami aa lue, a wuon wen naali",
+  "literal": "If a child insists they can swallow an axe, simply hold it for them.",
+  "meaning": "Sometimes, let people learn from their mistakes."
+ },
+ {
+  "id": "user_added_631972ed729d",
+  "edo": "Omo o ka khi le a mhuo li ogbo, a a lu o omi olimhi",
+  "literal": "A child who fails to appreciate their family is treated as an orphan.",
+  "meaning": "Learn to cherish what you have."
+ },
+ {
+  "id": "user_added_2ee382c1d1c8",
+  "edo": "Aghagha no da usukhure, owan le no egho",
+  "literal": "The stubborn fly follows the corpse to the grave.",
+  "meaning": "Obstinacy or refusal to heed advice can lead to downfall."
+ },
+ {
+  "id": "user_added_2f26e13331e2",
+  "edo": "Okhuo ro ne mie enya ye, o gb'enohen no khin emwan",
+  "literal": "The person who wants to harvest the palm fruit must climb the tree.",
+  "meaning": "Effort and determination are needed to achieve goals."
+ },
+ {
+  "id": "user_added_db7631ba9ddc",
+  "edo": "Ovbokhan evbo ghama da, ukho n'ode ko",
+  "literal": "The child who does not travel thinks his mother's soup is the best.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_892bad1eeabb",
+  "edo": "Agbonran gbe agbonran, o da ne okhon",
+  "literal": "A crab does not beget a bird.",
+  "meaning": "People tend to resemble their origins or roots."
+ },
+ {
+  "id": "user_added_4e59e254f9e6",
+  "edo": "Oyo o rhuo oma, o rh'ukhu edohen",
+  "literal": "The wind that brought the fish to shore will take it back to the sea.",
+  "meaning": "Fortune is transitory; do not become complacent."
+ },
+ {
+  "id": "user_added_ce4d80aae245",
+  "edo": "Ivbi'egho obo no rre, oghe le gha rie",
+  "literal": "The hand that gives is the one that receives.",
+  "meaning": "Generosity often leads to blessings in return."
+ },
+ {
+  "id": "user_added_1fe155f73f4b",
+  "edo": "Oba gha to k'ogho, orhion lo rrin",
+  "literal": "The king’s word is law.",
+  "meaning": "Respect the authority and decisions of a ruler or leader."
+ },
+ {
+  "id": "user_added_e2cb4e9c2c55",
+  "edo": "Okhuo le yo dan gben, no gbo ogie",
+  "literal": "The person who will eat pepper must first remove the seeds.",
+  "meaning": "Prepare adequately and be ready to face challenges."
+ },
+ {
+  "id": "user_added_e842fdd9c506",
+  "edo": "Ukpukpe ma ya rra obo no ma rrho",
+  "literal": "A bird that perches too long on a tree will attract stones.",
+  "meaning": "Do not overstay your welcome or become complacent."
+ },
+ {
+  "id": "user_added_379a5a8ac061",
+  "edo": "Okhuo no re' Ise na ose, oghene no ghi omwan le",
+  "literal": "The person who wants to shoot an arrow must pull the string backward.",
+  "meaning": "Sometimes you must step back or exert extra effort to move forward."
+ },
+ {
+  "id": "user_added_31bcafc83972",
+  "edo": "Agbon rinmwin, akugbe ya",
+  "literal": "Life is a journey; unity sustains it.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_19b1c33da45b",
+  "edo": "Ovbokhan gbe oghe, ovbie ekpen",
+  "literal": "A lazy person blames the fire, not the cooking pot.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_3612d11447bc",
+  "edo": "Iyekowa rhie ewu, ogbe yan oghian",
+  "literal": "A woman who values a goat guards the fence.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_9ac44727e153",
+  "edo": "Oria ne oyi na, uyi ne o ria",
+  "literal": "The sickness that weakens you is the one you ignore.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_eab633cd542b",
+  "edo": "Ukhu di okpia na ye, agbon gbe ne",
+  "literal": "A man's secret is what shapes his life.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_3e2c325388e4",
+  "edo": "Ehi vbe ehi, a gha gha vbe agbon",
+  "literal": "Destiny meets destiny in life.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_31b61a2decba",
+  "edo": "Oba gha to kpere, emwan gha to oromwen",
+  "literal": "When the king speaks, others remain silent.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_ab597a0d44e7",
+  "edo": "Emwin emwin ghe oghian, agbon ma we gbe",
+  "literal": "All things end; life continues.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_c6b41ab1f673",
+  "edo": "Oghe ma gbee, okpa ma yo",
+  "literal": "If the fire doesn't burn, the soup won't boil.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_65bfeb3ec543",
+  "edo": "Ebe ne a yo, vbe ne a gbe",
+  "literal": "What you cook is what you eat.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_c8227d7db899",
+  "edo": "Utete eva mie egbe",
+  "literal": "Two peaks (hills) do not meet.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_2a5af34503cb",
+  "edo": "E no yan iyeke ere o yan aro",
+  "literal": "The owner of the front is the owner of the back.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_11ad7cf42a8a",
+  "edo": "Ai zeto khe omwan ne rho owa",
+  "literal": "You don't cut someone's hair in their absence.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_53e023565726",
+  "edo": "Ai mue iye okhokho vben obo ka re igan",
+  "literal": "You don't pick up a hen and start counting its feathers.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_a0cb8373edc6",
+  "edo": "Emiowo bun gbe vbe owunmwen rhia ere",
+  "literal": "Too much meat does not spoil a pot of soup.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_42bcb78a3594",
+  "edo": "Oghion mwan ma ren vba rre vbie",
+  "literal": "Your enemy does not know what you ate for dinner.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_425b521120be",
+  "edo": "E no ne iyenomwan ne iyen egbere",
+  "literal": "Gossipers do not gossip about themselves.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_5ffbff3983dc",
+  "edo": "Agbon ize logho omwan oma domwanogie",
+  "literal": "Life does not suffer a person so much that it gives no moments for laughter.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_ebb4bb740c20",
+  "edo": "Khere khere ya segbe vbe agbon",
+  "literal": "It is just by a little that one has more than another in this world.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_cf6cf40c147d",
+  "edo": "Ai we ekhoe. Eko gia we",
+  "literal": "The mind is not open for another to see.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_b7113ee34811",
+  "edo": "Ai khue omo ne ekpen gbere",
+  "literal": "You do not drive a child away for the leopard to devour.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_f6044489a286",
+  "edo": "Na gha ya tie ne khuen nie omwan, a ghi tie ne rro owa",
+  "literal": "Rather than call the one who will not answer you, call the one who is present.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_576c6c9eb0c2",
+  "edo": "Egbe na tete ogha khie eken",
+  "literal": "The body we care for so much will eventually turn to earth.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_a71a1fca3f7b",
+  "edo": "Ai mie uwu rhi vbian",
+  "literal": "You cannot find death to plead with.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_b617b958934b",
+  "edo": "Eze/amen vben eghian",
+  "literal": "Water has no enemy.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_2169e723748b",
+  "edo": "Amomo ukpon amomo ivie sokpan omo ghi gia momo",
+  "literal": "You can borrow clothes and beads, but you cannot borrow a child.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_4c20530fae3f",
+  "edo": "Agha gie omwan uhun oghe ovien, aghi ye oghe omon zoe",
+  "literal": "When sent on a foolish errand, deliver it wisely.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_27d4b813e11b",
+  "edo": "Amen gha se ihion to gha se egbe",
+  "literal": "When water reaches the sponge, it reaches the body.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_f43bc2bd1b67",
+  "edo": "No ma mien ukpokpo owa, egie ero ye",
+  "literal": "Anyone without domestic trouble is in bliss.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_5963a09649b2",
+  "edo": "Okhionkpa ghi mwen uyi",
+  "literal": "The loner has no respect.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_bbd875fda652",
+  "edo": "Agha gbe aro ke oto ve ehiri, ta mien udu re",
+  "literal": "When you properly dissect an ant, you will find its heart.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_7d1a4b4038c1",
+  "edo": "Ai wu mue agbon rhie",
+  "literal": "No one dies and takes the world with them.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_9921cabaafcf",
+  "edo": "Irri gha tua gbe oghi fian",
+  "literal": "When a rope gets too tight, it breaks.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_50bb76107cf2",
+  "edo": "Ete gha rhie ai ghi ye obalo",
+  "literal": "When the wound heals, you forget the pain.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_02af21eae85b",
+  "edo": "Ne iku ye oghi de ovbiawa",
+  "literal": "The person who likes play should buy a puppy.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_909bc7162a16",
+  "edo": "Ena we na ya rue okpa kho, khion ose",
+  "literal": "What was meant to punish the rooster made it beautiful.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_4e6d04e6f320",
+  "edo": "Ama sabi wolo ai wolo",
+  "literal": "If you are not an expert at something, do not attempt it.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_6bb75c1909c2",
+  "edo": "Edokpa orho gbe oyunmwun",
+  "literal": "One day the rain beats the sun.",
+  "meaning": "Even the most powerful face setbacks."
+ },
+ {
+  "id": "user_added_b948010c9bfb",
+  "edo": "Efe vben okiekie",
+  "literal": "Wealth has no final owner; people continually become wealthy.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_149a00b9bc2d",
+  "edo": "Ekinadoese ere ehe ye",
+  "literal": "A business done properly makes a profit.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_9397188961f8",
+  "edo": "Uhun gha rre gha ve ekpen, ere vbe egbe ohuan",
+  "literal": "A sick leopard still outmatches a sheep.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_e91ed70cae5f",
+  "edo": "Ai saba akhe no vo ne",
+  "literal": "You do not add to a pot that is already full.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_513b757ae411",
+  "edo": "Asua gha sua egile e ye ebe gue",
+  "literal": "When misfortune is after a snail, it cannot hide under leaves.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_cc3c911ab645",
+  "edo": "Osa se erhan ne nevben ughanmwan",
+  "literal": "God saws wood for the one without an axe.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_7dea99a08f55",
+  "edo": "Ekhue mue omwenmwen vbe no mue etionren",
+  "literal": "Relatives of a mad person feel more shame than the mad person.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_ef49348057cd",
+  "edo": "E re ahianmwen no fua hia o re oghohon",
+  "literal": "Not every white bird is an eagle.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_0905848ef712",
+  "edo": "Ai fie obo ye eko tolo",
+  "literal": "You cannot reach inside your stomach to scratch an itch.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_20675d649985",
+  "edo": "Omwan ne evbienren wiri to gha wewe",
+  "literal": "The person who lost something broadcasts it.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_eb68cb7a9e8e",
+  "edo": "Ai bie okun la",
+  "literal": "You cannot part the ocean to walk through.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_651bba0e028a",
+  "edo": "Ehe no ma gia guan yi, ere emwanta ye",
+  "literal": "Where one is not allowed to speak, there lies the truth.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_9e7a54cf7111",
+  "edo": "Na momo re ukpon oghe omwan ekun ekun",
+  "literal": "The person from whom you borrowed clothes keeps watching your waist.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_8207b3cffcad",
+  "edo": "Evbako e ra rhie ehe re",
+  "literal": "You reap what you sow.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_091ecc856ea6",
+  "edo": "Unu e ro ka mien emwen",
+  "literal": "It is the mouth that first finds trouble.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_b94b5830089d",
+  "edo": "Erhan noma gie owe gbe e ro tie 'gha rhe vba'",
+  "literal": "The tree a farmer could not fell, he calls 'let it be'.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_06ac52d42f2d",
+  "edo": "Ai non ovbokhan we re vbo khian khian vbe agbon",
+  "literal": "You do not ask a child what they will become in life.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_f9e165e2681c",
+  "edo": "Emwen gha le egbo oghi go",
+  "literal": "When an issue passes through the forest, it gets twisted.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_79bec7f00f37",
+  "edo": "Eghe na ya hiorhe or e owie",
+  "literal": "The time you wake up is your morning.",
+  "meaning": ""
+ },
+ {
+  "id": "user_added_eebb65a591ef",
+  "edo": "Ezegbe omwan amen e ra ye won",
+  "literal": "The river kills, yet we still drink water.",
+  "meaning": ""
  }
 ]

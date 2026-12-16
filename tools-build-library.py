@@ -74,7 +74,7 @@ out = kept
 json.dump(out, open(old_path, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 pj = D('data', 'proverbs.json')
 if os.path.exists(pj):
-    pv = [{'id': p['proverb_id'], 'edo': p['edo_text'].strip(), 'literal': p.get('literal_translation', '').strip(), 'meaning': p.get('meaning', '').strip()}
+    pv = [{'id': p['proverb_id'], 'edo': p['edo_text'].strip(), 'literal': (p.get('literal_translation') or '').strip(), 'meaning': (p.get('meaning') or '').strip()}
           for p in json.load(open(pj, encoding='utf8'))['value'] if p.get('edo_text')]
     json.dump(pv, open(os.path.join(here, 'public', 'proverbs.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=1)
     stats['proverbs'] = len(pv)

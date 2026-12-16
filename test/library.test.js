@@ -25,5 +25,5 @@ test('master library v2.0: no duplicates, no index numbers on headwords, proverb
   assert.strictEqual(new Set(keys).size, keys.length, 'duplicate headword + meaning');
   assert.ok(!d.some(e => e.id === 'e1029_1028'), 'removed numbered OCR record is back');
   const p = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'public', 'proverbs.json'), 'utf8'));
-  assert.ok(p.length >= 11 && p.every(x => x.edo && x.literal && x.meaning));
+  assert.ok(p.length >= 90 && p.every(x => x.edo && x.literal)); // meaning is optional: V2.5 has none for some
 });

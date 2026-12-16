@@ -3,6 +3,7 @@ const fs = require('fs'), path = require('path');
 module.exports = ({ DATA, DICT, store, save, send, body, jbody, str, addLog, audioExt, sendFile, core }) => {
   const DIR = path.join(DATA, 'media'); fs.mkdirSync(DIR, { recursive: true });
   store.media = store.media || {}; store.dict = store.dict || {};
+  DICT.forEach((e, i) => { if (e.id === 'eNone') e.id = 'z' + i; });
   const byId = new Map(DICT.map(e => [e.id, e]));
   const TYPE = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', mp3: 'audio/mpeg', m4a: 'audio/mp4', ogg: 'audio/ogg', wav: 'audio/wav', webm: 'audio/webm' };
   const imageExt = b => b[0] === 0xff && b[1] === 0xd8 ? 'jpg' : b.slice(1, 4).toString() === 'PNG' ? 'png' : b.slice(8, 12).toString() === 'WEBP' ? 'webp' : null;

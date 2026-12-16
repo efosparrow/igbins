@@ -184,6 +184,20 @@ summary{cursor:pointer;padding:10px 0}
 .dx-list{list-style:none;padding:0}.dx-list button{display:flex;gap:12px;width:100%;min-height:48px;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;cursor:pointer}
 .dx-list span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0;opacity:.8}.dx-list [aria-current=true]{color:var(--gr)}
 .dx-tabs button:focus-visible,.dx-list button:focus-visible{outline:3px solid var(--ye)}
+main:has(.dx-head){max-width:960px;background:#000}
+.dx-head{background:#173d33;border-radius:16px;padding:16px;color:#fff}
+.dx-head h1{background:none;color:#fff;font-size:1.5em}.dx-head h1::after{display:none}
+.dx-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.dx-badge{background:#06240f;color:#2ee66b;border:0;border-radius:99px;padding:4px 12px;font:700 15px system-ui,sans-serif}button.dx-badge{min-height:44px;cursor:pointer}
+.dx-head input{width:100%;min-height:60px;background:#fff;color:#111;border:0;border-radius:14px;padding:0 16px;font:inherit}
+.dx-head .dx-tabs{border:0;gap:8px;justify-content:flex-start;margin-bottom:0}
+.dx-head .dx-tabs button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:99px;background:#24503f;color:#fff}
+.dx-head .dx-tabs button[aria-pressed=true]{background:#06240f;color:#2ee66b}
+.dx-title{font-size:1.1em;color:#fff}
+.dx{background:none;border:0;padding:0}.dx>.dx-row>.dx-word{color:#3fbf8f}.dx h3{color:#fff}
+.dx-img{display:block;width:100%;max-height:420px;object-fit:contain;background:#fff;border-radius:16px}
+.dx-say{border-block:1px solid var(--line);padding:12px 0;margin-top:14px}
+.dx .dx-two .opt{background:none;border:0;text-align:left;margin:0}
 </style>
 </head>
 <body>
@@ -619,13 +633,13 @@ const POS = { n: 'Nouns', v: 'Verbs', adj: 'Describing words', adv: 'Adverbs' };
 const meaning = t => String(t).replace(/^((n|vb|v|adj|adv|pron|prep|conj|interj|num|idim|id|int)\.\s*|\d+\.\s*)+/i, '');
 function dictEntry(w){
   const d = dictState(), ex = w.ex ? String(w.ex).split(/(?<=[.!?])\s+/).filter(Boolean) : [];
-  return `<article class="dx" id="dentry" tabindex="-1"><h2>${esc(w.edo)}</h2><p class="small">Dictionary word</p>
-    <h3 id="dmean">Original dictionary meaning</h3><p>${esc(w.en)}</p>
+  return `<h2 class="dx-title">Dictionary entry preview</h2><article class="dx" id="dentry" tabindex="-1"><div class="dx-row"><h2 class="dx-word">${esc(w.edo)}</h2><span class="dx-badge">Dictionary word</span></div>
+    <p class="small" id="dmean">Original dictionary meaning</p><p><b>${esc(w.en)}</b></p>
     ${w.more ? `<h3>Clear explanation</h3><p>${esc(w.more)}</p>` : ''}
-    ${w.img ? `<h3>See the word</h3>${pic(w)}` : ''}
-    <h3>Listen to pronunciation</h3><button class="btn" data-act="lplay" data-v="${esc(w.audio || '')}" ${w.audio ? '' : 'disabled'}>${w.audio ? '🔊 Hear it' : 'Audio when available'}</button>
+    <h3>See the word</h3>${w.img ? `<img class="dx-img" src="${esc(w.img)}" alt="${esc(w.edo)}">` : '<p class="small">Picture when available</p>'}
+    <div class="dx-row dx-say"><b>🔊 Listen to pronunciation</b>${w.audio ? `<button class="dx-badge" data-act="lplay" data-v="${esc(w.audio)}">▶ Play</button>` : '<span class="dx-badge">Audio when available</span>'}</div>
     ${ex.length ? `<h3>Examples of use (English)</h3><ul>${ex.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
-    <h3>Explore and learn</h3><div class="dx-two"><button class="opt" data-act="dmean">Word meaning<span>Understand the definition</span></button><button class="opt" data-act="dquiz">Quick quiz<span>Test what you learned</span></button></div>
+    <h3>Explore and learn</h3><div class="dx-two"><button class="opt" data-act="dmean">📖<br>Word meaning<span>Understand the definition</span></button><button class="opt" data-act="dquiz">🧠<br>Quick quiz<span>Test what you learned</span></button></div>
     ${d.quiz ? `<p><b>Which meaning belongs to “${esc(w.edo)}”?</b></p>${d.quiz.map(o => `<button class="opt" data-act="dans" data-v="${esc(o.id)}">${esc(o.t)}</button>`).join('')}<p class="fb" id="dfb" role="status"></p>` : ''}</article>`;
 }
 function dictCards(){
@@ -634,9 +648,9 @@ function dictCards(){
   if (!x) return az + '<p class="small">Loading the dictionary…</p>';
   if (x.error) return az + '<p>The dictionary could not load. Check your connection and try again.</p>';
   if (!x.items.length) return az + '<p>No word found. Try another spelling or an English word.</p>';
-  const w = x.items.find(e => e.id === d.sel) || x.items[0], pages = Math.ceil(x.found / x.size);
+  const w = x.items.find(e => e.id === d.sel) || (!d.q && x.items.find(e => e.id === 'e10_10')) || x.items[0], pages = Math.ceil(x.found / x.size);
   const nav = `<div class="row"><button class="btn alt" data-act="dpage" data-v="-1" ${x.page ? '' : 'disabled'}>◀ Back</button><span class="small">Page ${x.page + 1} of ${pages}</span><button class="btn alt" data-act="dpage" data-v="1" ${x.page + 1 < pages ? '' : 'disabled'}>Next ▶</button></div>`;
-  return az + dictEntry(w) + `<p class="small">${x.found} of ${x.total} entries</p><ul class="dx-list">${x.items.map(e => `<li><button data-act="dsel" data-v="${esc(e.id)}" aria-current="${e.id === w.id}"><b>${esc(e.edo)}</b><span>${esc(meaning(e.en))}</span></button></li>`).join('')}</ul>` + nav
+  return az + (x.meant ? `<p>No exact match. Showing results for <b>${esc(x.meant)}</b>.</p>` : '') + dictEntry(w) + `<p class="small">${x.found} of ${x.total} entries</p><ul class="dx-list">${x.items.map(e => `<li><button data-act="dsel" data-v="${esc(e.id)}" aria-current="${e.id === w.id}"><b>${esc(e.edo)}</b><span>${esc(meaning(e.en))}</span></button></li>`).join('')}</ul>` + nav
     + '<p class="small">Source: edolanguagedictionary.com and project datasets. Spellings and meanings are not yet reviewed by a fluent speaker.</p>';
 }
 const dictPaint = () => { const l = $('#llist'); if (l) l.innerHTML = dictCards(); };
@@ -654,9 +668,9 @@ const view = {
     const t = S.lt || 'dict', d = dictState();
     const T = (v, n) => `<button data-act="ltab" data-v="${v}" aria-pressed="${t === v}">${n}</button>`;
     if (t === 'dict' && !d.data && !d.busy) dictLoad();
-    return `<div class="dx-hero"><h1>Ẹdo Dictionary</h1><p class="dx-lead">Learn Edo</p><p>Discover words. Understand meanings. Learn to speak.</p></div>
+    return `<div class="dx-head"><div class="dx-row"><h1>Ẹdo Dictionary</h1><span class="dx-badge">Learn Edo</span></div><p>Discover words. Understand meanings. Learn to speak.</p>
     <label for="lq" class="sr">Search</label><input id="lq" type="search" autocomplete="off" placeholder="Search an Edo or English word..." value="${esc(t === 'dict' ? d.q : S.lq || '')}">
-    <div class="dx-tabs">${T('dict', 'Dictionary')}${T('numbers', 'Numbers')}${T('words', 'Categories')}</div>
+    <div class="dx-tabs">${T('dict', 'Dictionary')}${T('numbers', 'Numbers')}${T('words', 'Categories')}</div></div>
     ${t === 'words' ? `<div class="dx-two">${Object.entries(POS).map(([k, n]) => `<button class="opt" data-act="dpos" data-v="${k}">${n}</button>`).join('')}</div><h2>Everyday words</h2>` : ''}<div id="llist">${libCards()}</div>`;
   },
   games(){
@@ -941,7 +955,7 @@ const acts = {
   dsel(v){ const d = dictState(); d.sel = v; d.quiz = null; dictPaint(); $('#dentry').focus(); },
   dpos(v){ const d = dictState(); Object.assign(d, { p: v, q: '', l: '', page: 0, data: null, quiz: null }); S.lt = 'dict'; render(); },
   dmean(){ $('#dmean').scrollIntoView(); },
-  dquiz(){ const d = dictState(), all = d.data.items, w = all.find(e => e.id === d.sel) || all[0]; d.sel = w.id;
+  dquiz(){ const d = dictState(), all = d.data.items, w = all.find(e => e.id === d.sel) || (!d.q && all.find(e => e.id === 'e10_10')) || all[0]; d.sel = w.id;
     const mix = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
     d.quiz = mix([w, ...mix(all.filter(e => e.id !== w.id && meaning(e.en) !== meaning(w.en))).slice(0, 2)]).map(e => ({ id: e.id, t: meaning(e.en) })); dictPaint(); $('#dfb').scrollIntoView({ block: 'nearest' }); },
   dans(v){ const d = dictState(), f = $('#dfb'); f.textContent = v === d.sel ? 'Correct!' : 'Not yet. Read the meaning and try again.'; f.className = 'fb ' + (v === d.sel ? 'ok' : 'no'); },

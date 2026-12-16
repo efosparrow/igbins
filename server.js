@@ -125,6 +125,24 @@ function sendFile(res, file, type, cache) {
 
 const MEDIA = require('./media')({ DATA, DICT, store, save, send, body, jbody, str, addLog, audioExt, sendFile, core: new Set(SEED.words.map(w => w.id)) });
 
+// ---- public dictionary: hide scan errors (the data file is not changed) and forgive typos ----
+const plain = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, '');
+function cleanList(list) {
+  const good = new Set(list.filter(e => !/^z\d+$/.test(e.id)).map(e => plain(e.edo)));
+  return list.filter(e => e.en.trim() && !/^error$/i.test(e.en.trim()) && !/\d|!/.test(e.edo) && plain(e.edo) && !(/^z\d+$/.test(e.id) && good.has(plain(e.edo))));
+}
+function near(a, b, max) { // edit distance, stops mattering above max
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let p = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(c[j - 1] + 1, p[j] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; }
+  return p[b.length];
+}
+function suggest(t, list) {
+  const q = plain(t); if (q.length < 4) return ''; let best = '', d = q.length > 7 ? 3 : 2;
+  for (const e of list) for (const w of [plain(e.edo), ...e.en.toLowerCase().match(/[a-z]{3,}/g) || []]) { const n = near(q, w, d); if (n < d) { d = n; best = w; } }
+  return best;
+}
+
 // ---- admin API ----
 async function adminRoute(req, res, u, seg) {
   const m = req.method;
@@ -329,12 +347,14 @@ const server = http.createServer(async (req, res) => {
     if (p === '/admin' || p === '/admin/') return sendFile(res, path.join(__dirname, 'views', 'admin.html'), TYPES['.html'], 'no-store');
     if (p === '/api/library') { // public browse and search for the Library tab
       const q = new URL(req.url, 'http://x').searchParams, L = str(q.get('l'), 1).toLowerCase(), t = str(q.get('q'), 60), P = ['n', 'v', 'adj', 'adv'].find(k => k === q.get('p'));
-      const all = MEDIA.search(t, 0, false, 1e5).items.filter(e => !L || e.edo.toLowerCase().startsWith(L)).filter(e => !P || new RegExp('^' + (P === 'v' ? 'vb?' : P) + '\\.', 'i').test(e.en)), pg = Math.max(0, +q.get('page') || 0);
-      if (!t) all.sort((x, y) => x.edo.localeCompare(y.edo, 'en'));
-      return send(res, 200, { total: DICT.length, found: all.length, page: pg, size: 40, items: all.slice(pg * 40, pg * 40 + 40) });
+      const find = x => cleanList(MEDIA.search(x, 0, false, 1e5).items).filter(e => !L || plain(e.edo).startsWith(L)).filter(e => !P || new RegExp('^' + (P === 'v' ? 'vb?' : P) + '\\.', 'i').test(e.en));
+      const pg = Math.max(0, +q.get('page') || 0); let all = find(t), meant = '';
+      if (t && !all.length && (meant = suggest(t, cleanList(MEDIA.search('', 0, false, 1e5).items)))) all = find(meant);
+      if (!t) all.sort((x, y) => plain(x.edo).localeCompare(plain(y.edo), 'en'));
+      return send(res, 200, { total: DICT.length, found: all.length, page: pg, size: 40, meant, items: all.slice(pg * 40, pg * 40 + 40) });
     }
     if (p.startsWith('/media/')) return MEDIA.serve(res, p);
-    if (p === '/library-offline.json') return send(res, 200, MEDIA.search('', 0, false, 1e5).items);
+    if (p === '/library-offline.json') return send(res, 200, cleanList(MEDIA.search('', 0, false, 1e5).items));
     if (p === '/api/play') { if (req.method !== 'POST') return send(res, 404, { error: 'not_found' }); const ok = countPlay(await jbody(req), ipOf(req)); if (ok) { clearTimeout(playSave); playSave = setTimeout(save, 5000); playSave.unref(); } return send(res, ok ? 200 : 400, { ok }); }
     if (p.startsWith('/api/user/')) return await userRoute(req, res, p.slice(10));
     if (p === '/api/voice') return await voiceRoute(req, res, new URL(req.url, 'http://x').searchParams);

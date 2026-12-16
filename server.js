@@ -35,6 +35,11 @@ const DICT = readLib('dictionary.json'), LIBNUMS = readLib('numbers.json'), LIBW
   const ids = new Set(store.words.map(w => w.id)), fin = add.filter(w => !ids.has(w.id));
   if (fin.length) { store.words.push(...fin); save(); }
 }
+{ // library v1.3 spelling correction (initial e -> ẹ) for library drafts already saved; reviewed words are never changed
+  let n = 0;
+  for (const w of store.words) if (w.src === 'library' && w.review !== 'reviewed' && /^e/i.test(w.edo) && LIBWORDS.some(x => x.edo.toLowerCase() === 'ẹ' + w.edo.slice(1).toLowerCase())) { w.edo = (w.edo[0] === 'E' ? 'Ẹ' : 'ẹ') + w.edo.slice(1); n++; }
+  if (n) save();
+}
 { // curated everyday words from the dictionary go into Bini Words as drafts (admin can switch them off in Games > Bini Words)
   const ids = new Set(store.words.map(w => w.id)), has = w => store.words.some(x => x.edo.toLowerCase() === w.edo.toLowerCase() || x.en.toLowerCase() === w.en.toLowerCase());
   const add = LIBWORDS.filter(w => !ids.has('l-' + w.edo) && !has(w)).map(w => fresh({ id: 'l-' + w.edo, edo: w.edo, en: w.en, icon: 'hello', audio: null, review: 'pending', src: 'library', source: 'Agheyisi Edo-Bini dictionary (library)' }));

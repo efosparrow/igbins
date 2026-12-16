@@ -154,7 +154,7 @@ async function adminRoute(req, res, u, seg) {
   if (seg[0] === 'media') return MEDIA.route(req, res, u, seg);
   if (seg[0] === 'library' && m === 'GET') { // browse or search the Edo-Bini dictionary (reference only, not shown to children)
     const q = str(u.searchParams.get('q'), 60).toLowerCase(), L = str(u.searchParams.get('l'), 1).toLowerCase(), pg = Math.max(0, +u.searchParams.get('page') || 0), N = 50;
-    const hit = []; DICT.forEach((e, i) => { if ((!L || e.edo.toLowerCase().startsWith(L)) && (!q || e.edo.toLowerCase().includes(q) || e.en.toLowerCase().includes(q))) hit.push({ i, edo: e.edo, en: e.en, used: store.words.some(w => w.src === 'dict:' + i) }); });
+    const hit = []; DICT.forEach((e, i) => { if ((!L || e.edo.toLowerCase().startsWith(L)) && (!P || new RegExp('^' + (P === 'v' ? 'vb?' : P) + '\\.', 'i').test(e.en)) && (!q || e.edo.toLowerCase().includes(q) || e.en.toLowerCase().includes(q))) hit.push({ i, edo: e.edo, en: e.en, used: store.words.some(w => w.src === 'dict:' + i) }); });
     hit.sort((x, y) => x.edo.localeCompare(y.edo, 'en') || x.i - y.i);
     return send(res, 200, { total: DICT.length, found: hit.length, page: pg, size: N, items: hit.slice(pg * N, pg * N + N) });
   }
@@ -328,8 +328,8 @@ const server = http.createServer(async (req, res) => {
     if (p === '/admin/media') return sendFile(res, path.join(__dirname, 'views', 'media.html'), TYPES['.html'], 'no-store');
     if (p === '/admin' || p === '/admin/') return sendFile(res, path.join(__dirname, 'views', 'admin.html'), TYPES['.html'], 'no-store');
     if (p === '/api/library') { // public browse and search for the Library tab
-      const q = new URL(req.url, 'http://x').searchParams, L = str(q.get('l'), 1).toLowerCase(), t = str(q.get('q'), 60);
-      const all = MEDIA.search(t, 0, false, 1e5).items.filter(e => !L || e.edo.toLowerCase().startsWith(L)), pg = Math.max(0, +q.get('page') || 0);
+      const q = new URL(req.url, 'http://x').searchParams, L = str(q.get('l'), 1).toLowerCase(), t = str(q.get('q'), 60), P = ['n', 'v', 'adj', 'adv'].find(k => k === q.get('p'));
+      const all = MEDIA.search(t, 0, false, 1e5).items.filter(e => !L || e.edo.toLowerCase().startsWith(L)).filter(e => !P || new RegExp('^' + (P === 'v' ? 'vb?' : P) + '\\.', 'i').test(e.en)), pg = Math.max(0, +q.get('page') || 0);
       if (!t) all.sort((x, y) => x.edo.localeCompare(y.edo, 'en'));
       return send(res, 200, { total: DICT.length, found: all.length, page: pg, size: 40, items: all.slice(pg * 40, pg * 40 + 40) });
     }

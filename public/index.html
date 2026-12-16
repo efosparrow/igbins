@@ -172,6 +172,18 @@ nav button[aria-current=page]{background:color-mix(in srgb,var(--c) 16%,transpar
 #splash .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#ffd27a,#ff7a3d);animation:ld 1.4s ease-out forwards}
 @keyframes ld{to{width:100%}}
 #splash[hidden]{display:none}@media (orientation:portrait){#splash{background-size:contain;background-position:center 46%}#splash::before{background:linear-gradient(rgba(11,16,32,0),rgba(11,16,32,0))}}html.calm #splash .bar i{animation:none;width:100%}@media (prefers-reduced-motion:reduce){#splash .bar i{animation:none;width:100%}}
+.dx-hero{text-align:center}.dx-hero h1::after{margin-inline:auto}.dx-lead{font-size:1.3em;font-weight:700;color:var(--ye);margin:0}
+.dx-tabs{display:flex;border-bottom:2px solid var(--line);margin:8px 0}
+.dx-tabs button{flex:1;min-height:48px;background:none;border:0;border-bottom:4px solid transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.dx-tabs button[aria-pressed=true]{color:var(--gr);border-bottom-color:var(--gr)}
+.dx{background:#0f1626;border:2px solid var(--cy);border-radius:18px;padding:16px;margin:12px 0}
+.dx>h2{font-size:2em}.dx h3{font-size:1em;color:var(--ye);margin:18px 0 4px;border-top:1px solid var(--line);padding-top:12px}.dx p{margin:4px 0}
+.dx-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dx-two span{display:block;font-size:14px;font-weight:400}
+.dx-az{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px}.dx-az .opt{margin:0;min-height:48px;padding:4px}
+summary{cursor:pointer;padding:10px 0}
+.dx-list{list-style:none;padding:0}.dx-list button{display:flex;gap:12px;width:100%;min-height:48px;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;cursor:pointer}
+.dx-list span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0;opacity:.8}.dx-list [aria-current=true]{color:var(--gr)}
+.dx-tabs button:focus-visible,.dx-list button:focus-visible{outline:3px solid var(--ye)}
 </style>
 </head>
 <body>
@@ -600,21 +612,37 @@ const dictState = () => S.ld = S.ld || { q: '', l: '', page: 0, data: null };
 let dictTimer;
 async function dictLoad(){
   const d = dictState(); d.busy = true;
-  try { const r = await fetch('/api/library?q=' + encodeURIComponent(d.q) + '&l=' + d.l + '&page=' + d.page); d.data = r.ok ? await r.json() : { error: 1 }; } catch (e) { d.data = { error: 1 }; }
-  d.busy = false; const l = $('#llist'); if (l && S.step === 'library' && S.lt === 'dict') l.innerHTML = dictCards();
+  try { const r = await fetch('/api/library?q=' + encodeURIComponent(d.q) + '&l=' + d.l + '&p=' + (d.p || '') + '&page=' + d.page); d.data = r.ok ? await r.json() : { error: 1 }; } catch (e) { d.data = { error: 1 }; }
+  d.busy = false; const l = $('#llist'); if (l && S.step === 'library' && (S.lt || 'dict') === 'dict') l.innerHTML = dictCards();
+}
+const POS = { n: 'Nouns', v: 'Verbs', adj: 'Describing words', adv: 'Adverbs' };
+const meaning = t => String(t).replace(/^((n|vb|v|adj|adv|pron|prep|conj|interj|num|idim|id|int)\.\s*|\d+\.\s*)+/i, '');
+function dictEntry(w){
+  const d = dictState(), ex = w.ex ? String(w.ex).split(/(?<=[.!?])\s+/).filter(Boolean) : [];
+  return `<article class="dx" id="dentry" tabindex="-1"><h2>${esc(w.edo)}</h2><p class="small">Dictionary word</p>
+    <h3 id="dmean">Original dictionary meaning</h3><p>${esc(w.en)}</p>
+    ${w.more ? `<h3>Clear explanation</h3><p>${esc(w.more)}</p>` : ''}
+    ${w.img ? `<h3>See the word</h3>${pic(w)}` : ''}
+    <h3>Listen to pronunciation</h3><button class="btn" data-act="lplay" data-v="${esc(w.audio || '')}" ${w.audio ? '' : 'disabled'}>${w.audio ? '🔊 Hear it' : 'Audio when available'}</button>
+    ${ex.length ? `<h3>Examples of use (English)</h3><ul>${ex.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+    <h3>Explore and learn</h3><div class="dx-two"><button class="opt" data-act="dmean">Word meaning<span>Understand the definition</span></button><button class="opt" data-act="dquiz">Quick quiz<span>Test what you learned</span></button></div>
+    ${d.quiz ? `<p><b>Which meaning belongs to “${esc(w.edo)}”?</b></p>${d.quiz.map(o => `<button class="opt" data-act="dans" data-v="${esc(o.id)}">${esc(o.t)}</button>`).join('')}<p class="fb" id="dfb" role="status"></p>` : ''}</article>`;
 }
 function dictCards(){
   const d = dictState(), x = d.data;
-  const az = `<div class="row"><button class="opt" data-act="dletter" data-v="" aria-pressed="${!d.l}">All</button>${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c => `<button class="opt" data-act="dletter" data-v="${c}" aria-pressed="${d.l === c.toLowerCase()}">${c}</button>`).join('')}</div>`;
+  const az = `${d.p ? `<button class="opt" data-act="dpos" data-v="">${POS[d.p]} only. Show all words</button>` : ''}<details><summary>Browse by letter${d.l ? ': ' + d.l.toUpperCase() : ''}</summary><div class="dx-az">${['', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c => `<button class="opt" data-act="dletter" data-v="${c}" aria-pressed="${(d.l || '') === c.toLowerCase()}">${c || 'All'}</button>`).join('')}</div></details>`;
   if (!x) return az + '<p class="small">Loading the dictionary…</p>';
   if (x.error) return az + '<p>The dictionary could not load. Check your connection and try again.</p>';
-  const pages = Math.max(1, Math.ceil(x.found / x.size)), nav = `<div class="row"><button class="btn alt" data-act="dpage" data-v="-1" ${x.page ? '' : 'disabled'}>◀ Back</button><span class="small">Page ${x.page + 1} of ${pages}</span><button class="btn alt" data-act="dpage" data-v="1" ${x.page + 1 < pages ? '' : 'disabled'}>Next ▶</button></div>`;
-  return az + `<p class="small">${x.found} of ${x.total} entries. Reference only: meanings are from a dictionary and spellings are drafts until a fluent speaker checks them.</p>` + nav
-    + '<p class="small">Dictionary source: edolanguagedictionary.com and project datasets. Entries are not yet reviewed.</p>' + x.items.map(w => `<div class="card">${pic(w)}<h2>${esc(w.edo)}</h2><p>${esc(w.en)}</p>${w.more ? `<p class="small">${esc(w.more)}</p>` : ''}${w.ex ? `<p><i>English example: ${esc(w.ex)}</i></p>` : ''}${w.audio ? `<button class="btn alt" data-act="lplay" data-v="${esc(w.audio)}">Hear it</button>` : ''}</div>`).join('') + nav;
+  if (!x.items.length) return az + '<p>No word found. Try another spelling or an English word.</p>';
+  const w = x.items.find(e => e.id === d.sel) || x.items[0], pages = Math.ceil(x.found / x.size);
+  const nav = `<div class="row"><button class="btn alt" data-act="dpage" data-v="-1" ${x.page ? '' : 'disabled'}>◀ Back</button><span class="small">Page ${x.page + 1} of ${pages}</span><button class="btn alt" data-act="dpage" data-v="1" ${x.page + 1 < pages ? '' : 'disabled'}>Next ▶</button></div>`;
+  return az + dictEntry(w) + `<p class="small">${x.found} of ${x.total} entries</p><ul class="dx-list">${x.items.map(e => `<li><button data-act="dsel" data-v="${esc(e.id)}" aria-current="${e.id === w.id}"><b>${esc(e.edo)}</b><span>${esc(meaning(e.en))}</span></button></li>`).join('')}</ul>` + nav
+    + '<p class="small">Source: edolanguagedictionary.com and project datasets. Spellings and meanings are not yet reviewed by a fluent speaker.</p>';
 }
+const dictPaint = () => { const l = $('#llist'); if (l) l.innerHTML = dictCards(); };
 const pic = w => w.img ? `<img src="${esc(w.img)}" alt="" loading="lazy" style="display:block;width:100%;max-width:180px;aspect-ratio:1;object-fit:contain;margin:auto">` : '';
 function libCards(){
-  if (S.lt === 'dict') return dictCards();
+  if ((S.lt || 'dict') === 'dict') return dictCards();
   const nums = S.lt !== 'words', flat = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), q = flat(S.lq || '');
   const l = libAll().filter(w => !!w.n === nums && (!q || flat(w.edo + ' ' + w.en + ' ' + (w.n || '')).includes(q))).sort((a, b) => nums ? a.n - b.n : String(a.en).localeCompare(b.en));
   return `<p class="small">${l.length} ${nums ? 'numbers' : 'words'}</p><div class="grid">${l.map(w => `<div class="card">${pic(w)}${w.n ? `<p><b>${w.n}</b></p>` : ''}<h2>${esc(w.edo)}</h2><p>${esc(w.en)}</p><span class="tag">${w.review === 'reviewed' ? '✔ reviewed' : 'draft'}</span>
@@ -623,9 +651,13 @@ function libCards(){
 
 const view = {
   library(){
-    const T = (v, t) => `<button class="opt" data-act="ltab" data-v="${v}" aria-pressed="${(S.lt || 'numbers') === v}">${t}</button>`;
-    return `<h1>Edo Library</h1><div class="row">${T('numbers', 'Numbers')}${T('words', 'Words')}${T('dict', 'Dictionary')}</div>
-    <label for="lq"><b>Search</b></label><input id="lq" type="search" autocomplete="off" placeholder="${S.lt === 'dict' ? 'Search the dictionary' : 'Edo, English or number'}" value="${esc(S.lt === 'dict' ? dictState().q : S.lq || '')}"><div id="llist">${libCards()}</div>`;
+    const t = S.lt || 'dict', d = dictState();
+    const T = (v, n) => `<button data-act="ltab" data-v="${v}" aria-pressed="${t === v}">${n}</button>`;
+    if (t === 'dict' && !d.data && !d.busy) dictLoad();
+    return `<div class="dx-hero"><h1>Ẹdo Dictionary</h1><p class="dx-lead">Learn Edo</p><p>Discover words. Understand meanings. Learn to speak.</p></div>
+    <label for="lq" class="sr">Search</label><input id="lq" type="search" autocomplete="off" placeholder="Search an Edo or English word..." value="${esc(t === 'dict' ? d.q : S.lq || '')}">
+    <div class="dx-tabs">${T('dict', 'Dictionary')}${T('numbers', 'Numbers')}${T('words', 'Categories')}</div>
+    ${t === 'words' ? `<div class="dx-two">${Object.entries(POS).map(([k, n]) => `<button class="opt" data-act="dpos" data-v="${k}">${n}</button>`).join('')}</div><h2>Everyday words</h2>` : ''}<div id="llist">${libCards()}</div>`;
   },
   games(){
     const lv = S.level || 'junior', B = (a, v, t, on) => `<button class="opt" data-act="${a}" data-v="${v}" aria-pressed="${on}">${t}</button>`;
@@ -906,6 +938,13 @@ const acts = {
   ltab(v){ S.lt = v; render(); if (v === 'dict' && !dictState().data) dictLoad(); },
   dletter(v){ const d = dictState(); d.l = v.toLowerCase(); d.page = 0; dictLoad(); render(); },
   dpage(v){ const d = dictState(); d.page = Math.max(0, d.page + +v); dictLoad(); scrollTo(0, 0); },
+  dsel(v){ const d = dictState(); d.sel = v; d.quiz = null; dictPaint(); $('#dentry').focus(); },
+  dpos(v){ const d = dictState(); Object.assign(d, { p: v, q: '', l: '', page: 0, data: null, quiz: null }); S.lt = 'dict'; render(); },
+  dmean(){ $('#dmean').scrollIntoView(); },
+  dquiz(){ const d = dictState(), all = d.data.items, w = all.find(e => e.id === d.sel) || all[0]; d.sel = w.id;
+    const mix = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
+    d.quiz = mix([w, ...mix(all.filter(e => e.id !== w.id && meaning(e.en) !== meaning(w.en))).slice(0, 2)]).map(e => ({ id: e.id, t: meaning(e.en) })); dictPaint(); $('#dfb').scrollIntoView({ block: 'nearest' }); },
+  dans(v){ const d = dictState(), f = $('#dfb'); f.textContent = v === d.sel ? 'Correct!' : 'Not yet. Read the meaning and try again.'; f.className = 'fb ' + (v === d.sel ? 'ok' : 'no'); },
   lplay(v){ if (v && ST.snd) new Audio(v).play().catch(() => {}); },
   claim(v){ const c = CH.find(x => x.k === v), i = chInfo(c); if (!i.done || i.claimed) return; const cl = jget('claims', {}); cl[i.key] = 1; jset('claims', cl); store.set('pts', pts() + c.p); logRH(c.t, c.p); render(); toast('+' + c.p + ' points!'); },
   nread(v){ const r = jget('nread', []); if (!r.includes(v)) jset('nread', [...r, v]); render(); },
@@ -991,7 +1030,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
   if (b && !b.disabled) acts[b.dataset.act](b.dataset.v);
 });
-document.addEventListener('input', e => { if (e.target.id === 'lq' && S.lt === 'dict') { const d = dictState(); d.q = e.target.value; d.l = ''; d.page = 0; clearTimeout(dictTimer); dictTimer = setTimeout(dictLoad, 300); } else if (e.target.id === 'lq') { S.lq = e.target.value; const l = $('#llist'); if (l) l.innerHTML = libCards(); } });
+document.addEventListener('input', e => { if (e.target.id === 'lq' && (S.lt || 'dict') === 'dict') { const d = dictState(); d.q = e.target.value; d.l = ''; d.page = 0; clearTimeout(dictTimer); dictTimer = setTimeout(dictLoad, 300); } else if (e.target.id === 'lq') { S.lq = e.target.value; const l = $('#llist'); if (l) l.innerHTML = libCards(); } });
 document.addEventListener('input', e => { if (e.target.id === 'gq') { S.q = e.target.value; const l = $('#glist'); if (l) l.innerHTML = gcards(); } });
 addEventListener('click', musicSync);
 addEventListener('keydown', e => {

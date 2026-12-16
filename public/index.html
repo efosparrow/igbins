@@ -609,7 +609,7 @@ function dictCards(){
   if (x.error) return az + '<p>The dictionary could not load. Check your connection and try again.</p>';
   const pages = Math.max(1, Math.ceil(x.found / x.size)), nav = `<div class="row"><button class="btn alt" data-act="dpage" data-v="-1" ${x.page ? '' : 'disabled'}>◀ Back</button><span class="small">Page ${x.page + 1} of ${pages}</span><button class="btn alt" data-act="dpage" data-v="1" ${x.page + 1 < pages ? '' : 'disabled'}>Next ▶</button></div>`;
   return az + `<p class="small">${x.found} of ${x.total} entries. Reference only: meanings are from a dictionary and spellings are drafts until a fluent speaker checks them.</p>` + nav
-    + x.items.map(w => `<div class="card">${pic(w)}<h2>${esc(w.edo)}</h2><p>${esc(w.en)}</p>${w.audio ? `<button class="btn alt" data-act="lplay" data-v="${esc(w.audio)}">Hear it</button>` : ''}</div>`).join('') + nav;
+    + '<p class="small">Dictionary source: edolanguagedictionary.com and project datasets. Entries are not yet reviewed.</p>' + x.items.map(w => `<div class="card">${pic(w)}<h2>${esc(w.edo)}</h2><p>${esc(w.en)}</p>${w.audio ? `<button class="btn alt" data-act="lplay" data-v="${esc(w.audio)}">Hear it</button>` : ''}</div>`).join('') + nav;
 }
 const pic = w => w.img ? `<img src="${esc(w.img)}" alt="" loading="lazy" style="display:block;width:100%;max-width:180px;aspect-ratio:1;object-fit:contain;margin:auto">` : '';
 function libCards(){
@@ -1008,6 +1008,7 @@ const splash = $('#splash'), t0 = Date.now();
 let sp = false; try { sp = !sessionStorage.getItem('igsplash'); sessionStorage.setItem('igsplash', '1'); } catch (e) {}
 if (sp) splash.hidden = false;
 const hideSplash = cb => setTimeout(() => { splash.style.opacity = 0; setTimeout(() => { splash.hidden = true; if (cb) cb(); }, sp ? 500 : 0); }, sp ? Math.max(0, 1500 - (Date.now() - t0)) : 0);
+if (navigator.serviceWorker) navigator.serviceWorker.ready.then(r => r.active && r.active.postMessage('media'));
 fetch('/content.json').then(r => r.json()).then(j => { C = j; applyGcfg(); S.step = 'start'; render(); musicSync(); hideSplash(() => { if (!store.get('tut')) tutDlg(0); }); })
   .catch(() => { app.textContent = 'Could not load. Please check your connection and try again.'; hideSplash(); });
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));

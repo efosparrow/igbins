@@ -139,3 +139,7 @@ The dictionary (`library/edo-dictionary.json`, 3,808 entries, Agheyisi 1986, OCR
 - New **Proverbs** tab in the Library (`public/proverbs.json`, 11 itan, written by the build script). Each proverb is folded by default; open it for the word-for-word and plain meaning. Marked draft until a fluent reviewer approves the Edo spelling. The remote audio links in the master are not used.
 - Cache is `igbins-v40`.
 - Rebuilt from Master Library V2.4 (grammar draft): same 5,050 entries as V2.0; no new audio or pictures; the V2.4 part-of-speech labels and draft notes are not shown in the app.
+
+## Proverb card and tap-to-description (cache igbins-v41)
+- A random proverb card (Itan) shows on Home and at the top of the Library. Only the proverb line is visible; **Meaning** is folded. **Another** shows a different one. Data: `public/proverbs.json`.
+- Tapping a word in the dictionary now always brings its description into view (`dictReveal`): top of the full-screen sheet on phones, scrolled into view in the side panel on wider screens. Previous/Next and related-word chips do the same; a related word now opens its entry directly. If a search has no results the page is never left locked.

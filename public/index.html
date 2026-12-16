@@ -232,7 +232,11 @@ main:has(.dx-head){max-width:1080px;background:#05080f;--dxg:#2ee66b;--dxo:#f0b5
 .dx-sec>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:-6px 0 0;cursor:pointer;font-size:.8em;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--dxo)}.dx-sec>summary::-webkit-details-marker{display:none}.dx-sec>summary::after{content:'▾';font-size:1.2em;opacity:.8;transition:transform .15s}.dx-sec:not([open])>summary::after{transform:rotate(-90deg)}.dx-sec:not([open]){padding-bottom:4px}
 .dx-set{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:0 14px;border:1px solid var(--dxl);border-radius:14px;background:var(--dxc);color:#c9d4ee;font:inherit;font-size:.88em;font-weight:700;cursor:pointer}
 .dx-sec p{margin:4px 0}.dx-sec ol,.dx-sec ul{margin:4px 0;padding-left:22px}.dx-sec li{margin:4px 0}
-.dx-tag{font-size:.78em;color:#9fb0d3}.dx-sec>summary[lang]{text-transform:none;letter-spacing:0;font-size:1em;font-weight:700;color:var(--ink);text-align:left;gap:10px}
+.dx-tag{font-size:.78em;color:#9fb0d3}
+.dx-prov{background:var(--dxc,#0d1524);border:1px solid var(--dxo,#f0b552);border-radius:18px;padding:12px 16px;margin:12px 0;color:var(--ink)}
+.dx-provh{display:flex;align-items:center;justify-content:space-between;gap:8px}.dx-provh b{color:var(--dxo,#f0b552);font-size:.8em;letter-spacing:.08em;text-transform:uppercase}
+.dx-provh button{min-height:44px;padding:0 14px;border:1px solid var(--dxl,#1f2d47);border-radius:12px;background:none;color:inherit;font:inherit;font-size:.85em;font-weight:700;cursor:pointer}
+.dx-provt{font-size:1.15em;font-weight:700;margin:4px 0 6px;overflow-wrap:anywhere}.dx-prov .dx-sec{margin:6px 0 0;padding:6px 12px 8px}.dx-sec>summary[lang]{text-transform:none;letter-spacing:0;font-size:1em;font-weight:700;color:var(--ink);text-align:left;gap:10px}
 .dx-sec details summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:#9fb0d3;font-weight:700}
 .dx-rel{display:flex;flex-wrap:wrap;gap:8px}
 .dx-rel button{min-height:44px;padding:6px 14px;border:1px solid var(--dxl);border-radius:14px;background:#111c33;color:var(--ink);font:inherit;cursor:pointer;text-align:left}
@@ -692,8 +696,13 @@ let dictTimer;
 async function dictLoad(){
   const d = dictState(); d.busy = true;
   try { const r = await fetch('/api/library?q=' + encodeURIComponent(d.q) + '&d=' + d.d + '&l=' + d.l + '&p=' + (d.p || '') + '&page=' + d.page); d.data = r.ok ? await r.json() : { error: 1 }; } catch (e) { d.data = { error: 1 }; }
-  d.busy = false; if (S.step === 'library' && (S.lt || 'dict') === 'dict') dictPaint();
+  d.busy = false;
+  if (!(d.data && d.data.items && d.data.items.length)) { d.open = false; d.reveal = false; }  // nothing to open: never leave the page locked
+  if (S.step === 'library' && (S.lt || 'dict') === 'dict') { dictPaint(); if (d.reveal) { d.reveal = false; dictReveal(); } }
 }
+const dictReveal = () => { const e = $('#dentry'); if (!e) return; const sc = e.querySelector('.dx-scroll'); if (sc) sc.scrollTop = 0;
+  if (getComputedStyle(e).position !== 'fixed') e.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  e.focus({ preventScroll: true }); };
 const POS = { n: 'Nouns', v: 'Verbs', adj: 'Describing words', adv: 'Adverbs', other: 'Other words' };
 const meaning = t => String(t).replace(/^((n|vb|v|adj|adv|pron|prep|conj|interj|num|idim|id|int)\.\s*|\d+\.\s*)+/i, '');
 const dictPick = x => { const d = dictState(); return x.items.find(e => e.id === d.sel) || (!d.q && x.items.find(e => e.edo === 'aga')) || x.items[0]; };
@@ -743,8 +752,18 @@ const dictPaint = () => { const l = $('#llist'); if (!l) return;
   const az2 = l.querySelector('.dx-az'), sc2 = l.querySelector('.dx-scroll'); if (az2) az2.scrollLeft = ax; const sh2 = l.querySelector('.dx-sheet'); if (sc2 && sh2 && sh2.dataset.id === sid) sc2.scrollTop = sy;
   document.body.classList.toggle('dx-lock', !!dictState().open && S.step === 'library'); };
 const pic = w => w.img ? `<img src="${esc(w.img)}" alt="" loading="lazy" style="display:block;width:100%;max-width:180px;aspect-ratio:1;object-fit:contain;margin:auto">` : '';
-let PRV = null;
-const proverbLoad = () => { if (PRV) return; PRV = []; fetch('/proverbs.json').then(r => r.json()).then(x => { PRV = x; }).catch(() => { PRV = null; }).finally(() => { const l = $('#llist'); if (S.step === 'library' && S.lt === 'proverbs' && l) l.innerHTML = libCards(); }); };
+let PRV = null, PI = -1;
+const proverbFill = () => { document.querySelectorAll('.pcard-slot').forEach(n => { n.innerHTML = proverbCard(); }); const l = $('#llist'); if (S.step === 'library' && S.lt === 'proverbs' && l) l.innerHTML = libCards(); };
+const proverbLoad = () => { if (PRV) return; PRV = []; fetch('/proverbs.json').then(r => r.json()).then(x => { PRV = x; }).catch(() => { PRV = null; }).finally(proverbFill); };
+function proverbCard(){
+  proverbLoad();
+  if (!PRV || !PRV.length) return '';
+  if (PI < 0 || PI >= PRV.length) PI = Math.floor(Math.random() * PRV.length);
+  const p = PRV[PI];
+  return `<section class="dx-prov" aria-label="Proverb"><div class="dx-provh"><b>Itan · Proverb</b><button data-act="pnew" aria-label="Show another proverb">🔀 Another</button></div>
+  <p class="dx-provt" lang="bin">${esc(p.edo)}</p>
+  <details class="dx-sec"><summary>Meaning</summary><p class="dx-tag">Word for word</p><p>${esc(p.literal)}</p><p class="dx-tag">What it means</p><p>${esc(p.meaning)}</p><span class="dx-chip">draft</span></details></section>`;
+}
 function proverbCards(){
   proverbLoad();
   const flat = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), q = flat(S.lq || '');
@@ -773,6 +792,7 @@ const view = {
     return `<div class="dx-head"><div class="dx-row"><div><h1>Ẹdo Dictionary</h1><p class="dx-sub">Discover words. Understand meanings. Learn to speak.</p></div><span class="dx-badge">Learn Edo</span></div>
     <div class="dx-search"><span class="dx-mag" aria-hidden="true">🔍</span><label for="lq" class="sr">Search</label><input id="lq" type="search" autocomplete="off" placeholder="Search an Edo or English word…" value="${esc(t === 'dict' ? d.q : S.lq || '')}"><button class="dx-x" data-act="dclear" aria-label="Clear search">✕</button></div>
     <div class="dx-tabs">${T('dict', 'Dictionary')}${T('numbers', 'Numbers')}${T('words', 'Categories')}${T('proverbs', 'Proverbs')}</div></div>
+    ${t === 'proverbs' ? '' : `<div class="pcard-slot">${proverbCard()}</div>`}
     ${t === 'words' ? `<div class="dx-cats">${Object.entries(POS).map(([k, n]) => `<button class="dx-cat" data-act="dpos" data-v="${k}"><i aria-hidden="true">${CAT[k]}</i>${n}</button>`).join('')}</div><h2>Everyday words</h2>` : ''}<div id="llist">${libCards()}</div>`;
   },
   games(){
@@ -865,6 +885,7 @@ const view = {
     ${sv && sv.step ? '<button class="btn alt" data-act="cont">Continue your mission</button><button class="btn alt" data-act="gplay" data-v="mission">Start a new mission</button>' : '<button class="btn alt" data-act="gplay" data-v="mission">Start the mission</button>'}
     <div class="card"><h2>${d.t}</h2><p>${d.d} (${di.cnt} of ${d.n})</p><div class="pbar" aria-hidden="true"><i style="width:${Math.round(di.cnt / d.n * 100)}%"></i></div>
     ${di.claimed ? '<p class="small">Done today ✔</p>' : di.done ? `<button class="btn" data-act="claim" data-v="${d.k}">Claim ${d.p} points</button>` : ''}</div>
+    <div class="pcard-slot">${proverbCard()}</div>
     <h2>Play something quick</h2><div class="tiles">${picks.map(g => `<button class="tile" data-act="gplay" data-v="${g.id}" style="background-image:url(${gimg(g)})"><span>${SHORT[g.id] || g.t}</span></button>`).join('')}</div>
     <button class="btn alt" data-act="nav" data-v="games">See all games</button>
     ${C.words.some(w => w.review !== 'reviewed') || C.story.keeper.cards.some(c => c.review === 'pending') ? '<div class="banner">Preview: the Edo words and history notes are drafts waiting for review by a fluent speaker and a history reviewer. Recordings are coming.</div>' : ''}
@@ -1051,17 +1072,18 @@ const acts = {
   voice(v){ ST.voice = v; jset('set', ST); render(); speak('Hello, I will read to you.'); },
   mk(v){ mkAct(v); },
   nav(v){ go(v); },
+  pnew(){ if (PRV && PRV.length > 1) { let n; do n = Math.floor(Math.random() * PRV.length); while (n === PI); PI = n; } proverbFill(); },
   ltab(v){ S.lt = v; if (v === 'proverbs') proverbLoad(); render(); if (v === 'dict' && !dictState().data) dictLoad(); },
   dletter(v){ const d = dictState(); Object.assign(d, { l: v.toLowerCase(), page: 0, sel: null, quiz: null, open: false }); dictPaint(); dictLoad(); const on = $('.dx-az [aria-pressed=true]'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' }); },
   dpage(v){ const d = dictState(); d.page = Math.max(0, d.page + +v); dictLoad(); scrollTo(0, 0); },
-  dsel(v){ const d = dictState(); d.sel = v; d.quiz = null; d.open = true; dictPaint(); const e = $('#dentry'); if (e) e.focus({ preventScroll: true }); },
+  dsel(v){ const d = dictState(); d.sel = v; d.quiz = null; d.open = true; dictPaint(); dictReveal(); },
   dset(){ const d = dictState(); d.setOpen = !d.setOpen; dictPaint(); },
   dclose(){ const d = dictState(); d.open = false; dictPaint(); },
-  dnav(v){ const d = dictState(), it = d.data.items, i = it.findIndex(e => e.id === dictPick(d.data).id) + +v; if (it[i]) { d.sel = it[i].id; d.quiz = null; dictPaint(); const sc = $('.dx-scroll'); if (sc) sc.scrollTop = 0; } },
+  dnav(v){ const d = dictState(), it = d.data.items, i = it.findIndex(e => e.id === dictPick(d.data).id) + +v; if (it[i]) { d.sel = it[i].id; d.quiz = null; dictPaint(); dictReveal(); } },
   dclear(){ const d = dictState(); Object.assign(d, { q: '', l: '', page: 0, sel: null, quiz: null, open: false }); const i = $('#lq'); if (i) { i.value = ''; i.focus(); } dictLoad(); },
   dpos(v){ const d = dictState(); Object.assign(d, { p: v, q: '', l: '', page: 0, data: null, quiz: null }); S.lt = 'dict'; render(); },
   ddir(v){ const d = dictState(); Object.assign(d, { d: v, page: 0, quiz: null, sel: null, open: false }); dictPaint(); dictLoad(); },
-  drel(v){ const d = dictState(); Object.assign(d, { q: v, d: 'edo', l: '', p: '', page: 0, quiz: null, sel: null }); $('#lq').value = v; dictLoad(); scrollTo(0, 0); },
+  drel(v){ const d = dictState(); Object.assign(d, { q: v, d: 'edo', l: '', p: '', page: 0, quiz: null, sel: null, open: true, reveal: true }); $('#lq').value = v; dictLoad(); scrollTo(0, 0); },
   dquiz(){ const d = dictState(), w = dictPick(d.data), back = d.quiz ? !d.quiz.back : false; d.sel = w.id;
     const mix = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]), show = e => back ? e.edo : gloss(e);
     const run = others => { const seen = new Set([show(w)]), o = mix(others).filter(e => e.glosses[0] && e.glosses[0] !== w.glosses[0] && !seen.has(show(e)) && seen.add(show(e))).slice(0, 2);

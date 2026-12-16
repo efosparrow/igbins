@@ -7,3 +7,12 @@ test('library data files are present and well formed', () => {
   for (let i = 1; i <= 100; i++) assert.ok(n.some(x => x.num === i && x.edo && x.en), 'number ' + i);
   assert.ok([140, 200, 1000, 2000].every(i => n.some(x => x.num === i)));
 });
+
+test('master library v1.5 dictionary: media names point at real files, no flipped English headwords', () => {
+  const d = lib('dictionary.json'), pub = f => path.join(__dirname, '..', 'public', f);
+  assert.ok(d.length > 5000);
+  for (const e of d.filter(x => x.audio).slice(0, 400)) assert.ok(fs.existsSync(pub('audio-lib/' + e.audio)), 'audio ' + e.audio);
+  for (const e of d.filter(x => x.img)) assert.ok(fs.existsSync(pub('img/words/' + e.img)), 'image ' + e.img);
+  assert.ok(d.some(e => e.edo === 'osikpalo' && e.en === 'Agama lizard' && e.img && e.audio));
+  assert.ok(!d.some(e => e.edo === 'Agama lizard'));
+});

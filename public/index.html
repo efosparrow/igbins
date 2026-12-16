@@ -173,32 +173,95 @@ nav button[aria-current=page]{background:color-mix(in srgb,var(--c) 16%,transpar
 @keyframes ld{to{width:100%}}
 #splash[hidden]{display:none}@media (orientation:portrait){#splash{background-size:contain;background-position:center 46%}#splash::before{background:linear-gradient(rgba(11,16,32,0),rgba(11,16,32,0))}}html.calm #splash .bar i{animation:none;width:100%}@media (prefers-reduced-motion:reduce){#splash .bar i{animation:none;width:100%}}
 .dx-hero{text-align:center}.dx-hero h1::after{margin-inline:auto}.dx-lead{font-size:1.3em;font-weight:700;color:var(--ye);margin:0}
-.dx-tabs{display:flex;border-bottom:2px solid var(--line);margin:8px 0}
-.dx-tabs button{flex:1;min-height:48px;background:none;border:0;border-bottom:4px solid transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
-.dx-tabs button[aria-pressed=true]{color:var(--gr);border-bottom-color:var(--gr)}
-.dx{background:#0f1626;border:2px solid var(--cy);border-radius:18px;padding:16px;margin:12px 0}
-.dx>h2{font-size:2em}.dx h3{font-size:1em;color:var(--ye);margin:18px 0 4px;border-top:1px solid var(--line);padding-top:12px}.dx p{margin:4px 0}
-.dx-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dx-two span{display:block;font-size:14px;font-weight:400}
-.dx-az{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px}.dx-az .opt{margin:0;min-height:48px;padding:4px}
-summary{cursor:pointer;padding:10px 0}
-.dx-list{list-style:none;padding:0}.dx-list button{display:flex;gap:12px;width:100%;min-height:48px;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;cursor:pointer}
-.dx-list span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0;opacity:.8}.dx-list [aria-current=true]{color:var(--gr)}
-.dx-tabs button:focus-visible,.dx-list button:focus-visible{outline:3px solid var(--ye)}
-main:has(.dx-head){max-width:960px;background:#000}
-.dx-head{background:#173d33;border-radius:16px;padding:16px;color:#fff}
-.dx-head h1{background:none;color:#fff;font-size:1.5em}.dx-head h1::after{display:none}
-.dx-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
-.dx-badge{background:#06240f;color:#2ee66b;border:0;border-radius:99px;padding:4px 12px;font:700 15px system-ui,sans-serif}button.dx-badge{min-height:44px;cursor:pointer}
-.dx-head input{width:100%;min-height:60px;background:#fff;color:#111;border:0;border-radius:14px;padding:0 16px;font:inherit}
-.dx-head .dx-tabs{border:0;gap:8px;justify-content:flex-start;margin-bottom:0}
-.dx-head .dx-tabs button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:99px;background:#24503f;color:#fff}
-.dx-head .dx-tabs button[aria-pressed=true]{background:#06240f;color:#2ee66b}
-.dx-title{font-size:1.1em;color:#fff}
-.dx{background:none;border:0;padding:0}.dx>.dx-row>.dx-word{color:#3fbf8f}.dx h3{color:#fff}
-.dx-group{margin-top:12px;color:var(--ye);font-weight:700}.dx-sum{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.dx-img{display:block;width:100%;max-height:420px;object-fit:contain;background:#fff;border-radius:16px}
-.dx-say{border-block:1px solid var(--line);padding:12px 0;margin-top:14px}
-.dx .dx-two .opt{background:none;border:0;text-align:left;margin:0}
+/* ---- Edo Dictionary v2 ---- */
+main:has(.dx-head){max-width:1080px;background:#05080f;--dxg:#2ee66b;--dxo:#f0b552;--dxc:#0d1524;--dxl:#1f2d47}
+.dx-head{background:linear-gradient(135deg,#14392f 0%,#0e2a3d 100%);border:1px solid #1f4d44;border-radius:22px;padding:18px;color:#fff}
+.dx-head h1{background:none;color:#fff;font-size:1.55em;margin:0;line-height:1.15}.dx-head h1::after{display:none}
+.dx-sub{margin:4px 0 14px;opacity:.82;font-size:.92em}
+.dx-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.dx-badge{display:inline-flex;align-items:center;gap:6px;background:#06240f;color:var(--dxg);border:0;border-radius:99px;padding:4px 12px;font:700 14px system-ui,sans-serif;white-space:nowrap}
+.dx-search{position:relative}.dx-search .dx-mag{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:18px;pointer-events:none;opacity:.55}
+.dx-head input{width:100%;min-height:54px;margin:0;background:#fff;color:#111;border:0;border-radius:16px;padding:0 48px 0 46px;font:inherit;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+.dx-head input:focus-visible{outline:3px solid var(--dxo)}
+.dx-x{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:50%;background:none;color:#555;font-size:20px;cursor:pointer}
+.dx-search input:placeholder-shown~.dx-x{display:none}.dx-head input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.dx-tabs{display:flex;gap:8px;margin:14px 0 0}
+.dx-tabs button{flex:1;min-height:46px;padding:0 10px;border:0;border-radius:14px;background:rgba(255,255,255,.09);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.dx-tabs button[aria-pressed=true]{background:var(--dxg);color:#04210e}
+.dx-tools{display:grid;gap:10px;margin:14px 0 8px}
+.dx-seg{display:flex;background:var(--dxc);border:1px solid var(--dxl);border-radius:14px;padding:4px;gap:4px}
+.dx-seg button{flex:1;min-height:44px;border:0;border-radius:11px;background:none;color:#c9d4ee;font:inherit;font-size:.88em;font-weight:700;cursor:pointer}
+.dx-seg button[aria-pressed=true]{background:#1a3a55;color:#fff;box-shadow:inset 0 0 0 1px #3b6a94}
+.dx-az{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity;scrollbar-width:thin}
+.dx-az button{flex:none;scroll-snap-align:start;min-width:44px;min-height:44px;padding:0 10px;border:1px solid var(--dxl);border-radius:12px;background:var(--dxc);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.dx-az button[aria-pressed=true]{background:var(--dxo);border-color:var(--dxo);color:#2a1b00}
+.dx-filter{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#1a2b18;border:1px solid #2f5b2b;border-radius:12px;padding:6px 6px 6px 14px;margin-bottom:8px}
+.dx-filter button{min-height:40px;border:0;border-radius:10px;background:#06240f;color:var(--dxg);font:inherit;font-weight:700;padding:0 12px;cursor:pointer}
+.dx-note{color:#9fb0d3;font-size:.85em;margin:8px 2px}
+.dx-meant{background:#2a2310;border:1px solid #5a4a1a;border-radius:12px;padding:8px 12px;margin:8px 0}
+.dx-layout{display:block}.dx-layout>*,.dx-left,.dx-list>li{min-width:0}.dx-list{max-width:100%}
+.dx-list{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.dx-group{margin:10px 2px 0;color:var(--dxo);font-weight:700;font-size:.9em;text-transform:capitalize}
+.dx-rowb{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:8px 12px 8px 8px;text-align:left;background:var(--dxc);border:1px solid var(--dxl);border-radius:16px;color:var(--ink);font:inherit;cursor:pointer}
+.dx-rowb:hover{border-color:#34507f}
+.dx-th{flex:none;width:52px;height:52px;border-radius:12px;object-fit:cover;background:#fff;display:grid;place-items:center}
+.dx-ltr{background:linear-gradient(135deg,#1c4a3b,#1a3a55);color:#fff;font-weight:800;font-size:1.2em}
+.dx-rt{flex:1;min-width:0;display:flex;flex-direction:column}.dx-rt b{font-size:1.08em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dx-rt span{opacity:.78;font-size:.9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dx-chip{display:inline-block;background:#102a4a;color:#9cc8ff;border-radius:99px;padding:2px 10px;font:700 12px system-ui,sans-serif;white-space:nowrap}
+.dx-ico{flex:none;font-size:15px;opacity:.8}.dx-chev{flex:none;opacity:.4;font-size:1.4em}
+.dx-pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0}
+.dx-pager .btn{margin:0;min-height:46px}
+/* entry sheet: full-screen on phones, side panel on wide screens */
+.dx-sheet{position:fixed;inset:0;z-index:30;background:#05080f;display:none;flex-direction:column}
+.dx-sheet.open{display:flex}
+.dx-bar{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--dxl);background:#0a1020;padding-top:calc(8px + env(safe-area-inset-top))}
+.dx-bar-t{flex:1;font-weight:700;opacity:.8;text-align:center}
+.dx-ic{width:46px;height:46px;border:1px solid var(--dxl);border-radius:14px;background:var(--dxc);color:var(--ink);font-size:1.3em;cursor:pointer}.dx-ic:disabled{opacity:.3}
+.dx-scroll{flex:1;overflow-y:auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.dx-pic{width:100%;aspect-ratio:4/3;max-height:340px;border-radius:20px;background:#fff;display:grid;place-items:center;overflow:hidden}
+.dx-pic img{width:100%;height:100%;object-fit:contain}
+.dx-pic.dx-pl{background:linear-gradient(135deg,#1c4a3b,#1a3a55);color:rgba(255,255,255,.9);font-size:5.5em;font-weight:800;aspect-ratio:auto;height:150px}
+.dx-word{font-size:2.4em;line-height:1.1;margin:16px 0 4px;color:var(--dxg);overflow-wrap:anywhere}
+.dx-gl{font-size:1.25em;font-weight:700;margin:0 0 10px}
+.dx-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 12px}
+.dx-play{display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:0 22px;border:0;border-radius:99px;background:var(--dxg);color:#04210e;font:800 1em system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 16px rgba(46,230,107,.25)}
+.dx-play:active{transform:scale(.97)}
+.dx-noaud{display:inline-block;color:#9fb0d3;font-size:.9em;border:1px dashed var(--dxl);border-radius:99px;padding:10px 16px}
+.dx-sec{background:var(--dxc);border:1px solid var(--dxl);border-radius:18px;padding:14px 16px;margin:14px 0}
+.dx-sec>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:-6px 0 0;cursor:pointer;font-size:.8em;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--dxo)}.dx-sec>summary::-webkit-details-marker{display:none}.dx-sec>summary::after{content:'▾';font-size:1.2em;opacity:.8;transition:transform .15s}.dx-sec:not([open])>summary::after{transform:rotate(-90deg)}.dx-sec:not([open]){padding-bottom:4px}
+.dx-set{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:0 14px;border:1px solid var(--dxl);border-radius:14px;background:var(--dxc);color:#c9d4ee;font:inherit;font-size:.88em;font-weight:700;cursor:pointer}
+.dx-sec p{margin:4px 0}.dx-sec ol,.dx-sec ul{margin:4px 0;padding-left:22px}.dx-sec li{margin:4px 0}
+.dx-tag{font-size:.78em;color:#9fb0d3}
+.dx-sec details summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:#9fb0d3;font-weight:700}
+.dx-rel{display:flex;flex-wrap:wrap;gap:8px}
+.dx-rel button{min-height:44px;padding:6px 14px;border:1px solid var(--dxl);border-radius:14px;background:#111c33;color:var(--ink);font:inherit;cursor:pointer;text-align:left}
+.dx-rel button small{display:block;opacity:.7}
+.dx-q{display:grid;gap:8px;margin-top:8px}.dx-q .opt{margin:0}
+.dx-cats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
+.dx-cat{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:96px;padding:14px;border:1px solid var(--dxl);border-radius:18px;background:linear-gradient(160deg,#12213b,#0d1524);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;text-align:left}
+.dx-cat i{font-style:normal;font-size:1.8em}
+.dx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.dx-nc{background:var(--dxc);border:1px solid var(--dxl);border-radius:18px;padding:14px;text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center}
+.dx-nc .dx-big{font-size:2em;font-weight:800;color:var(--dxo);line-height:1}.dx-nc h2{margin:0;font-size:1.25em;color:var(--dxg)}.dx-nc p{margin:0}
+.dx-nc .btn{margin:6px 0 0;min-height:44px;width:100%}
+.dx-sk{height:68px;border-radius:16px;background:linear-gradient(90deg,#0d1524,#16233d,#0d1524);background-size:200% 100%;animation:dxsk 1.2s linear infinite;margin:8px 0}
+@keyframes dxsk{to{background-position:-200% 0}}
+.dx-head :focus-visible,.dx-layout :focus-visible,.dx-sheet :focus-visible{outline:3px solid var(--dxo);outline-offset:2px}
+@media (min-width:900px){
+  .dx-rowb[aria-current=true]{border-color:var(--dxg);box-shadow:0 0 0 1px var(--dxg) inset}
+  .dx-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:start}
+  .dx-sheet{position:sticky;top:12px;inset:auto;z-index:1;display:flex;max-height:calc(100vh - 100px);border:1px solid var(--dxl);border-radius:22px;overflow:hidden}
+  .dx-bar .dx-back{display:none}.dx-cats{grid-template-columns:repeat(5,1fr)}
+}
+.dx-id{display:flex;gap:14px;align-items:center}.dx-idt{flex:1;min-width:0}
+.dx-id .dx-pic{flex:none;width:112px;height:112px;aspect-ratio:auto;max-height:none;border-radius:18px}.dx-id .dx-pic.dx-pl{font-size:3.4em;height:112px}
+.dx-id .dx-word{font-size:1.9em;margin:0 0 2px}.dx-id .dx-gl{font-size:1.1em;margin:0 0 4px}.dx-id .dx-chips{margin:4px 0 8px}
+.dx-id .dx-play{min-height:44px;padding:0 18px}
+.dx-sec>h3{margin:0 0 6px;font-size:.78em;letter-spacing:.08em;text-transform:uppercase;color:var(--dxo);border:0;padding:0}
+@media (min-width:900px){.dx-id .dx-pic{width:200px;height:200px}.dx-id .dx-pic.dx-pl{height:200px}.dx-id .dx-word{font-size:2.4em}}
+body.dx-lock{overflow:hidden}
+@media (min-width:900px){body.dx-lock{overflow:auto}}
 </style>
 </head>
 <body>
@@ -617,6 +680,7 @@ function bqSay(){
   tell(BQ.type === 'say' ? `Say ${bqNum(w) || w.en} in Bini` : `Which is ${bqNum(w) || w.en} in Bini?`);
 }
 addEventListener('keydown', e => {
+  if (e.key === 'Escape' && S.step === 'library' && dictState().open) { acts.dclose(); return; }
   if ((S.step === 'market' && MS.phase === 'play') || e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA/.test(e.target.tagName) || $('#ov')) return;
   if (e.key === 'ArrowLeft') move(BACK, FWD); else if (e.key === 'ArrowRight') move(FWD, BACK);
 });
@@ -628,49 +692,63 @@ let dictTimer;
 async function dictLoad(){
   const d = dictState(); d.busy = true;
   try { const r = await fetch('/api/library?q=' + encodeURIComponent(d.q) + '&d=' + d.d + '&l=' + d.l + '&p=' + (d.p || '') + '&page=' + d.page); d.data = r.ok ? await r.json() : { error: 1 }; } catch (e) { d.data = { error: 1 }; }
-  d.busy = false; const l = $('#llist'); if (l && S.step === 'library' && (S.lt || 'dict') === 'dict') l.innerHTML = dictCards();
+  d.busy = false; if (S.step === 'library' && (S.lt || 'dict') === 'dict') dictPaint();
 }
 const POS = { n: 'Nouns', v: 'Verbs', adj: 'Describing words', adv: 'Adverbs', other: 'Other words' };
 const meaning = t => String(t).replace(/^((n|vb|v|adj|adv|pron|prep|conj|interj|num|idim|id|int)\.\s*|\d+\.\s*)+/i, '');
 const dictPick = x => { const d = dictState(); return x.items.find(e => e.id === d.sel) || (!d.q && x.items.find(e => e.edo === 'aga')) || x.items[0]; };
 const posText = w => w.pos.join(', ') || 'Not recorded';
 const gloss = w => w.glosses[0] ? w.glosses[0].replace(/^./, c => c.toUpperCase()) : meaning(w.en);
-function dictEntry(w){
-  const d = dictState(), ex = w.ex ? String(w.ex).split(/(?<=[.!?])\s+/).filter(Boolean) : [];
-  return `<article class="dx" id="dentry" tabindex="-1"><h2 class="dx-word">${esc(w.edo)}</h2><p class="dx-sum"><span class="dx-badge">${esc(posText(w))}</span> English: <b>${esc(gloss(w))}</b></p>
-    <h3>Meaning</h3><p class="small">Original dictionary meaning</p><p>${esc(w.original)}</p>${w.en !== w.original ? `<p class="small">Corrected meaning</p><p>${esc(w.en)}</p>` : ''}
-    ${w.more ? `<p class="small">Explanation (added, not from the original dictionary)</p><p>${esc(w.more)}</p>` : ''}
-    ${w.examples.length || ex.length ? '<h3>Examples of usage</h3>' : ''}
-    ${w.examples.length ? `<p class="small">Edo examples from the dictionary text (not yet reviewed)</p><ul>${w.examples.map(x => `<li><b lang="bin">${esc(x.edo)}</b><br>${esc(x.en)}</li>`).join('')}</ul>` : ''}
-    ${ex.length ? `<p class="small">English example sentences (added)</p><ul>${ex.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
-    <h3>Pronunciation</h3>${w.audio ? `<button class="dx-badge" data-act="lplay" data-v="${esc(w.audio)}">▶ Listen to Edo pronunciation</button>` : '<p class="small">Audio when available</p>'}
-    <h3>Picture</h3>${w.img ? `<img class="dx-img" src="${esc(w.img)}" alt="${esc(gloss(w))}">` : '<p class="small">Picture when available</p>'}
-    ${w.related.length ? `<h3>Related words</h3><div class="row">${w.related.map(r => `<button class="opt" data-act="drel" data-v="${esc(r.edo)}"><b>${esc(r.edo)}</b><br><span class="small">${esc(r.en)}</span></button>`).join('')}</div>` : ''}
-    <h3>Practice</h3><button class="opt" data-act="dquiz">Try a vocabulary question</button>
-    ${d.quiz ? `<p><b>${d.quiz.back ? `Which Edo word means “${esc(gloss(w))}”?` : `What does “${esc(w.edo)}” mean?`}</b></p>${d.quiz.opts.map(o => `<button class="opt" data-act="dans" data-v="${esc(o.id)}">${esc(o.t)}</button>`).join('')}<p class="fb" id="dfb" role="status"></p>` : ''}</article>`;
+const dxInit = w => esc((w.edo.normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/[a-z]/i) || ['•'])[0].toUpperCase());
+const dxSenses = t => { const m = meaning(t).trim(), parts = m.split(/\s*\b\d\.\s+/).map(x => x.trim()).filter(Boolean); return parts.length > 1 ? parts : [m]; };
+const dxChips = w => w.pos.map(p => `<span class="dx-chip">${esc(p)}</span>`).join('');
+function dictEntry(w, x){
+  const d = dictState(), fo = k => d.quiz || (d.fold && d.fold[k] === false) ? 'open' : '', ex = w.ex ? String(w.ex).split(/(?<=[.!?])\s+/).filter(Boolean) : [], sn = dxSenses(w.original);
+  const i = x.items.findIndex(e => e.id === w.id), prev = x.items[i - 1], next = x.items[i + 1];
+  return `<article class="dx-sheet${d.open ? ' open' : ''}" id="dentry" data-id="${esc(w.id)}" tabindex="-1" aria-label="${esc(w.edo)}">
+    <div class="dx-bar"><button class="dx-ic dx-back" data-act="dclose" aria-label="Back to results">←</button><span class="dx-bar-t">Word</span>
+      <button class="dx-ic" data-act="dnav" data-v="-1" ${prev ? '' : 'disabled'} aria-label="Previous word">‹</button><button class="dx-ic" data-act="dnav" data-v="1" ${next ? '' : 'disabled'} aria-label="Next word">›</button></div>
+    <div class="dx-scroll">
+      <div class="dx-id">${w.img ? `<div class="dx-pic"><img src="${esc(w.img)}" alt="${esc(gloss(w))}"></div>` : `<div class="dx-pic dx-pl" aria-hidden="true">${dxInit(w)}</div>`}
+        <div class="dx-idt"><h2 class="dx-word" lang="bin">${esc(w.edo)}</h2><p class="dx-gl">${esc(gloss(w))}</p><div class="dx-chips">${dxChips(w)}</div>
+        ${w.audio ? `<button class="dx-play" data-act="lplay" data-v="${esc(w.audio)}">▶ Listen</button>` : '<span class="dx-noaud">🔈 No recording yet</span>'}</div></div>
+      <section class="dx-sec"><h3>Meaning</h3>${sn.length > 1 ? `<ol>${sn.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : `<p>${esc(sn[0])}</p>`}
+        ${w.en !== w.original ? `<p class="dx-tag">Corrected meaning</p><p>${esc(meaning(w.en))}</p>` : ''}</section>
+      ${w.more ? `<section class="dx-sec"><h3>In simple words</h3><p>${esc(w.more)}</p><p class="dx-tag">Added explanation, not from the original dictionary</p></section>` : ''}
+      ${w.examples.length || ex.length ? `<section class="dx-sec"><h3>Examples</h3>${w.examples.length ? `<ul>${w.examples.map(x => `<li><b lang="bin">${esc(x.edo)}</b><br>${esc(x.en)}</li>`).join('')}</ul><p class="dx-tag">Edo lines come from the dictionary text and are not yet reviewed</p>` : ''}${ex.length ? `<ul>${ex.map(t => `<li>${esc(t)}</li>`).join('')}</ul><p class="dx-tag">English sentences, added to help understanding</p>` : ''}</section>` : ''}
+      ${w.related.length ? `<section class="dx-sec"><h3>Related words</h3><div class="dx-rel">${w.related.map(r => `<button data-act="drel" data-v="${esc(r.edo)}"><b lang="bin">${esc(r.edo)}</b><small>${esc(r.en)}</small></button>`).join('')}</div></section>` : ''}
+      <details class="dx-sec" data-k="Practice" ${fo('Practice')}><summary>Practice</summary><button class="opt" data-act="dquiz">Try a vocabulary question</button>
+        ${d.quiz ? `<div class="dx-q"><p><b>${d.quiz.back ? `Which Edo word means “${esc(gloss(w))}”?` : `What does “${esc(w.edo)}” mean?`}</b></p>${d.quiz.opts.map(o => `<button class="opt" data-act="dans" data-v="${esc(o.id)}">${esc(o.t)}</button>`).join('')}<p class="fb" id="dfb" role="status"></p></div>` : ''}</details>
+      <p class="dx-note">Spellings and meanings are not yet reviewed by a fluent speaker.</p>
+    </div></article>`;
 }
 function dictCards(){
-  const d = dictState(), x = d.data;
-  const dir = `<div class="row" role="group" aria-label="Search direction">${[['edo', 'Edo → English'], ['en', 'English → Edo'], ['both', 'Both']].map(([v, t]) => `<button class="opt" data-act="ddir" data-v="${v}" aria-pressed="${d.d === v}">${t}</button>`).join('')}</div>`;
-  const az = dir + `${d.p ? `<button class="opt" data-act="dpos" data-v="">${POS[d.p]} only. Show all words</button>` : ''}<details><summary>Browse by letter${d.l ? ': ' + d.l.toUpperCase() : ''}</summary><div class="dx-az">${['', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c => `<button class="opt" data-act="dletter" data-v="${c}" aria-pressed="${(d.l || '') === c.toLowerCase()}">${c || 'All'}</button>`).join('')}</div></details>`;
-  if (!x) return az + '<p class="small">Loading the dictionary…</p>';
-  if (x.error) return az + '<p>The dictionary could not load. Check your connection and try again.</p>';
-  if (!x.items.length) return az + `<p>No word found. Check the spelling${d.d === 'both' ? '' : ' or choose Both'}.</p>`;
+  const d = dictState(), x = d.data, seg = [['edo', 'Edo → English'], ['en', 'English → Edo'], ['both', 'Both']];
+  const tools = `<div class="dx-tools"><button class="dx-set" data-act="dset" aria-expanded="${!!d.setOpen}" aria-controls="dseg">⚙ Search setting: ${seg.find(x => x[0] === d.d)[1]} <span aria-hidden="true">${d.setOpen ? '▴' : '▾'}</span></button>${d.setOpen ? `<div class="dx-seg" id="dseg" role="group" aria-label="Search direction">${seg.map(([v, t]) => `<button data-act="ddir" data-v="${v}" aria-pressed="${d.d === v}">${t}</button>`).join('')}</div>` : ''}
+    <div class="dx-az" role="group" aria-label="Browse by first letter">${['', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c => `<button data-act="dletter" data-v="${c}" aria-pressed="${(d.l || '') === c.toLowerCase()}">${c || 'All'}</button>`).join('')}</div></div>`
+    + (d.p ? `<div class="dx-filter"><span>${POS[d.p]} only</span><button data-act="dpos" data-v="">Show all words</button></div>` : '');
+  if (!x) return tools + '<div class="dx-sk"></div><div class="dx-sk"></div><div class="dx-sk"></div>';
+  if (x.error) return tools + '<p>The dictionary could not load. Check your connection and try again.</p>';
+  if (!x.items.length) return tools + `<p>No word found. Check the spelling${d.d === 'both' ? '' : ' or choose Both'}.</p>`;
   const w = dictPick(x), pages = Math.ceil(x.found / x.size);
-  const nav = `<div class="row"><button class="btn alt" data-act="dpage" data-v="-1" ${x.page ? '' : 'disabled'}>◀ Back</button><span class="small">Page ${x.page + 1} of ${pages}</span><button class="btn alt" data-act="dpage" data-v="1" ${x.page + 1 < pages ? '' : 'disabled'}>Next ▶</button></div>`;
+  const nav = `<div class="dx-pager"><button class="btn alt" data-act="dpage" data-v="-1" ${x.page ? '' : 'disabled'}>◀ Back</button><span class="small">Page ${x.page + 1} of ${pages}</span><button class="btn alt" data-act="dpage" data-v="1" ${x.page + 1 < pages ? '' : 'disabled'}>Next ▶</button></div>`;
   let last; // English matches are grouped by meaning
-  const rows = x.items.map(e => { const h = e.via && e.via !== last ? `<li class="dx-group">${esc((last = e.via).length > 30 ? 'Also mentions your word' : last)}</li>` : ''; return h + `<li><button data-act="dsel" data-v="${esc(e.id)}" aria-current="${e.id === w.id}"><b>${esc(e.edo)}</b><span>${esc(gloss(e))}${e.pos.length ? ' (' + esc(posText(e).toLowerCase()) + ')' : ''}</span></button></li>`; }).join('');
-  return az + (x.meant ? `<p>No exact match. Showing results for <b>${esc(x.meant)}</b>.</p>` : '') + dictEntry(w) + `<p class="small">${x.found} of ${x.total} entries</p><ul class="dx-list">${rows}</ul>` + nav
-    + '<p class="small">Source: edolanguagedictionary.com and project datasets. Spellings and meanings are not yet reviewed by a fluent speaker.</p>';
+  const rows = x.items.map(e => { const h = e.via && e.via !== last ? `<li class="dx-group">${esc((last = e.via).length > 30 ? 'Also mentions your word' : last)}</li>` : '';
+    return h + `<li><button class="dx-rowb" data-act="dsel" data-v="${esc(e.id)}" aria-current="${e.id === w.id}">${e.img ? `<img class="dx-th" src="${esc(e.img)}" alt="" loading="lazy">` : `<span class="dx-th dx-ltr" aria-hidden="true">${dxInit(e)}</span>`}<span class="dx-rt"><b lang="bin">${esc(e.edo)}</b><span>${esc(gloss(e))}</span></span>${e.pos[0] ? `<span class="dx-chip">${esc(e.pos[0])}</span>` : ''}${e.audio ? '<span class="dx-ico" aria-label="Has a recording">🔊</span>' : ''}<span class="dx-chev" aria-hidden="true">›</span></button></li>`; }).join('');
+  return `<div class="dx-layout"><div class="dx-left">${tools}${x.meant ? `<p class="dx-meant">No exact match. Showing results for <b>${esc(x.meant)}</b>.</p>` : ''}<p class="dx-note">${x.found.toLocaleString()} of ${x.total.toLocaleString()} words</p><ul class="dx-list">${rows}</ul>${nav}</div>${dictEntry(w, x)}</div>`;
 }
-const dictPaint = () => { const l = $('#llist'); if (l) l.innerHTML = dictCards(); };
+const dictPaint = () => { const l = $('#llist'); if (!l) return;
+  const az = l.querySelector('.dx-az'), sh = l.querySelector('.dx-sheet'), sc = l.querySelector('.dx-scroll'), ax = az ? az.scrollLeft : 0, sy = sc ? sc.scrollTop : 0, sid = sh ? sh.dataset.id : '';
+  l.innerHTML = dictCards();
+  const az2 = l.querySelector('.dx-az'), sc2 = l.querySelector('.dx-scroll'); if (az2) az2.scrollLeft = ax; const sh2 = l.querySelector('.dx-sheet'); if (sc2 && sh2 && sh2.dataset.id === sid) sc2.scrollTop = sy;
+  document.body.classList.toggle('dx-lock', !!dictState().open && S.step === 'library'); };
 const pic = w => w.img ? `<img src="${esc(w.img)}" alt="" loading="lazy" style="display:block;width:100%;max-width:180px;aspect-ratio:1;object-fit:contain;margin:auto">` : '';
 function libCards(){
   if ((S.lt || 'dict') === 'dict') return dictCards();
   const nums = S.lt !== 'words', flat = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), q = flat(S.lq || '');
   const l = libAll().filter(w => !!w.n === nums && (!q || flat(w.edo + ' ' + w.en + ' ' + (w.n || '')).includes(q))).sort((a, b) => nums ? a.n - b.n : String(a.en).localeCompare(b.en));
-  return `<p class="small">${l.length} ${nums ? 'numbers' : 'words'}</p><div class="grid">${l.map(w => `<div class="card">${pic(w)}${w.n ? `<p><b>${w.n}</b></p>` : ''}<h2>${esc(w.edo)}</h2><p>${esc(w.en)}</p><span class="tag">${w.review === 'reviewed' ? '✔ reviewed' : 'draft'}</span>
-    <button class="btn alt" data-act="lplay" data-v="${esc(w.audio || '')}" ${w.audio ? '' : 'disabled'}>${w.audio ? 'Hear it' : 'No recording yet'}</button></div>`).join('')}</div>`;
+  return `<p class="dx-note">${l.length} ${nums ? 'numbers' : 'words'}</p><div class="dx-grid">${l.map(w => `<div class="dx-nc">${pic(w)}${w.n ? `<span class="dx-big">${w.n}</span>` : ''}<h2 lang="bin">${esc(w.edo)}</h2><p>${esc(w.en)}</p><span class="dx-chip">${w.review === 'reviewed' ? '✔ reviewed' : 'draft'}</span>
+    <button class="btn alt" data-act="lplay" data-v="${esc(w.audio || '')}" ${w.audio ? '' : 'disabled'}>${w.audio ? '▶ Hear it' : 'No recording yet'}</button></div>`).join('')}</div>`;
 }
 
 const view = {
@@ -678,10 +756,13 @@ const view = {
     const t = S.lt || 'dict', d = dictState();
     const T = (v, n) => `<button data-act="ltab" data-v="${v}" aria-pressed="${t === v}">${n}</button>`;
     if (t === 'dict' && !d.data && !d.busy) dictLoad();
-    return `<div class="dx-head"><div class="dx-row"><h1>Ẹdo Dictionary</h1><span class="dx-badge">Learn Edo</span></div><p>Discover words. Understand meanings. Learn to speak.</p>
-    <label for="lq" class="sr">Search</label><input id="lq" type="search" autocomplete="off" placeholder="Search an Edo or English word..." value="${esc(t === 'dict' ? d.q : S.lq || '')}">
+    if (t !== 'dict') d.open = false;
+    document.body.classList.toggle('dx-lock', t === 'dict' && !!d.open);
+    const CAT = { n: '🧺', v: '🏃', adj: '🎨', adv: '💨', other: '✨' };
+    return `<div class="dx-head"><div class="dx-row"><div><h1>Ẹdo Dictionary</h1><p class="dx-sub">Discover words. Understand meanings. Learn to speak.</p></div><span class="dx-badge">Learn Edo</span></div>
+    <div class="dx-search"><span class="dx-mag" aria-hidden="true">🔍</span><label for="lq" class="sr">Search</label><input id="lq" type="search" autocomplete="off" placeholder="Search an Edo or English word…" value="${esc(t === 'dict' ? d.q : S.lq || '')}"><button class="dx-x" data-act="dclear" aria-label="Clear search">✕</button></div>
     <div class="dx-tabs">${T('dict', 'Dictionary')}${T('numbers', 'Numbers')}${T('words', 'Categories')}</div></div>
-    ${t === 'words' ? `<div class="dx-two">${Object.entries(POS).map(([k, n]) => `<button class="opt" data-act="dpos" data-v="${k}">${n}</button>`).join('')}</div><h2>Everyday words</h2>` : ''}<div id="llist">${libCards()}</div>`;
+    ${t === 'words' ? `<div class="dx-cats">${Object.entries(POS).map(([k, n]) => `<button class="dx-cat" data-act="dpos" data-v="${k}"><i aria-hidden="true">${CAT[k]}</i>${n}</button>`).join('')}</div><h2>Everyday words</h2>` : ''}<div id="llist">${libCards()}</div>`;
   },
   games(){
     const lv = S.level || 'junior', B = (a, v, t, on) => `<button class="opt" data-act="${a}" data-v="${v}" aria-pressed="${on}">${t}</button>`;
@@ -960,11 +1041,15 @@ const acts = {
   mk(v){ mkAct(v); },
   nav(v){ go(v); },
   ltab(v){ S.lt = v; render(); if (v === 'dict' && !dictState().data) dictLoad(); },
-  dletter(v){ const d = dictState(); d.l = v.toLowerCase(); d.page = 0; dictLoad(); render(); },
+  dletter(v){ const d = dictState(); Object.assign(d, { l: v.toLowerCase(), page: 0, sel: null, quiz: null, open: false }); dictPaint(); dictLoad(); const on = $('.dx-az [aria-pressed=true]'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' }); },
   dpage(v){ const d = dictState(); d.page = Math.max(0, d.page + +v); dictLoad(); scrollTo(0, 0); },
-  dsel(v){ const d = dictState(); d.sel = v; d.quiz = null; dictPaint(); $('#dentry').focus(); },
+  dsel(v){ const d = dictState(); d.sel = v; d.quiz = null; d.open = true; dictPaint(); const e = $('#dentry'); if (e) e.focus({ preventScroll: true }); },
+  dset(){ const d = dictState(); d.setOpen = !d.setOpen; dictPaint(); },
+  dclose(){ const d = dictState(); d.open = false; dictPaint(); },
+  dnav(v){ const d = dictState(), it = d.data.items, i = it.findIndex(e => e.id === dictPick(d.data).id) + +v; if (it[i]) { d.sel = it[i].id; d.quiz = null; dictPaint(); const sc = $('.dx-scroll'); if (sc) sc.scrollTop = 0; } },
+  dclear(){ const d = dictState(); Object.assign(d, { q: '', l: '', page: 0, sel: null, quiz: null, open: false }); const i = $('#lq'); if (i) { i.value = ''; i.focus(); } dictLoad(); },
   dpos(v){ const d = dictState(); Object.assign(d, { p: v, q: '', l: '', page: 0, data: null, quiz: null }); S.lt = 'dict'; render(); },
-  ddir(v){ const d = dictState(); Object.assign(d, { d: v, page: 0, quiz: null, sel: null }); dictLoad(); dictPaint(); },
+  ddir(v){ const d = dictState(); Object.assign(d, { d: v, page: 0, quiz: null, sel: null, open: false }); dictPaint(); dictLoad(); },
   drel(v){ const d = dictState(); Object.assign(d, { q: v, d: 'edo', l: '', p: '', page: 0, quiz: null, sel: null }); $('#lq').value = v; dictLoad(); scrollTo(0, 0); },
   dquiz(){ const d = dictState(), w = dictPick(d.data), back = d.quiz ? !d.quiz.back : false; d.sel = w.id;
     const mix = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]), show = e => back ? e.edo : gloss(e);
@@ -1048,16 +1133,17 @@ function render(){
   const inFlow = !!(FLOW[S.level] && FLOW[S.level].includes(S.step) && S.step !== 'reward'), nav = SCREENS.includes(S.step);
   $('#lvl').textContent = inFlow ? (S.level === 'junior' ? 'Junior' : 'Explorer') : '';
   $('#hpause').hidden = !inFlow; $('#hhelp').hidden = inFlow; $('#hset').hidden = inFlow;
-  document.body.classList.toggle('hasnav', nav); $('#nav').hidden = !nav;
+  document.body.classList.toggle('hasnav', nav); $('#nav').hidden = !nav; if (S.step !== 'library') document.body.classList.remove('dx-lock');
   if (nav) $('#nav').innerHTML = [['home', 'Home', LI.home], ['games', 'Games', LI.games], ['learn', 'Learn', LI.learn], ['library', 'Library', LI.learn], ['rewards', 'Rewards', LI.rewards], ['profile', 'Me', LI.me]]
     .map(([id, t, i]) => `<button data-act="nav" data-v="${id}" ${S.step === id || (id === 'profile' && ['parent', 'saves', 'history'].includes(S.step)) || (id === 'home' && S.step === 'notifs') || (id === 'games' && S.step === 'gdetail') ? 'aria-current="page"' : ''}><span aria-hidden="true">${i}</span>${t}</button>`).join('');
   app.innerHTML = (S.step === 'start' ? '' : navBar()) + view[S.step]() + (inFlow && OBJ[S.step] ? '<div class="row"><button class="btn alt" data-act="obj">Objectives</button><button class="btn alt" data-act="hint">Hint</button></div>' : '');
 }
+document.addEventListener('toggle', e => { const t = e.target; if (t.matches && t.matches('.dx-sec[data-k]')) { const d = dictState(); (d.fold = d.fold || {})[t.dataset.k] = !t.open; } }, true);
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
   if (b && !b.disabled) acts[b.dataset.act](b.dataset.v);
 });
-document.addEventListener('input', e => { if (e.target.id === 'lq' && (S.lt || 'dict') === 'dict') { const d = dictState(); d.q = e.target.value; d.l = ''; d.page = 0; d.sel = null; d.quiz = null; clearTimeout(dictTimer); dictTimer = setTimeout(dictLoad, 300); } else if (e.target.id === 'lq') { S.lq = e.target.value; const l = $('#llist'); if (l) l.innerHTML = libCards(); } });
+document.addEventListener('input', e => { if (e.target.id === 'lq' && (S.lt || 'dict') === 'dict') { const d = dictState(); d.q = e.target.value; d.l = ''; d.page = 0; d.sel = null; d.quiz = null; d.open = false; clearTimeout(dictTimer); dictTimer = setTimeout(dictLoad, 300); } else if (e.target.id === 'lq') { S.lq = e.target.value; const l = $('#llist'); if (l) l.innerHTML = libCards(); } });
 document.addEventListener('input', e => { if (e.target.id === 'gq') { S.q = e.target.value; const l = $('#glist'); if (l) l.innerHTML = gcards(); } });
 addEventListener('click', musicSync);
 addEventListener('keydown', e => {

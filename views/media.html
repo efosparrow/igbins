@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Igbins pictures and audio</title>
+<style>body{font:16px system-ui;max-width:760px;margin:auto;padding:16px;background:#fff;color:#17231c}input,textarea,button,select{font:inherit;padding:8px;margin:3px 0;max-width:100%;box-sizing:border-box}textarea,.w{width:100%}article{border-top:2px solid #2f6b4f;padding:12px 0}img{width:96px;height:96px;object-fit:cover}audio{display:block}label{display:block}</style>
+<h1>Pictures, audio and words</h1><p><a href="/admin">Back to review (sign in there first)</a></p>
+<select id="kind"><option value="game">Game words and numbers</option><option value="dict">Whole library</option></select>
+<input id="q" placeholder="Search Edo or English">
+<p><label>Speaker name for new audio <input id="sp"></label><label><input type="checkbox" id="ok"> The speaker agreed to this recording being used</label></p>
+<p id="msg" role="status"></p><div id="list"></div><button id="prev">Previous</button> <button id="next">Next</button>
+<script>
+const $=id=>document.getElementById(id),el=(t,p={})=>Object.assign(document.createElement(t),p);let page=0,rec;
+async function api(p,o){const r=await fetch('/api/admin/'+p,o),j=await r.json().catch(()=>({}));if(!r.ok)throw Error(r.status===401?'Sign in on the review page first.':j.error);return j}
+const json=(p,m,b)=>api(p,{method:m,body:JSON.stringify(b)});
+async function run(f){try{await f();$('msg').textContent='Saved.';await load()}catch(e){$('msg').textContent='Not saved: '+e.message}}
+async function load(){try{
+ const q=$('q').value.trim().toLowerCase(),game=$('kind').value==='game';let items,pub={};
+ if(game){const c=await (await fetch('/content.json',{cache:'no-store'})).json();c.words.concat(c.bank).forEach(w=>pub[w.id]=w.img);
+  const all=(await api('words')).filter(w=>!q||(w.edo+' '+w.en).toLowerCase().includes(q)).sort((a,b)=>(a.num||1e6)-(b.num||1e6));
+  items=all.slice(page*20,page*20+20)}else items=(await api('media?q='+encodeURIComponent(q)+'&page='+page)).items;
+ $('list').replaceChildren(...items.map(w=>row(w,game,game?pub[w.id]:w.img)));
+}catch(e){$('msg').textContent=e.message}}
+function row(w,game,img){
+ const a=el('article'),edo=el('input',{className:'w',value:w.edo}),en=el('textarea',{value:w.en,rows:game?1:3});
+ const btn=(t,f)=>el('button',{textContent:t,onclick:f}),base='media/'+w.id;
+ const file=(t,accept,f)=>{const l=el('label',{textContent:t+' '}),i=el('input',{type:'file',accept,onchange:()=>i.files[0]&&run(()=>f(i.files[0]))});l.append(i);return l};
+ const putAudio=blob=>{const url=(game?'word/':'media/')+w.id+'/audio?consent='+($('ok').checked?1:0)+'&speaker='+encodeURIComponent($('sp').value);return api(url,{method:'PUT',body:blob})};
+ a.append(edo,en,btn('Save text',()=>run(()=>json((game?'word/':'media/')+w.id,'PATCH',{edo:edo.value,en:en.value}))),
+  btn(w.hidden?'Restore to app':'Remove from app',()=>run(()=>json(base,'PATCH',{hidden:!w.hidden}))),el('br'));
+ if(img)a.append(el('img',{src:img,alt:w.edo}),btn('Remove picture',()=>confirm('Remove this picture?')&&run(()=>api(base+'/image',{method:'DELETE'}))));
+ a.append(file(img?'Replace picture':'Add picture','image/jpeg,image/png,image/webp',f=>api(base+'/image',{method:'PUT',body:f})));
+ const src=game?(w.audioMeta&&'/api/admin/word/'+w.id+'/audio?v='+w.audioMeta.v):w.audio;
+ if(src)a.append(el('audio',{controls:true,preload:'none',src}),btn('Remove audio',()=>confirm('Remove this recording?')&&run(()=>api((game?'word/':'media/')+w.id+'/audio',{method:'DELETE'}))));
+ const r=btn('Record',async()=>{if(rec)return rec.stop();
+  try{const s=await navigator.mediaDevices.getUserMedia({audio:true}),parts=[];rec=new MediaRecorder(s);rec.ondataavailable=e=>parts.push(e.data);
+   rec.onstop=()=>{s.getTracks().forEach(t=>t.stop());const b=new Blob(parts);rec=null;run(()=>putAudio(b))};rec.start();r.textContent='Stop and save'}catch(e){$('msg').textContent='Microphone not available.'}});
+ a.append(file(src?'Replace audio':'Add audio','audio/*',putAudio),r);return a}
+$('q').onchange=$('kind').onchange=()=>{page=0;load()};$('next').onclick=()=>{page++;load()};$('prev').onclick=()=>{page=Math.max(0,page-1);load()};load();
+</script>

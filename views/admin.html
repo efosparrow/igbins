@@ -19,7 +19,7 @@ const ERR={bad_login:'Wrong password.',locked:'Too many tries. Wait 15 minutes.'
 async function api(p,o={}){const r=await fetch('/api/admin/'+p,{credentials:'same-origin',...o});let j={};try{j=await r.json()}catch(e){}
  if(r.status===401&&p!=='login'){login();throw new Error('auth')}if(!r.ok)throw new Error(ERR[j.error]||j.error||r.status);return j}
 const say=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t};
-function login(){app.innerHTML=`<div class="card"><h1>Igbins review</h1><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"><button data-a="login">Sign in</button><p class="msg" id="m" role="status"></p></div>`}
+function login(){app.innerHTML=`<div class="card"><h1>Igbins review</h1><p><a href="/admin/media">Pictures, audio and editing</a></p><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"><button data-a="login">Sign in</button><p class="msg" id="m" role="status"></p></div>`}
 const OPEN=new Set(),NUMS=['n1','eva','eha','n4','n5','n6','n7','n8','n9','n10'],DRUM=['koyo','iye','erha'];
 function groups(words){return[
  ['g-num','Bini Numbers (Two and Three are also in the drum mission)',words.filter(w=>w.num||NUMS.includes(w.id))],

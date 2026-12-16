@@ -71,10 +71,10 @@ function countPlay(b, ip) { // anonymous: game, event, level only. No name, no I
 const plays = new Map();
 let playSave = null;
 const addLog = (who, action, id, detail) => { store.log.unshift({ t: new Date().toISOString(), who, action, id, detail }); store.log = store.log.slice(0, 500); };
-const pub = w => ({ lib: w.src === 'library' ? 1 : undefined, num: w.num || undefined, id: w.id, edo: w.edo, en: w.en, icon: (ALL.find(x => x.id === w.id) || w).icon, review: w.review,
+const pub = w => ({ img: MEDIA.wordImg(w) || undefined, lib: w.src === 'library' ? 1 : undefined, num: w.num || undefined, id: w.id, edo: w.edo, en: w.en, icon: (ALL.find(x => x.id === w.id) || w).icon, review: w.review,
   audio: w.review === 'reviewed' && w.audioMeta ? `/audio/${w.id}.${w.audioMeta.ext}?v=${w.audioMeta.v}` : null });
 const inBank = w => !SEED.words.some(x => x.id === w.id);
-const publicContent = () => ({ ...SEED, gcfg: gcfgPublic(), gorder: store.gorder, words: store.words.filter(w => !inBank(w)).map(pub), bank: store.words.filter(inBank).map(pub) });
+const publicContent = () => ({ ...SEED, gcfg: gcfgPublic(), gorder: store.gorder, words: store.words.filter(w => !inBank(w)).map(pub), bank: store.words.filter(w => inBank(w) && !w.hidden).map(pub) });
 function backup() { // daily copy, last 7 kept
   const f = path.join(DATA, 'backups', 'store-' + new Date().toISOString().slice(0, 10) + '.json');
   if (!fs.existsSync(f)) fs.writeFileSync(f, JSON.stringify(store));
@@ -123,6 +123,8 @@ function sendFile(res, file, type, cache) {
   });
 }
 
+const MEDIA = require('./media')({ DATA, DICT, store, save, send, body, jbody, str, addLog, audioExt, sendFile, core: new Set(SEED.words.map(w => w.id)) });
+
 // ---- admin API ----
 async function adminRoute(req, res, u, seg) {
   const m = req.method;
@@ -149,6 +151,7 @@ async function adminRoute(req, res, u, seg) {
     if (added) { addLog('admin', 'words added', '', String(added)); save(); }
     return send(res, 200, { added, skipped });
   }
+  if (seg[0] === 'media') return MEDIA.route(req, res, u, seg);
   if (seg[0] === 'library' && m === 'GET') { // browse or search the Edo-Bini dictionary (reference only, not shown to children)
     const q = str(u.searchParams.get('q'), 60).toLowerCase(), L = str(u.searchParams.get('l'), 1).toLowerCase(), pg = Math.max(0, +u.searchParams.get('page') || 0), N = 50;
     const hit = []; DICT.forEach((e, i) => { if ((!L || e.edo.toLowerCase().startsWith(L)) && (!q || e.edo.toLowerCase().includes(q) || e.en.toLowerCase().includes(q))) hit.push({ i, edo: e.edo, en: e.en, used: store.words.some(w => w.src === 'dict:' + i) }); });
@@ -213,6 +216,10 @@ async function adminRoute(req, res, u, seg) {
     w.review = 'reviewed'; w.reviewer = rv; w.reviewedAt = new Date().toISOString();
     if (w.audioMeta && w.audioMeta.auto) w.audioMeta.auto = false; // reviewer has now listened
     addLog(rv, 'reviewed', w.id, `${w.edo} = ${w.en}; variety: ${w.variety}`); save(); return send(res, 200, w);
+  }
+  if (seg[2] === 'audio' && m === 'DELETE') {
+    if (w.audioMeta) { fs.rmSync(audioFile(w), { force: true }); w.audioMeta = null; reset('recording removed'); addLog('admin', 'recording removed', w.id, ''); save(); }
+    return send(res, 200, w);
   }
   if (seg[2] === 'audio' && m === 'PUT') {
     const speaker = str(u.searchParams.get('speaker'), 80);
@@ -318,13 +325,15 @@ const server = http.createServer(async (req, res) => {
     let a = /^\/audio\/([a-z0-9-]+)\.(mp3|m4a|ogg|wav|webm)$/.exec(p);
     if (a) { const w = store.words.find(x => x.id === a[1]); // only reviewed recordings are public
       return w && w.review === 'reviewed' && w.audioMeta && w.audioMeta.ext === a[2] ? sendFile(res, audioFile(w), MIME[a[2]], 'no-cache') : send(res, 404, { error: 'not_found' }); }
+    if (p === '/admin/media') return sendFile(res, path.join(__dirname, 'views', 'media.html'), TYPES['.html'], 'no-store');
     if (p === '/admin' || p === '/admin/') return sendFile(res, path.join(__dirname, 'views', 'admin.html'), TYPES['.html'], 'no-store');
-    if (p === '/api/library') { // public, read-only dictionary browse and search for the Library tab
-      const q = new URL(req.url, 'http://x').searchParams, t = str(q.get('q'), 60).toLowerCase(), L = str(q.get('l'), 1).toLowerCase(), pg = Math.max(0, +q.get('page') || 0), N = 40, hit = [];
-      DICT.forEach(e => { if ((!L || e.edo.toLowerCase().startsWith(L)) && (!t || e.edo.toLowerCase().includes(t) || e.en.toLowerCase().includes(t))) hit.push({ edo: e.edo, en: e.en }); });
-      hit.sort((x, y) => x.edo.localeCompare(y.edo, 'en'));
-      return send(res, 200, { total: DICT.length, found: hit.length, page: pg, size: N, items: hit.slice(pg * N, pg * N + N) });
+    if (p === '/api/library') { // public browse and search for the Library tab
+      const q = new URL(req.url, 'http://x').searchParams, L = str(q.get('l'), 1).toLowerCase(), t = str(q.get('q'), 60);
+      const all = MEDIA.search(t, 0, false, 1e5).items.filter(e => !L || e.edo.toLowerCase().startsWith(L)), pg = Math.max(0, +q.get('page') || 0);
+      if (!t) all.sort((x, y) => x.edo.localeCompare(y.edo, 'en'));
+      return send(res, 200, { total: DICT.length, found: all.length, page: pg, size: 40, items: all.slice(pg * 40, pg * 40 + 40) });
     }
+    if (p.startsWith('/media/')) return MEDIA.serve(res, p);
     if (p === '/api/play') { if (req.method !== 'POST') return send(res, 404, { error: 'not_found' }); const ok = countPlay(await jbody(req), ipOf(req)); if (ok) { clearTimeout(playSave); playSave = setTimeout(save, 5000); playSave.unref(); } return send(res, ok ? 200 : 400, { ok }); }
     if (p.startsWith('/api/user/')) return await userRoute(req, res, p.slice(10));
     if (p === '/api/voice') return await voiceRoute(req, res, new URL(req.url, 'http://x').searchParams);

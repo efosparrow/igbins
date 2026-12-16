@@ -7,7 +7,8 @@ for e in m:
     for a in e.get('image_assets') or []:
         f=a['filename']; p=src+'/assets/images/'+f
         if f!='white.png' and os.path.exists(p): shutil.copy(p,'public/img/words/'+f); r['img']=f; break
-    if r['edo'] and r['en']: out.append(r)
+    r.update(word_id=e['word_id'],sources=e['sources'])
+    if r['edo']: out.append(r)
 json.dump(out,open('library/dictionary.json','w'),ensure_ascii=False,separators=(',',':'))
 old={n['num']:n for n in json.load(open('library/numbers.json'))}; diff=[]
 for n in json.load(open(src+'/data/numbers.json'))['numbers_1_100']:

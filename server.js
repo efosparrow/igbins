@@ -96,7 +96,7 @@ function sessionOf(req) {
 
 // ---- helpers ----
 const MIME = { mp3: 'audio/mpeg', m4a: 'audio/mp4', ogg: 'audio/ogg', wav: 'audio/wav', webm: 'audio/webm' };
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
+const TYPES = { '.mp3': 'audio/mpeg', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
   '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.css': 'text/css; charset=utf-8' };
 const send = (res, code, obj) => { res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(obj)); };
 function body(req, limit) {
@@ -334,6 +334,7 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { total: DICT.length, found: all.length, page: pg, size: 40, items: all.slice(pg * 40, pg * 40 + 40) });
     }
     if (p.startsWith('/media/')) return MEDIA.serve(res, p);
+    if (p === '/library-offline.json') return send(res, 200, MEDIA.search('', 0, false, 1e5).items);
     if (p === '/api/play') { if (req.method !== 'POST') return send(res, 404, { error: 'not_found' }); const ok = countPlay(await jbody(req), ipOf(req)); if (ok) { clearTimeout(playSave); playSave = setTimeout(save, 5000); playSave.unref(); } return send(res, ok ? 200 : 400, { ok }); }
     if (p.startsWith('/api/user/')) return await userRoute(req, res, p.slice(10));
     if (p === '/api/voice') return await voiceRoute(req, res, new URL(req.url, 'http://x').searchParams);

@@ -9,7 +9,7 @@ module.exports = ({ DATA, DICT, store, save, send, body, jbody, str, addLog, aud
   const entry = e => { const o = store.dict[e.id] || {}, md = store.media[e.id] || {};
     return { id: e.id, edo: o.edo || e.edo, en: o.en || e.en, hidden: !!o.hidden,
       img: md.img !== undefined ? (md.img ? '/media/' + md.img : null) : e.img ? '/img/words/' + e.img : null,
-      audio: md.audio ? '/media/' + md.audio : null }; };
+      audio: md.audio !== undefined ? (md.audio ? '/media/' + md.audio : null) : e.audio ? '/audio-lib/' + e.audio : null }; };
   // library picture for a game word: same spelling AND the English appears in the meaning (avoids homographs)
   const libImg = w => { const en = new RegExp('\\b' + String(w.en).replace(/[^\w ]/g, '') + '\\b', 'i');
     const e = DICT.find(x => x.img && x.edo.toLowerCase() === w.edo.toLowerCase() && en.test(x.en)); return e ? '/img/words/' + e.img : null; };

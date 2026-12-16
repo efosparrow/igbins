@@ -3,7 +3,11 @@
 <title>Igbins – Review</title>
 <style>
 body{font-family:system-ui,sans-serif;background:#fff6e8;color:#2b1608;margin:0;padding:12px;line-height:1.4}
-main{max-width:760px;margin:0 auto}.card{background:#fff;border:2px solid #e8d3b5;border-radius:14px;padding:14px;margin:12px 0}
+main{max-width:960px;margin:0 auto}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:2px;overflow-x:auto;background:#fff6e8;border-bottom:3px solid #e8d3b5;margin:12px 0}
+.tabs button{flex:none;margin:0;background:none;color:#6b4a35;border:0;border-bottom:4px solid transparent;border-radius:8px 8px 0 0;padding:12px 14px;white-space:nowrap}
+.tabs button[aria-selected=true]{background:#f3dfc0;color:#2b1608;border-bottom-color:#b4461a}
+iframe{width:100%;height:75vh;border:0;background:#fff;border-radius:12px}.card{background:#fff;border:2px solid #e8d3b5;border-radius:14px;padding:14px;margin:12px 0}
 input[type=text],input[type=password]{width:100%;padding:10px;margin:4px 0 10px;border:2px solid #cbb592;border-radius:8px;font:inherit}
 button{padding:10px 14px;margin:4px 4px 4px 0;font:inherit;font-weight:700;border-radius:10px;border:2px solid #7a2e0e;background:#b4461a;color:#fff;cursor:pointer}
 button.alt{background:#fff;color:#7a2e0e}label{font-size:14px;font-weight:600;display:block}
@@ -19,7 +23,7 @@ const ERR={bad_login:'Wrong password.',locked:'Too many tries. Wait 15 minutes.'
 async function api(p,o={}){const r=await fetch('/api/admin/'+p,{credentials:'same-origin',...o});let j={};try{j=await r.json()}catch(e){}
  if(r.status===401&&p!=='login'){login();throw new Error('auth')}if(!r.ok)throw new Error(ERR[j.error]||j.error||r.status);return j}
 const say=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t};
-function login(){app.innerHTML=`<div class="card"><h1>Igbins review</h1><p><a href="/admin/media">Pictures, audio and editing</a></p><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"><button data-a="login">Sign in</button><p class="msg" id="m" role="status"></p></div>`}
+function login(){app.innerHTML=`<div class="card"><h1>Igbins review</h1><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"><button data-a="login">Sign in</button><p class="msg" id="m" role="status"></p></div>`}
 const OPEN=new Set(),NUMS=['n1','eva','eha','n4','n5','n6','n7','n8','n9','n10'],DRUM=['koyo','iye','erha'];
 function groups(words){return[
  ['g-num','Bini Numbers (Two and Three are also in the drum mission)',words.filter(w=>w.num||NUMS.includes(w.id))],
@@ -73,7 +77,7 @@ const LB={q:'',l:'',page:0,data:null};
 function libRows(){const d=LB.data;if(!d)return '';if(!d.found)return '<p class="sm">Nothing found.</p>';const pages=Math.ceil(d.found/d.size);
  const nav=`<p class="sm">${d.found} of ${d.total} entries · page ${d.page+1} of ${pages}</p><button class="alt" data-a="lprev"${d.page?'':' disabled'}>Back</button><button class="alt" data-a="lnext"${d.page+1<pages?'':' disabled'}>Next</button> <label style="display:inline">Go to page <input id="lpg" type="number" min="1" max="${pages}" value="${d.page+1}" style="width:5em"></label><button class="alt" data-a="lgo">Go</button>`;
  return nav+d.items.map(it=>`<div class="dict" data-i="${it.i}"><b>${esc(it.edo)}</b>: ${esc(it.en)}${it.used?'<br><span class="st ok">already in the game</span>':`<details><summary class="sm">Use in the game</summary><label>Bini spelling for the game</label><input type="text" data-l="edo" value="${esc(it.edo)}"><label>Short English (one or two words)</label><input type="text" data-l="en"><label>Number value (only if it is a number)</label><input type="text" data-l="num" inputmode="numeric"><button data-a="luse">Use as a game word</button></details>`}</div>`).join('')+nav}
-function libBox(){return `<details class="card" data-k="library"${OPEN.has('library')?' open':''}><summary><b>Edo-Bini dictionary (all 3,800 entries)</b></summary>
+function libBox(){return `<details class="card" data-k="library"${OPEN.has('library')?' open':''}><summary><b>Copy a dictionary entry into your game words</b></summary>
  <p class="sm">Browse every entry or search by Bini word or English meaning. Entries are for reference only and are not shown to children. Open one, write a short English meaning, and it becomes a draft game word that still needs review.</p>
  <button data-a="lall">Show all</button><div style="margin:6px 0">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c=>`<button class="alt" data-a="lletter" data-c="${c}" style="padding:4px 8px;margin:2px">${c}</button>`).join('')}</div>
  <label for="lq">Search</label><input id="lq" type="text" value="${esc(LB.q)}"><button data-a="lsearch">Search</button><p class="msg" id="lm" role="status"></p><div id="lres">${libRows()}</div></details>`}
@@ -90,6 +94,21 @@ function numbersBox(words){
  <h3>Add a number</h3><label for="nan">Number (for example 1000)</label><input id="nan" type="number" min="1" step="1"><label for="nas">Bini spelling</label><input id="nas" type="text">
  <button data-a="numadd">Add to the game</button><p class="msg" id="nam" role="status"></p></details>`}
 document.addEventListener('toggle',e=>{const k=e.target.dataset.k;if(k)e.target.open?OPEN.add(k):OPEN.delete(k)},true);
+let TAB='Numbers';
+function tabs(){
+ const names=['Numbers','Mission words','Bini Words','Games','Dictionary','Pictures & audio','Recording studio','Reference art','Change log'],panels={};
+ const bar=document.createElement('div');bar.className='tabs';bar.setAttribute('role','tablist');
+ const els=[...app.querySelectorAll(':scope>details')];
+ app.querySelectorAll(':scope>[data-a=openall],:scope>[data-a=closeall]').forEach(b=>b.remove());
+ app.append(bar);
+ for(const n of names){const p=panels[n]=document.createElement('section');p.setAttribute('role','tabpanel');app.append(p);
+  const b=document.createElement('button');b.type='button';b.textContent=n;b.setAttribute('role','tab');b.onclick=()=>show(n);bar.append(b)}
+ for(const d of els){const t=d.querySelector('summary').textContent.trim(),k=d.dataset.k;
+  const n=k==='games'?'Games':k==='numbers'?'Numbers':k==='library'?'Dictionary':k==='studio'||t.startsWith('Recording studio')?'Recording studio':t.startsWith('Reference art')?'Reference art':t==='Change log'?'Change log':t==='Add words'?'Bini Words':t.startsWith('Bini Numbers')?'Numbers':t.startsWith('Missing')?'Mission words':'Bini Words';
+  panels[n].append(d);if(t!=='Add words'&&k!=='numbers'&&k!=='library')d.open=true}
+ function show(n){TAB=n;names.forEach((x,i)=>{panels[x].hidden=x!==n;bar.children[i].setAttribute('aria-selected',x===n)});
+  const p=panels[n],src={'Pictures & audio':'/admin/media',Dictionary:'/admin/media?kind=dict'}[n];if(src&&!p.querySelector('iframe')){const f=document.createElement('iframe');f.src=src;f.title=n;p.prepend(f)}}
+ show(TAB)}
 async function main(){
  const [me,words,log,ref,GM,PL]=await Promise.all([api('me'),api('words'),api('log'),api('ref'),api('games'),api('plays')]);
  app.innerHTML=`<h1>Igbins review</h1><button class="alt" data-a="out">Sign out</button> <a href="/api/admin/backup">Download backup</a> · <a href="/api/admin/voices">Download voice recordings</a> · <a href="/record.html" target="_blank">Voice collection page</a>
@@ -113,7 +132,7 @@ async function main(){
  ${libBox()}
  ${studioBox(words)}
  <details class="card"><summary><b>Reference art (${ref.length})</b></summary><p class="sm">AI-generated concept art, kept for reference only. It is not approved, its licence is unknown and several cultural details are flagged. Tap a picture to open it full size.</p><div class="rg">${ref.map(r=>`<figure><a href="/api/admin/ref/${esc(r.file)}" target="_blank" rel="noopener"><img loading="lazy" alt="${esc(r.title)}" src="/api/admin/ref/${esc(r.file)}"></a><figcaption class="sm"><b>${esc(r.n)}. ${esc(r.title)}</b><br>${esc(r.style)}${r.group?' · '+esc(r.group):''}<br>${esc(r.note)}</figcaption></figure>`).join('')}</div></details>
- <details class="card"><summary><b>Change log</b></summary><table><tr><th>When</th><th>Who</th><th>What</th></tr>${log.map(l=>`<tr><td>${esc(l.t.slice(0,16).replace('T',' '))}</td><td>${esc(l.who)}</td><td>${esc(l.action)} ${esc(l.id)} ${esc(l.detail)}</td></tr>`).join('')}</table></details>`}
+ <details class="card"><summary><b>Change log</b></summary><table><tr><th>When</th><th>Who</th><th>What</th></tr>${log.map(l=>`<tr><td>${esc(l.t.slice(0,16).replace('T',' '))}</td><td>${esc(l.who)}</td><td>${esc(l.action)} ${esc(l.id)} ${esc(l.detail)}</td></tr>`).join('')}</table></details>`;tabs()}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(a==='login'){try{await api('login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:document.getElementById('pw').value})});main()}catch(x){say('m',x.message)}return}
  if(a==='out'){await api('logout',{method:'POST'});login();return}

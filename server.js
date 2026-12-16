@@ -72,9 +72,9 @@ const plays = new Map();
 let playSave = null;
 const addLog = (who, action, id, detail) => { store.log.unshift({ t: new Date().toISOString(), who, action, id, detail }); store.log = store.log.slice(0, 500); };
 const pub = w => ({ img: MEDIA.wordImg(w) || undefined, lib: w.src === 'library' ? 1 : undefined, num: w.num || undefined, id: w.id, edo: w.edo, en: w.en, icon: (ALL.find(x => x.id === w.id) || w).icon, review: w.review,
-  audio: w.review === 'reviewed' && w.audioMeta ? `/audio/${w.id}.${w.audioMeta.ext}?v=${w.audioMeta.v}` : null });
+  audio: w.review === 'reviewed' && w.audioMeta ? `/audio/${w.id}.${w.audioMeta.ext}?v=${w.audioMeta.v}` : MEDIA.wordAudio(w) });
 const inBank = w => !SEED.words.some(x => x.id === w.id);
-const publicContent = () => ({ ...SEED, gcfg: gcfgPublic(), gorder: store.gorder, words: store.words.filter(w => !inBank(w)).map(pub), bank: store.words.filter(w => inBank(w) && !w.hidden).map(pub) });
+const publicContent = () => ({ ...SEED, gcfg: gcfgPublic(), gorder: store.gorder, words: store.words.filter(w => !inBank(w)).map(pub), bank: store.words.filter(w => inBank(w) && !w.hidden).map(pub).concat(MEDIA.gameBank(store.words.map(w => w.edo.toLowerCase()))) });
 function backup() { // daily copy, last 7 kept
   const f = path.join(DATA, 'backups', 'store-' + new Date().toISOString().slice(0, 10) + '.json');
   if (!fs.existsSync(f)) fs.writeFileSync(f, JSON.stringify(store));

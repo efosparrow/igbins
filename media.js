@@ -11,16 +11,26 @@ module.exports = ({ DATA, DICT, store, save, send, body, jbody, str, addLog, aud
       img: md.img !== undefined ? (md.img ? '/media/' + md.img : null) : e.img ? '/img/words/' + e.img : null,
       audio: md.audio !== undefined ? (md.audio ? '/media/' + md.audio : null) : e.audio ? '/audio-lib/' + e.audio : null }; };
   // library picture for a game word: same spelling AND the English appears in the meaning (avoids homographs)
-  const libImg = w => { const en = new RegExp('\\b' + String(w.en).replace(/[^\w ]/g, '') + '\\b', 'i');
-    const e = DICT.find(x => x.img && x.edo.toLowerCase() === w.edo.toLowerCase() && en.test(x.en)); return e ? '/img/words/' + e.img : null; };
-  const wordImg = w => { const md = store.media[w.id] || {}; return md.img !== undefined ? (md.img ? '/media/' + md.img : null) : libImg(w); };
-  const search = (q, pg, all, N) => { const t = q.toLowerCase(), hit = DICT.map(entry).filter(e => (all || !e.hidden) && (!t || e.edo.toLowerCase().includes(t) || e.en.toLowerCase().includes(t)));
+  const libHit = (w, k) => { const en = new RegExp('\\b' + String(w.en).replace(/[^\w ]/g, '') + '\\b', 'i');
+    const e = DICT.find(x => x[k] && x.edo.toLowerCase() === w.edo.toLowerCase() && en.test(x.en)); return e ? entry(e)[k] : null; };
+  const wordImg = w => { const md = store.media[w.id] || {}; return md.img !== undefined ? (md.img ? '/media/' + md.img : null) : libHit(w, 'img'); };
+  const wordAudio = w => libHit(w, 'audio');
+  // every library entry with a meaning becomes a Bini Words item. ADULT terms stay in the Library but out of the games.
+  const ADULT = /\b(penis|vagina|vulva|testic\w*|scrotum|semen|sex\w*|copulat\w*|prostitut\w*|harlot|rape\w*|genital\w*|clitoris)\b/i;
+  const short = t => t.replace(/^((n|vb|v|adj|adv|pron|prep|conj|interj|num|idim|id|int)\.\s*)+/i, '').replace(/^\d+\.\s*/, '').split(/[;:.(]/)[0].trim().slice(0, 60);
+  const gameBank = used => { const seen = new Set(used), out = [];
+    for (const e of DICT.map(entry)) { const k = e.edo.toLowerCase(), en = short(e.en);
+      if (e.hidden || !en || seen.has(k) || ADULT.test(e.en)) continue; seen.add(k);
+      out.push({ lib: 1, dict: 1, id: e.id, edo: e.edo, en, icon: 'hello', review: 'pending', img: e.img || undefined, audio: e.audio }); }
+    return out; };
+  const search = (q, pg, all, N, pics) => { const t = q.toLowerCase(), hit = DICT.map(entry).filter(e => (all || !e.hidden) && (!pics || e.img) && (!t || e.edo.toLowerCase().includes(t) || e.en.toLowerCase().includes(t)));
     if (t) hit.sort((a, b) => (b.edo.toLowerCase() === t) - (a.edo.toLowerCase() === t));
+    else if (all) hit.sort((a, b) => !!b.img - !!a.img);
     return { total: DICT.length, found: hit.length, page: pg, size: N, items: hit.slice(pg * N, pg * N + N) }; };
   const drop = f => f && fs.rmSync(path.join(DIR, f), { force: true });
   async function route(req, res, u, seg) { // signed-in admin only
     const [, key, kind] = seg, m = req.method;
-    if (!key) return send(res, 200, search(str(u.searchParams.get('q'), 60), Math.max(0, +u.searchParams.get('page') || 0), true, 20));
+    if (!key) return send(res, 200, search(str(u.searchParams.get('q'), 60), Math.max(0, +u.searchParams.get('page') || 0), true, 20, u.searchParams.get('pics') === '1'));
     const w = store.words.find(x => x.id === key), e = byId.get(key);
     if (!w && !e) return send(res, 404, { error: 'not_found' });
     if (!kind && m === 'PATCH') {
@@ -42,5 +52,5 @@ module.exports = ({ DATA, DICT, store, save, send, body, jbody, str, addLog, aud
     addLog('admin', `${kind} ${m === 'PUT' ? 'saved' : 'removed'}`, key, md.speaker || ''); save(); send(res, 200, { ok: true });
   }
   const serve = (res, p) => { const f = path.basename(p), t = TYPE[f.split('.').pop()]; return sendFile(res, path.join(DIR, f), t || 'application/octet-stream', 'no-cache'); };
-  return { route, serve, search, wordImg };
+  return { route, serve, search, wordImg, wordAudio, gameBank };
 };

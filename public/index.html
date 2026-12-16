@@ -594,7 +594,7 @@ addEventListener('keydown', e => {
 });
 
 const NUMS = 'one two three four five six seven eight nine ten'.split(' ');
-const libAll = () => C.words.concat(C.bank || []).map(w => ({ ...w, n: w.num || NUMS.indexOf(String(w.en).toLowerCase()) + 1 }));
+const libAll = () => C.words.concat((C.bank || []).filter(w => !w.dict)).map(w => ({ ...w, n: w.num || NUMS.indexOf(String(w.en).toLowerCase()) + 1 }));
 const dictState = () => S.ld = S.ld || { q: '', l: '', page: 0, data: null };
 let dictTimer;
 async function dictLoad(){

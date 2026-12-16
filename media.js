@@ -23,14 +23,17 @@ module.exports = ({ DATA, DICT, store, save, send, body, jbody, str, addLog, aud
       if (e.hidden || !en || seen.has(k) || ADULT.test(e.en)) continue; seen.add(k);
       out.push({ lib: 1, dict: 1, id: e.id, edo: e.edo, en, icon: 'hello', review: 'pending', img: e.img || undefined, audio: e.audio }); }
     return out; };
-  const search = (q, pg, all, N, pics) => { const t = q.toLowerCase(), hit = DICT.map(entry).filter(e => (all || !e.hidden) && (!pics || e.img) && (!t || e.edo.toLowerCase().includes(t) || e.en.toLowerCase().includes(t)));
+  const search = (q, pg, all, N, pics, sort) => { const t = q.toLowerCase(), hit = DICT.map(entry).filter(e => (all || !e.hidden) && (!pics || e.img) && (!t || e.edo.toLowerCase().includes(t) || e.en.toLowerCase().includes(t)));
     if (t) hit.sort((a, b) => (b.edo.toLowerCase() === t) - (a.edo.toLowerCase() === t));
     else if (all) hit.sort((a, b) => !!b.img - !!a.img);
+    const gloss = e => e.en.replace(/^((n|vb|v|adj|adv|pron|prep|conj|interj|num|idim|id|int)\.\s*|\d+\.\s*)+/i, '').replace(/^[^a-z]+/i, '') || '\uffff';
+    if (sort === 'edo') hit.sort((a, b) => a.edo.localeCompare(b.edo, 'en'));
+    if (sort === 'en') hit.sort((a, b) => gloss(a).localeCompare(gloss(b), 'en'));
     return { total: DICT.length, found: hit.length, page: pg, size: N, items: hit.slice(pg * N, pg * N + N) }; };
   const drop = f => f && fs.rmSync(path.join(DIR, f), { force: true });
   async function route(req, res, u, seg) { // signed-in admin only
     const [, key, kind] = seg, m = req.method;
-    if (!key) return send(res, 200, search(str(u.searchParams.get('q'), 60), Math.max(0, +u.searchParams.get('page') || 0), true, 20, u.searchParams.get('pics') === '1'));
+    if (!key) return send(res, 200, search(str(u.searchParams.get('q'), 60), Math.max(0, +u.searchParams.get('page') || 0), true, 20, u.searchParams.get('pics') === '1', u.searchParams.get('sort')));
     const w = store.words.find(x => x.id === key), e = byId.get(key);
     if (!w && !e) return send(res, 404, { error: 'not_found' });
     if (!kind && m === 'PATCH') {

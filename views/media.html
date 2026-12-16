@@ -24,8 +24,9 @@ function row(w,game,img){
  const btn=(t,f)=>el('button',{textContent:t,onclick:f}),base='media/'+w.id;
  const file=(t,accept,f)=>{const l=el('label',{textContent:t+' '}),i=el('input',{type:'file',accept,onchange:()=>i.files[0]&&run(()=>f(i.files[0]))});l.append(i);return l};
  const putAudio=blob=>{const url=(game?'word/':'media/')+w.id+'/audio?consent='+($('ok').checked?1:0)+'&speaker='+encodeURIComponent($('sp').value);return api(url,{method:'PUT',body:blob})};
+ const ex=el('textarea',{value:w.ex||'',rows:2});
  const lab=(t,i)=>{const l=el('label',{textContent:t});l.append(i);return l};
- a.append(lab('Edo word',edo),lab(game?'English':'English meaning',en),btn('Save text',()=>run(()=>json((game?'word/':'media/')+w.id,'PATCH',{edo:edo.value,en:en.value}))),
+ a.append(lab('Edo word',edo),lab(game?'English':'English meaning',en),game?'':lab('Example (English)',ex),btn('Save text',()=>run(()=>json((game?'word/':'media/')+w.id,'PATCH',{edo:edo.value,en:en.value,ex:game?undefined:ex.value}))),
   game?btn('Swap Edo and English',()=>{[edo.value,en.value]=[en.value,edo.value];$('msg').textContent='Swapped. Press Save text to keep it.'}):'',
   btn(w.hidden?'Restore to app':'Remove from app',()=>run(()=>json(base,'PATCH',{hidden:!w.hidden}))),el('br'));
  if(img)a.append(el('img',{src:img,alt:w.edo}),btn('Remove picture',()=>confirm('Remove this picture?')&&run(()=>api(base+'/image',{method:'DELETE'}))));

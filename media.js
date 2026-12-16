@@ -7,7 +7,7 @@ module.exports = ({ DATA, DICT, store, save, send, body, jbody, str, addLog, aud
   const TYPE = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', mp3: 'audio/mpeg', m4a: 'audio/mp4', ogg: 'audio/ogg', wav: 'audio/wav', webm: 'audio/webm' };
   const imageExt = b => b[0] === 0xff && b[1] === 0xd8 ? 'jpg' : b.slice(1, 4).toString() === 'PNG' ? 'png' : b.slice(8, 12).toString() === 'WEBP' ? 'webp' : null;
   const entry = e => { const o = store.dict[e.id] || {}, md = store.media[e.id] || {};
-    return { id: e.id, edo: o.edo || e.edo, en: o.en || e.en, hidden: !!o.hidden,
+    return { id: e.id, edo: o.edo || e.edo, en: o.en || e.en, hidden: !!o.hidden, more: e.more, ex: o.ex !== undefined ? o.ex : e.ex,
       img: md.img !== undefined ? (md.img ? '/media/' + md.img : null) : e.img ? '/img/words/' + e.img : null,
       audio: md.audio !== undefined ? (md.audio ? '/media/' + md.audio : null) : e.audio ? '/audio-lib/' + e.audio : null }; };
   // library picture for a game word: same spelling AND the English appears in the meaning (avoids homographs)
@@ -39,7 +39,7 @@ module.exports = ({ DATA, DICT, store, save, send, body, jbody, str, addLog, aud
     if (!kind && m === 'PATCH') {
       const b = await jbody(req);
       if (w) { if (b.hidden && core.has(w.id)) return send(res, 400, { error: 'The mission needs this word, so it cannot be removed.' }); if (b.hidden !== undefined) w.hidden = !!b.hidden; }
-      else { const o = store.dict[key] = store.dict[key] || {}; for (const k of ['edo', 'en']) if (str(b[k], 2000)) o[k] = str(b[k], 2000); if (b.hidden !== undefined) o.hidden = !!b.hidden; }
+      else { const o = store.dict[key] = store.dict[key] || {}; for (const k of ['edo', 'en']) if (str(b[k], 2000)) o[k] = str(b[k], 2000); if (typeof b.ex === 'string') o.ex = str(b.ex, 2000); if (b.hidden !== undefined) o.hidden = !!b.hidden; }
       addLog('admin', 'library edit', key, Object.keys(b).join(',')); save(); return send(res, 200, { ok: true });
     }
     if (kind !== 'image' && !(kind === 'audio' && e)) return send(res, 404, { error: 'not_found' }); // game word audio keeps its own reviewed route

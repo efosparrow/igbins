@@ -485,7 +485,7 @@ function bqView(){
   else body = (BQ.type === 'hear' ? `<h2>What does the speaker say?</h2>${hear}${w.audio ? '' : `<h2>${esc(w.edo)}</h2>`}` : `<h2>Which is “${bqAns(w)}” in Bini?</h2>`)
     + BQ.opts.map((o, i) => `<button class="opt" data-act="bq" data-v="o${i}" ${BQ.done ? 'disabled' : ''}>${BQ.type === 'hear' ? bqAns(o) : esc(o.edo)}</button>`).join('')
     + `<p role="status">${BQ.msg}</p>`;
-  return head + body + bqBtn('exit', 'Exit', 1);
+  return head + (BQ.type === 'say' || BQ.done ? pic(w) : '') + body + bqBtn('exit', 'Exit', 1);
 }
 function bqCount(){
   clearInterval(BQ.timer); const g = BQ, i = BQ.i; if (g.shown) return;
@@ -609,13 +609,14 @@ function dictCards(){
   if (x.error) return az + '<p>The dictionary could not load. Check your connection and try again.</p>';
   const pages = Math.max(1, Math.ceil(x.found / x.size)), nav = `<div class="row"><button class="btn alt" data-act="dpage" data-v="-1" ${x.page ? '' : 'disabled'}>◀ Back</button><span class="small">Page ${x.page + 1} of ${pages}</span><button class="btn alt" data-act="dpage" data-v="1" ${x.page + 1 < pages ? '' : 'disabled'}>Next ▶</button></div>`;
   return az + `<p class="small">${x.found} of ${x.total} entries. Reference only: meanings are from a dictionary and spellings are drafts until a fluent speaker checks them.</p>` + nav
-    + x.items.map(w => `<div class="card"><h2>${esc(w.edo)}</h2><p>${esc(w.en)}</p></div>`).join('') + nav;
+    + x.items.map(w => `<div class="card">${pic(w)}<h2>${esc(w.edo)}</h2><p>${esc(w.en)}</p>${w.audio ? `<button class="btn alt" data-act="lplay" data-v="${esc(w.audio)}">Hear it</button>` : ''}</div>`).join('') + nav;
 }
+const pic = w => w.img ? `<img src="${esc(w.img)}" alt="" loading="lazy" style="display:block;width:100%;max-width:180px;aspect-ratio:1;object-fit:contain;margin:auto">` : '';
 function libCards(){
   if (S.lt === 'dict') return dictCards();
   const nums = S.lt !== 'words', flat = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), q = flat(S.lq || '');
   const l = libAll().filter(w => !!w.n === nums && (!q || flat(w.edo + ' ' + w.en + ' ' + (w.n || '')).includes(q))).sort((a, b) => nums ? a.n - b.n : String(a.en).localeCompare(b.en));
-  return `<p class="small">${l.length} ${nums ? 'numbers' : 'words'}</p><div class="grid">${l.map(w => `<div class="card">${w.n ? `<p><b>${w.n}</b></p>` : ''}<h2>${esc(w.edo)}</h2><p>${esc(w.en)}</p><span class="tag">${w.review === 'reviewed' ? '✔ reviewed' : 'draft'}</span>
+  return `<p class="small">${l.length} ${nums ? 'numbers' : 'words'}</p><div class="grid">${l.map(w => `<div class="card">${pic(w)}${w.n ? `<p><b>${w.n}</b></p>` : ''}<h2>${esc(w.edo)}</h2><p>${esc(w.en)}</p><span class="tag">${w.review === 'reviewed' ? '✔ reviewed' : 'draft'}</span>
     <button class="btn alt" data-act="lplay" data-v="${esc(w.audio || '')}" ${w.audio ? '' : 'disabled'}>${w.audio ? 'Hear it' : 'No recording yet'}</button></div>`).join('')}</div>`;
 }
 
@@ -655,7 +656,7 @@ const view = {
   learn(){
     const cs = keeperCards().filter(c => c.kind !== 'fiction');
     return `<h1>Learn</h1><h2>Language</h2><p class="small">Edo words from the mission. Spellings are drafts until a fluent reviewer approves them.</p>
-    <div class="grid">${C.words.map(w => `<div class="card"><div class="ic" aria-hidden="true">${icon(w.icon)}</div><h2>${esc(w.edo)}</h2><p>${esc(w.en)}</p>${w.review === 'reviewed' ? '<span class="tag">✔ reviewed</span>' : '<span class="tag">draft spelling</span>'}
+    <div class="grid">${C.words.map(w => `<div class="card">${pic(w) || `<div class="ic" aria-hidden="true">${icon(w.icon)}</div>`}<h2>${esc(w.edo)}</h2><p>${esc(w.en)}</p>${w.review === 'reviewed' ? '<span class="tag">✔ reviewed</span>' : '<span class="tag">draft spelling</span>'}
     <button class="btn alt" data-act="audio" data-v="${w.id}" ${w.audio ? '' : 'disabled'}>${w.audio ? 'Hear it' : 'Recording coming soon'}</button></div>`).join('')}</div>
     <h2>History &amp; Heritage</h2><p class="small">Cards from the Storykeeper. ${S.level === 'explorer' ? '' : 'Pick Explorer in Me to see more.'}</p>
     ${cs.map(c => `<div class="card"><span class="tag">${KIND[c.kind]}</span>${c.review === 'pending' ? ' <span class="tag">draft, waiting for review</span>' : ''}<p>${esc(c.text)}</p>${S.level !== 'explorer' ? readBtn(c.text) : ''}</div>`).join('') || '<p>Nothing here yet.</p>'}`;
@@ -736,7 +737,7 @@ const view = {
   },
   listen(){
     return `<h2>Words from the music room</h2><p>These words help Igbin talk to the characters.</p>
-    <div class="grid">${words().map(w => `<div class="card"><div class="ic" aria-hidden="true">${icon(w.icon)}</div><h2>${esc(w.edo)}</h2><p>${esc(w.en)}</p>${w.review === 'reviewed' ? '<span class="tag">✔ reviewed</span>' : '<span class="tag">draft spelling</span>'}
+    <div class="grid">${words().map(w => `<div class="card">${pic(w) || `<div class="ic" aria-hidden="true">${icon(w.icon)}</div>`}<h2>${esc(w.edo)}</h2><p>${esc(w.en)}</p>${w.review === 'reviewed' ? '<span class="tag">✔ reviewed</span>' : '<span class="tag">draft spelling</span>'}
     <button class="btn alt" data-act="audio" data-v="${w.id}" ${w.audio ? '' : 'disabled'}>${w.audio ? 'Hear it' : 'Recording coming soon'}</button></div>`).join('')}</div>
     <button class="btn" data-act="next">I’m ready to play</button>`;
   },

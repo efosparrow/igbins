@@ -186,7 +186,7 @@ main:has(.dx-head){max-width:1080px;background:#05080f;--dxg:#2ee66b;--dxo:#f0b5
 .dx-x{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:50%;background:none;color:#555;font-size:20px;cursor:pointer}
 .dx-search input:placeholder-shown~.dx-x{display:none}.dx-head input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
 .dx-tabs{display:flex;gap:8px;margin:14px 0 0}
-.dx-tabs button{flex:1;min-height:46px;padding:0 10px;border:0;border-radius:14px;background:rgba(255,255,255,.09);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.dx-tabs button{flex:1;min-height:46px;padding:0 4px;font-size:.9em;border:0;border-radius:14px;background:rgba(255,255,255,.09);color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .dx-tabs button[aria-pressed=true]{background:var(--dxg);color:#04210e}
 .dx-tools{display:grid;gap:10px;margin:14px 0 8px}
 .dx-seg{display:flex;background:var(--dxc);border:1px solid var(--dxl);border-radius:14px;padding:4px;gap:4px}
@@ -232,7 +232,7 @@ main:has(.dx-head){max-width:1080px;background:#05080f;--dxg:#2ee66b;--dxo:#f0b5
 .dx-sec>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:-6px 0 0;cursor:pointer;font-size:.8em;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--dxo)}.dx-sec>summary::-webkit-details-marker{display:none}.dx-sec>summary::after{content:'▾';font-size:1.2em;opacity:.8;transition:transform .15s}.dx-sec:not([open])>summary::after{transform:rotate(-90deg)}.dx-sec:not([open]){padding-bottom:4px}
 .dx-set{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:0 14px;border:1px solid var(--dxl);border-radius:14px;background:var(--dxc);color:#c9d4ee;font:inherit;font-size:.88em;font-weight:700;cursor:pointer}
 .dx-sec p{margin:4px 0}.dx-sec ol,.dx-sec ul{margin:4px 0;padding-left:22px}.dx-sec li{margin:4px 0}
-.dx-tag{font-size:.78em;color:#9fb0d3}
+.dx-tag{font-size:.78em;color:#9fb0d3}.dx-sec>summary[lang]{text-transform:none;letter-spacing:0;font-size:1em;font-weight:700;color:var(--ink);text-align:left;gap:10px}
 .dx-sec details summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:#9fb0d3;font-weight:700}
 .dx-rel{display:flex;flex-wrap:wrap;gap:8px}
 .dx-rel button{min-height:44px;padding:6px 14px;border:1px solid var(--dxl);border-radius:14px;background:#111c33;color:var(--ink);font:inherit;cursor:pointer;text-align:left}
@@ -743,8 +743,19 @@ const dictPaint = () => { const l = $('#llist'); if (!l) return;
   const az2 = l.querySelector('.dx-az'), sc2 = l.querySelector('.dx-scroll'); if (az2) az2.scrollLeft = ax; const sh2 = l.querySelector('.dx-sheet'); if (sc2 && sh2 && sh2.dataset.id === sid) sc2.scrollTop = sy;
   document.body.classList.toggle('dx-lock', !!dictState().open && S.step === 'library'); };
 const pic = w => w.img ? `<img src="${esc(w.img)}" alt="" loading="lazy" style="display:block;width:100%;max-width:180px;aspect-ratio:1;object-fit:contain;margin:auto">` : '';
+let PRV = null;
+const proverbLoad = () => { if (PRV) return; PRV = []; fetch('/proverbs.json').then(r => r.json()).then(x => { PRV = x; }).catch(() => { PRV = null; }).finally(() => { const l = $('#llist'); if (S.step === 'library' && S.lt === 'proverbs' && l) l.innerHTML = libCards(); }); };
+function proverbCards(){
+  proverbLoad();
+  const flat = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), q = flat(S.lq || '');
+  if (!PRV) return '<p class="dx-note">Proverbs could not be loaded. Check your connection and try again.</p>';
+  const l = PRV.filter(p => !q || flat(p.edo + ' ' + p.literal + ' ' + p.meaning).includes(q));
+  return `<p class="dx-note">${l.length} proverb${l.length === 1 ? '' : 's'} · Itan · Spellings are drafts waiting for a fluent speaker’s review. Tap one to open it.</p>
+  ${l.map(p => `<details class="dx-sec"><summary lang="bin">${esc(p.edo)}</summary><p class="dx-tag">Word for word</p><p>${esc(p.literal)}</p><p class="dx-tag">What it means</p><p>${esc(p.meaning)}</p><span class="dx-chip">draft</span></details>`).join('') || '<p>No proverb matches your search.</p>'}`;
+}
 function libCards(){
   if ((S.lt || 'dict') === 'dict') return dictCards();
+  if (S.lt === 'proverbs') return proverbCards();
   const nums = S.lt !== 'words', flat = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), q = flat(S.lq || '');
   const l = libAll().filter(w => !!w.n === nums && (!q || flat(w.edo + ' ' + w.en + ' ' + (w.n || '')).includes(q))).sort((a, b) => nums ? a.n - b.n : String(a.en).localeCompare(b.en));
   return `<p class="dx-note">${l.length} ${nums ? 'numbers' : 'words'}</p><div class="dx-grid">${l.map(w => `<div class="dx-nc">${pic(w)}${w.n ? `<span class="dx-big">${w.n}</span>` : ''}<h2 lang="bin">${esc(w.edo)}</h2><p>${esc(w.en)}</p><span class="dx-chip">${w.review === 'reviewed' ? '✔ reviewed' : 'draft'}</span>
@@ -761,7 +772,7 @@ const view = {
     const CAT = { n: '🧺', v: '🏃', adj: '🎨', adv: '💨', other: '✨' };
     return `<div class="dx-head"><div class="dx-row"><div><h1>Ẹdo Dictionary</h1><p class="dx-sub">Discover words. Understand meanings. Learn to speak.</p></div><span class="dx-badge">Learn Edo</span></div>
     <div class="dx-search"><span class="dx-mag" aria-hidden="true">🔍</span><label for="lq" class="sr">Search</label><input id="lq" type="search" autocomplete="off" placeholder="Search an Edo or English word…" value="${esc(t === 'dict' ? d.q : S.lq || '')}"><button class="dx-x" data-act="dclear" aria-label="Clear search">✕</button></div>
-    <div class="dx-tabs">${T('dict', 'Dictionary')}${T('numbers', 'Numbers')}${T('words', 'Categories')}</div></div>
+    <div class="dx-tabs">${T('dict', 'Dictionary')}${T('numbers', 'Numbers')}${T('words', 'Categories')}${T('proverbs', 'Proverbs')}</div></div>
     ${t === 'words' ? `<div class="dx-cats">${Object.entries(POS).map(([k, n]) => `<button class="dx-cat" data-act="dpos" data-v="${k}"><i aria-hidden="true">${CAT[k]}</i>${n}</button>`).join('')}</div><h2>Everyday words</h2>` : ''}<div id="llist">${libCards()}</div>`;
   },
   games(){
@@ -1040,7 +1051,7 @@ const acts = {
   voice(v){ ST.voice = v; jset('set', ST); render(); speak('Hello, I will read to you.'); },
   mk(v){ mkAct(v); },
   nav(v){ go(v); },
-  ltab(v){ S.lt = v; render(); if (v === 'dict' && !dictState().data) dictLoad(); },
+  ltab(v){ S.lt = v; if (v === 'proverbs') proverbLoad(); render(); if (v === 'dict' && !dictState().data) dictLoad(); },
   dletter(v){ const d = dictState(); Object.assign(d, { l: v.toLowerCase(), page: 0, sel: null, quiz: null, open: false }); dictPaint(); dictLoad(); const on = $('.dx-az [aria-pressed=true]'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' }); },
   dpage(v){ const d = dictState(); d.page = Math.max(0, d.page + +v); dictLoad(); scrollTo(0, 0); },
   dsel(v){ const d = dictState(); d.sel = v; d.quiz = null; d.open = true; dictPaint(); const e = $('#dentry'); if (e) e.focus({ preventScroll: true }); },

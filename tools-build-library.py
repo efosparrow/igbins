@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Rebuild library/dictionary.json from the Edo/Bini Master Library (v1.5).
+"""Rebuild library/dictionary.json from the Edo/Bini Master Library (v1.5 to v2.0).
 
     python3 tools-build-library.py /path/to/MASTER_LIBRARY_V1
 
 - Output keeps the schema the app already reads: id, edo, en, word_id, sources, audio, img, more, ex.
 - Source text is never rewritten. The master meaning goes to `en` as it is. Trailing OCR marks
   (! ? * ® quotes) on imported headwords are removed for display only; the original is kept in `ocr`.
+- A trailing homograph/index number on a headword ("ibie 1", "sin2") is removed for display only; the original is kept in `ocr`.
+- Exact duplicates (same headword and same meaning once case, tone marks and punctuation are ignored) are shown once; their audio, picture and sources are merged into the kept entry. The master library is not changed.
+- Proverbs (data/proverbs.json) are written to public/proverbs.json for the Library "Proverbs" tab.
 - Audio and image names are only set when the file really exists in the master library's assets.
 - Copies the audio and image files into public/audio-lib and public/img/words (existing files are kept).
 """
@@ -42,6 +45,8 @@ for e in master:
     if e.get('word_id') is not None: rec['word_id'] = e['word_id']
     rec['sources'] = e.get('sources', [])
     clean = junk.sub('', word)
+    nm = re.match(r'^(.*[^\W\d_])\s*\d{1,2}$', clean)  # "ibie 1", "sin2": index number, not part of the word
+    if nm: clean = nm.group(1).strip(); stats['indexed'] = stats.get('indexed', 0) + 1
     if clean and clean != word:
         rec['edo'] = clean; rec['ocr'] = word; stats['cleaned'] += 1
     audio = next((os.path.basename(a['local_asset']) for a in e.get('audio_assets', []) if a.get('local_asset') and os.path.basename(a['local_asset']) in have_audio), None)
@@ -55,7 +60,24 @@ for e in master:
     if ex: rec['ex'] = ex
     out.append(rec)
 
+# Show exact duplicates once. Key = headword + meaning, ignoring case, tone marks and punctuation.
+kept, seen = [], {}
+for rec in out:
+    key = (flat(rec['edo']), flat(rec['en']))
+    k = seen.get(key)
+    if k is None: seen[key] = rec; kept.append(rec); continue
+    for f in ('audio', 'img', 'more', 'ex'):
+        if f in rec and f not in k: k[f] = rec[f]
+    k['sources'] = list(dict.fromkeys(k.get('sources', []) + rec.get('sources', [])))
+    stats['duplicates_merged'] = stats.get('duplicates_merged', 0) + 1
+out = kept
 json.dump(out, open(old_path, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+pj = D('data', 'proverbs.json')
+if os.path.exists(pj):
+    pv = [{'id': p['proverb_id'], 'edo': p['edo_text'].strip(), 'literal': p.get('literal_translation', '').strip(), 'meaning': p.get('meaning', '').strip()}
+          for p in json.load(open(pj, encoding='utf8'))['value'] if p.get('edo_text')]
+    json.dump(pv, open(os.path.join(here, 'public', 'proverbs.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=1)
+    stats['proverbs'] = len(pv)
 for sub, dest in (('audio', 'public/audio-lib'), ('images', 'public/img/words')):
     os.makedirs(os.path.join(here, dest), exist_ok=True)
     for f in os.listdir(D('assets', sub)):

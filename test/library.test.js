@@ -16,3 +16,14 @@ test('master library v1.5 dictionary: media names point at real files, no flippe
   assert.ok(d.some(e => e.edo === 'osikpalo' && e.en === 'Agama lizard' && e.img && e.audio));
   assert.ok(!d.some(e => e.edo === 'Agama lizard'));
 });
+
+test('master library v2.0: no duplicates, no index numbers on headwords, proverbs shipped', () => {
+  const d = lib('dictionary.json'), flat = t => t.normalize('NFD').replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+  assert.ok(d.length > 5000);
+  assert.ok(!d.some(e => /\d/.test(e.edo)), 'headword with a number');
+  const keys = d.map(e => flat(e.edo) + '|' + flat(e.en));
+  assert.strictEqual(new Set(keys).size, keys.length, 'duplicate headword + meaning');
+  assert.ok(!d.some(e => e.id === 'e1029_1028'), 'removed numbered OCR record is back');
+  const p = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'public', 'proverbs.json'), 'utf8'));
+  assert.ok(p.length >= 11 && p.every(x => x.edo && x.literal && x.meaning));
+});

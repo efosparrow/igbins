@@ -8,7 +8,7 @@ module.exports = ({ DATA, DICT, store, save, send, body, jbody, str, addLog, aud
   const TYPE = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', mp3: 'audio/mpeg', m4a: 'audio/mp4', ogg: 'audio/ogg', wav: 'audio/wav', webm: 'audio/webm' };
   const imageExt = b => b[0] === 0xff && b[1] === 0xd8 ? 'jpg' : b.slice(1, 4).toString() === 'PNG' ? 'png' : b.slice(8, 12).toString() === 'WEBP' ? 'webp' : null;
   const entry = e => { const o = store.dict[e.id] || {}, md = store.media[e.id] || {};
-    return { id: e.id, edo: o.edo || e.edo, en: o.en || e.en, hidden: !!o.hidden, more: e.more, ex: o.ex !== undefined ? o.ex : e.ex,
+    return { id: e.id, orig: { edo: e.edo, en: e.en }, edited: !!(o.edo || o.en), edo: o.edo || e.edo, en: o.en || e.en, hidden: !!o.hidden, more: e.more, ex: o.ex !== undefined ? o.ex : e.ex,
       img: md.img !== undefined ? (md.img ? '/media/' + md.img : null) : e.img ? '/img/words/' + e.img : null,
       audio: md.audio !== undefined ? (md.audio ? '/media/' + md.audio : null) : e.audio ? '/audio-lib/' + e.audio : null }; };
   // library picture for a game word: same spelling AND the English appears in the meaning (avoids homographs)

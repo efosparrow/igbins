@@ -293,15 +293,14 @@ const jset = (k, v) => store.set(k, JSON.stringify(v));
 const DEF = { snd: true, ts: 1, calm: false, bg: true, tl: 0, music: true, mv: 2, sv: 3 };
 let ST = Object.assign({}, DEF, jget('set', {}));
 const prof = () => Object.assign({ name: 'Igbin friend', av: 'igbin' }, jget('prof', {}));
-const badges = () => { const b = jget('badges', []); if (store.get('badge:drum') && !b.includes('drum')) b.push('drum'); return b; };
+const badges = () => { const b = jget('badges', []); if (store.get('badge:drum') && !b.includes('drum')) b.push('drum'); return b.filter(x => x !== 'keeper'); };
 const pts = () => +store.get('pts') || 0;
 const BADGES = [
   { id: 'bini', t: 'Bini Speaker', d: 'Pass a stage in Bini Numbers or Bini Words.' },
   { id: 'market', t: 'Market Expert', d: 'Complete a mission at The Great Edo Market.' },
-  { id: 'drum', t: 'Drum Finder', d: 'Finish The Missing Royal Drum mission.' },
+  { id: 'drum', t: 'Drum Finder', d: 'Finish a Drum Run.' },
   { id: 'catch', t: 'Word Catcher', d: 'Catch every bubble in Word Catch.' },
   { id: 'beat', t: 'Beat Keeper', d: 'Copy the beat to open the rhythm lock.' },
-  { id: 'keeper', t: 'Story Listener', d: 'Listen to all of the Storykeeper’s cards.' }
 ];
 const CHARS = [['explorer', 'The Explorer', '/img/characters/explorer.webp'], ['inventor', 'The Inventor', '/img/characters/inventor.webp'], ['wise', 'The Wise Guide', '/img/characters/wise-guide.webp'], ['trickster', 'The Trickster', '/img/characters/trickster.webp']];
 const AVS = [...CHARS.map(c => ['c-' + c[0], c[1], null, c[2]]), ['p1', 'Night village', 1], ['p2', 'Storytelling hall', 2], ['p3', 'Bronze workshop', 5], ['p4', 'Palace courtyard', 7], ['p5', 'Market street', 8]];
@@ -385,19 +384,17 @@ function logPlay(id){ const h = jget('hist', []); h.unshift({ id, ts: Date.now()
 const fmt = ts => new Date(ts).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 const GAMES = [
   { id: 'run', t: 'Drum Run', d: 'Run through the village, catch fruit and stars, then play the royal drum.', sc: 6, img: '/img/brand/village.webp', cat: 'Adventure', diff: 1, age: 'Ages 3–10', badge: 'drum', how: 'Swipe left or right to change lane and swipe up to jump. Catch 15, then tap the drum.' },
-  { id: 'binum', t: 'Bini Numbers', d: 'Hear, choose and say numbers.', sc: 8, img: '/img/games/speak-edo-cover.webp', cat: 'Words', diff: 1, age: 'Ages 3–15', badge: 'bini', how: 'Listen and choose, pick the Bini word, then say it before the countdown ends. Pass the stage to open bigger numbers.' },
-  { id: 'biword', t: 'Bini Words', d: 'Hear, choose and say everyday words.', sc: 8, img: '/img/games/speak-edo-cover.webp', cat: 'Words', diff: 1, age: 'Ages 3–15', badge: 'bini', how: 'Listen and choose, pick the Bini word, then say it yourself. Pass the stage to open the next one.' },
+  { id: 'binum', t: 'Bini Numbers', d: 'Hear and choose numbers.', sc: 8, img: '/img/games/speak-edo-cover.webp', cat: 'Words', diff: 1, age: 'Ages 3–15', badge: 'bini', how: 'Listen and choose, then pick the Bini word. Pass the stage to open bigger numbers.' },
+  { id: 'biword', t: 'Bini Words', d: 'Hear and choose everyday words.', sc: 8, img: '/img/games/speak-edo-cover.webp', cat: 'Words', diff: 1, age: 'Ages 3–15', badge: 'bini', how: 'Listen and choose, then pick the Bini word. Pass the stage to open the next one.' },
   { id: 'market', t: 'The Great Edo Market', d: 'Catch falling food in your basket. Count and add as you play!', sc: 4, img: '/img/games/edo-market-cover.webp', cat: 'Math', diff: 1, age: 'Ages 3–15', badge: 'market', how: 'Drag your basket, or use the arrow keys. Juniors catch what is shown. Explorers reach the coin number exactly. Three hearts per stage.' },
-  { id: 'mission', t: 'The Missing Royal Drum', d: 'Sneak through the palace, fix the workshop and play the royal drum.', sc: 6, img: '/img/games/missing-royal-drum-cover.webp', cat: 'Adventure', diff: 1, age: 'Ages 3–15', badge: 'drum', how: 'Steer Igbin along the glowing footprints and greet Iye and Érhá. Rub the dust off the note, rebuild the drum stand and pack the right number of drumsticks. Then play the royal drum with the Trickster and meet the Storykeeper. Pause any time; the mission saves at every step.' },
   { id: 'catch', t: 'Word Catch', d: 'Pop the balloon with the right picture.', sc: 8, cat: 'Words', diff: 1, age: 'Ages 3–15', badge: 'catch', how: 'Listen, then tap the balloon that matches the big picture. Tap the big picture to hear it again.' },
-  { id: 'royal', t: 'Royal Drum Trail', d: 'Greet Iye and Érhá, follow the clues and jam with the Trickster.', sc: 6, img: '/img/games/missing-royal-drum-cover.webp', cat: 'Adventure', diff: 1, age: 'Ages 3–10', badge: 'drum', how: 'Tap or use the arrow keys to walk Igbin. Greet Iye in Edo to open the gate, find 3 clues, then tap the drums to copy the beat. Explorers must stay out of the guards’ lantern light.' },
   { id: 'drum', t: 'Rhythm Lock', d: 'Play the beat back on three royal drums.', sc: 2, cat: 'Music', diff: 2, age: 'Ages 3–15', badge: 'beat', how: 'Listen to the drums, then tap them in the same order. Each round adds a beat.' }
 ];
 const DIFF = ['', 'Easy', 'Medium'], CATS = ['Adventure', 'Math', 'Words', 'Music'];
 const OBJ = { welcome: 'Meet Igbin and hear about the missing drum.', explore: 'Find all 3 clues in the exhibition hall.', listen: 'Look at the Edo words. You will need them next.', play: 'Tap the bubble that matches the Edo word.', solve: 'Use the clues to decide who has the drum.', drum: 'Copy the drum beat to open the door.', discover: 'See what happened to the drum.', keeper: 'Listen to every card from the Storykeeper.' };
 const HINT = { welcome: 'Read the story, then tap Let’s go!', explore: 'Tap each picture. A ✔ shows the clues you found. Find all 3 to go on.', listen: 'Say each word out loud. The pictures help you remember.', play: 'Wait for the word, then tap the bubble that matches it before it floats away.', solve: 'Think about the note and the drumsticks. Was anything else taken?', drum: 'Watch the pads light up, then tap them in the same order. You can try again.', discover: 'Tap the button to carry on.', keeper: 'Tap Next to read the next card.' };
 const STEPN = { welcome: 'Start of the mission', explore: 'Searching the hall', listen: 'Learning the words', play: 'Word Catch', solve: 'Solving the mystery', drum: 'Rhythm Lock', discover: 'Found the drum', keeper: 'With the Storykeeper' };
-const TUT = [['Your age group', 'Your age picks Junior (3–7) or Explorer (8 and up). A grown-up can change the age or level in Me, then Parent Area.'], ['Solve the mystery', 'Search for clues, learn Edo words and help Igbin find the royal drum.'], ['Stop any time', 'Tap Pause. Your mission is saved, and Continue brings you back.'], ['Collect badges', 'Finish games to earn points and badges in Rewards.']];
+const TUT = [['Your age group', 'Your age picks Junior (3–7) or Explorer (8 and up). A grown-up can change the age or level in Me, then Parent Area.'], ['Play and learn', 'Pick a game, learn Edo words and collect rewards.'], ['Stop any time', 'Tap Pause. Your mission is saved, and Continue brings you back.'], ['Collect badges', 'Finish games to earn points and badges in Rewards.']];
 const VOL = [0, .25, .5, .9], SVOL = [0, .25, .5, 1];
 // game settings come from the admin (Games tab); the second argument is the fallback if the server has none yet
 const gv = (id, k, d) => { const c = C && C.gcfg && C.gcfg[id]; return c && typeof c[k] === 'number' ? c[k] : d; };
@@ -562,7 +559,7 @@ function bqStage(){
   const key = 'bq_seen_' + BQ.kind, seen = jget(key, {});
   const q = shuffle(p).sort((a, b) => (seen[a.id] || 0) - (seen[b.id] || 0)).slice(0, gv(bqId(), 'questions', 8));
   q.forEach(w => seen[w.id] = (seen[w.id] || 0) + 1); jset(key, seen);
-  Object.assign(BQ, { q, i: 0, score: 0, need: Math.min(gv(bqId(), 'pass', 6), q.length), p, type: ['hear', 'reverse', 'say'][(BQ.lv - 1) % 3] }); bqQ();
+  Object.assign(BQ, { q, i: 0, score: 0, need: Math.min(gv(bqId(), 'pass', 6), q.length), p, type: ['hear', 'reverse'][(BQ.lv - 1) % 2] }); bqQ();
 }
 function bqQ(){
   const w = BQ.q[BQ.i];
@@ -572,35 +569,22 @@ function bqView(){
   const w = BQ.q[BQ.i], head = `<h1>${BQ.kind === 'num' ? 'Bini Numbers' : 'Bini Words'}</h1><p>Stage ${BQ.lv}${w ? ' · ' + (BQ.i + 1) + ' of ' + BQ.q.length : ''}</p><div class="banner">Preview: Bini spellings are drafts waiting for a fluent speaker’s review.</div>`;
   if (!w) return head + `<h2>${BQ.score} of ${BQ.q.length}</h2><p>${BQ.score >= BQ.need ? 'Stage passed!' : 'Get ' + BQ.need + ' right to move on.'}</p>` + bqBtn('stage', BQ.score >= BQ.need ? 'Next stage' : 'Try again') + bqBtn('exit', 'Exit', 1);
   const hear = w.audio ? bqBtn('play', 'Hear the speaker', 1) : '<p class="small">Speaker recording coming soon.</p>';
-  let body;
-  if (BQ.type === 'say') body = `<h2>Say “${bqAns(w)}” in Bini</h2>
-    ${BQ.shown ? `<h2>${esc(w.edo)}</h2>${hear}<p>Did you say it like that?</p>${bqBtn('yes', 'Yes, I got it')}${bqBtn('no', 'Not yet', 1)}` : `<p role="timer" style="font-size:4em;text-align:center;margin:0">${BQ.count || 3}</p><p style="text-align:center">Say it out loud before the count ends!</p>`}`;
-  else body = (BQ.type === 'hear' ? `<h2>What does the speaker say?</h2>${hear}${w.audio ? '' : `<h2>${esc(w.edo)}</h2>`}` : `<h2>Which is “${bqAns(w)}” in Bini?</h2>`)
+  const body = (BQ.type === 'hear' ? `<h2>What does the speaker say?</h2>${hear}${w.audio ? '' : `<h2>${esc(w.edo)}</h2>`}` : `<h2>Which is “${bqAns(w)}” in Bini?</h2>`)
     + BQ.opts.map((o, i) => `<button class="opt" data-act="bq" data-v="o${i}" ${BQ.done ? 'disabled' : ''}>${BQ.type === 'hear' ? bqAns(o) : esc(o.edo)}</button>`).join('')
     + `<p role="status">${BQ.msg}</p>`;
-  return head + (BQ.type === 'say' || BQ.done ? pic(w) : '') + body + bqBtn('exit', 'Exit', 1);
-}
-function bqCount(){
-  clearInterval(BQ.timer); const g = BQ, i = BQ.i; if (g.shown) return;
-  g.count = 3; render();
-  g.timer = setInterval(() => {
-    if (BQ !== g || g.i !== i || S.step !== 'bq') return clearInterval(g.timer);
-    if ($('#ov')) return;
-    if (--g.count < 1) { clearInterval(g.timer); g.shown = true; render(); playRec(g.q[i]); } else render();
-  }, 1000);
+  return head + (BQ.done ? pic(w) : '') + body + bqBtn('exit', 'Exit', 1);
 }
 function bqAct(v){
   const w = BQ.q[BQ.i];
   if (v === 'play') return void new Audio(w.audio).play();
   if (v === 'exit') return go('games');
-  if (v === 'yes' || v === 'no') { if (v === 'yes') BQ.score++; BQ.i++; bqQ(); }
-  else if (v === 'next') { BQ.i++; bqQ(); }
+  if (v === 'next') { BQ.i++; bqQ(); }
   else if (v === 'stage') bqStage();
   else if (!BQ.done) { const ok = BQ.opts[+v.slice(1)] === w; BQ.done = true; if (ok) BQ.score++; BQ.msg = ok ? '✔ Correct!' : `✖ Miss! ${esc(w.edo)} means ${bqAns(w)}.`; tell(ok ? 'Correct!' : 'Miss!');
     const g = BQ, i = BQ.i; setTimeout(() => { if (BQ === g && g.i === i && g.done) bqAct('next'); }, ok ? 1500 : 3000); }
   if (!BQ.q[BQ.i] && v !== 'stage') { if (BQ.score >= BQ.need) { track(bqId(), 'done', BQ.lv); jset('bq_' + BQ.kind, ++BQ.lv); award('bini', 10); } else track(bqId(), 'lost', BQ.lv); }
   render();
-  if (['next', 'yes', 'no', 'stage'].includes(v)) bqSay(); 
+  if (['next', 'stage'].includes(v)) bqSay(); 
 }
 
 // player accounts and timed guest play
@@ -678,8 +662,7 @@ function bqSay(){
   if (S.step !== 'bq') return;
   const w = BQ.q[BQ.i]; if (!w) return tell(BQ.score >= 4 ? 'Stage passed!' : 'Try again.');
   if (BQ.type === 'hear') return playRec(w);
-  if (BQ.type === 'say') bqCount();
-  tell(BQ.type === 'say' ? `Say ${bqNum(w) || w.en} in Bini` : `Which is ${bqNum(w) || w.en} in Bini?`);
+  tell(`Which is ${bqNum(w) || w.en} in Bini?`);
 }
 addEventListener('keydown', e => {
   if (e.key === 'Escape' && S.step === 'library' && dictState().open) { acts.dclose(); return; }
@@ -801,7 +784,7 @@ const view = {
     <div class="row">${B('gc', '', 'Any type', !S.gc)}${CATS.map(c => B('gc', c, c, S.gc === c)).join('')}</div>
     <div class="row"><span class="small">Sort:</span>${B('gs', 'az', 'A–Z', S.gs === 'az')}${B('gs', 'easy', 'Easiest first', S.gs === 'easy')}</div>
     <div id="glist">${gcards()}</div>
-    <button class="btn alt" data-act="nav" data-v="saves">Saved Games</button>`;
+    `;
   },
   gdetail(){
     const g = GAMES.find(x => x.id === S.gd) || GAMES[0], fav = jget('fav', []), b = BADGES.find(x => x.id === g.badge);
@@ -821,7 +804,7 @@ const view = {
   },
   learn(){
     const cs = keeperCards().filter(c => c.kind !== 'fiction');
-    return `<h1>Learn</h1><h2>Language</h2><p class="small">Edo words from the mission. Spellings are drafts until a fluent reviewer approves them.</p>
+    return `<h1>Learn</h1><h2>Language</h2><p class="small">Edo words to practise. Spellings are drafts until a fluent reviewer approves them.</p>
     <div class="grid">${C.words.map(w => `<div class="card">${pic(w) || `<div class="ic" aria-hidden="true">${icon(w.icon)}</div>`}<h2>${esc(w.edo)}</h2><p>${esc(w.en)}</p>${w.review === 'reviewed' ? '<span class="tag">✔ reviewed</span>' : '<span class="tag">draft spelling</span>'}
     <button class="btn alt" data-act="audio" data-v="${w.id}" ${w.audio ? '' : 'disabled'}>${w.audio ? 'Hear it' : 'Recording coming soon'}</button></div>`).join('')}</div>
     <h2>History &amp; Heritage</h2><p class="small">Cards from the Storykeeper. ${S.level === 'explorer' ? '' : 'Pick Explorer in Me to see more.'}</p>
@@ -841,8 +824,8 @@ const view = {
     <button class="btn" data-act="savenick">Save nickname</button>
     <h2>My avatar</h2><p class="small">Pick a friend or a place from the Edo story.</p><div class="grid avs">${AVS.map(a => `<button class="opt av${avCls(a)}" style="background-image:url(${avUrl(a)})" data-act="av" data-v="${a[0]}" aria-label="Avatar: ${a[1]}" aria-pressed="${a[0] === P.av}"></button>`).join('')}</div></div>
     <div class="card"><h2>My level</h2><div class="row"><button class="opt" data-act="lv" data-v="junior" aria-pressed="${lv === 'junior'}">Junior</button><button class="opt" data-act="lv" data-v="explorer" aria-pressed="${lv === 'explorer'}">Explorer</button></div>
-    <h2>My statistics</h2><p>Missions finished: ${st.missions}<br>Badges: ${badges().length} of ${BADGES.length}<br>Points: ${pts()}</p></div>
-    <button class="btn alt" data-act="nav" data-v="history">Game History</button><button class="btn alt" data-act="nav" data-v="saves">Saved Games</button><button class="btn alt" data-act="parent">Parent Area</button>`;
+    <h2>My statistics</h2><p>Badges: ${badges().length} of ${BADGES.length}<br>Points: ${pts()}</p></div>
+    <button class="btn alt" data-act="nav" data-v="history">Game History</button><button class="btn alt" data-act="parent">Parent Area</button>`;
   },
   settings(){
     const T = (k, t) => `<button class="opt" data-act="tog" data-v="${k}" aria-pressed="${ST[k]}">${t}: ${ST[k] ? 'On' : 'Off'}</button>`;
@@ -853,19 +836,19 @@ const view = {
   },
   help(){
     return `<h1>Help</h1>
-    <div class="card"><h2>How to play</h2><p><b>Games</b> has the mission and two quick games. In the mission, find clues, learn Edo words, catch the right bubble and copy the drum beat.</p><p>Tap <b>Pause</b> at any time. <b>Quit and save</b> lets you carry on later with <b>Continue</b>.</p></div>
+    <div class="card"><h2>How to play</h2><p><b>Games</b> has all the games. Open <b>Details</b> on a game to see how to play it.</p></div>
     <div class="card"><h2>Controls</h2><p>Tap or click the buttons. With a keyboard, use Tab and Enter, and press Esc to pause.</p></div>
     <div class="card"><h2>FAQ</h2><p><b>Do I need an account?</b><br>No. Everything stays on this device.</p><p><b>Where did my progress go?</b><br>Progress lives in this browser. Clearing site data or Reset all progress removes it.</p><p><b>Why do words say “draft”?</b><br>A fluent Edo speaker has not approved them yet.</p><p><b>Can I play offline?</b><br>Yes, after one visit with a connection.</p></div>
     <div class="card"><h2>Terms</h2><p class="small">Draft: needs legal review before launch. Igbins is for learning and fun. Stories marked “made up” are fiction. Grown-ups choose the level and play-time limit in the Parent Area.</p></div>
-    <div class="card"><h2>Privacy Policy</h2><p class="small">Draft: needs legal review before launch. No accounts, no chat, no ads and no tracking. Nickname, badges, points and saved games stay on this device. The grown-up area only changes settings on this device.</p></div>
+    <div class="card"><h2>Privacy Policy</h2><p class="small">Draft: needs legal review before launch. No accounts, no chat, no ads and no tracking. Nickname, badges and points stay on this device. The grown-up area only changes settings on this device.</p></div>
     <div class="card"><h2>Tutorial</h2><button class="btn alt" data-act="tutorial">${store.get('tut') ? 'Replay Tutorial' : 'Tutorial'}</button></div>
-    <div class="card"><h2>Privacy</h2><p>There are no accounts, no chat and no tracking. Your nickname, badges and saved mission stay on this device.</p></div>
+    <div class="card"><h2>Privacy</h2><p>There are no accounts, no chat and no tracking. Your nickname and badges stay on this device.</p></div>
     <div class="card"><h2>About</h2><p class="small">Igbins preview 0.5. The Edo words and history notes are drafts until a reviewer approves them.</p></div>`;
   },
   parent(){
     const P = prof(), st = jget('stats', { missions: 0 }), lv = S.level || 'junior';
     return `<h1>Parent Area</h1>
-    <div class="card"><h2>Progress report</h2><p>${esc(P.name)}${AGE() ? ' · age ' + ageTxt(AGE()) : ''} · ${lv === 'junior' ? 'Junior' : 'Explorer'}</p><p>Missions finished: ${st.missions}<br>Badges: ${badges().length} of ${BADGES.length}<br>Points: ${pts()}</p><p class="small">Everything is stored on this device only.</p></div>
+    <div class="card"><h2>Progress report</h2><p>${esc(P.name)}${AGE() ? ' · age ' + ageTxt(AGE()) : ''} · ${lv === 'junior' ? 'Junior' : 'Explorer'}</p><p>Badges: ${badges().length} of ${BADGES.length}<br>Points: ${pts()}</p><p class="small">Everything is stored on this device only.</p></div>
     <div class="card"><h2>Player age</h2><label>Age <select id="pag">${ageOpts(AGE())}</select></label><button class="btn" data-act="saveage" data-v="pag">Save age</button><p class="small">Age sets the level (Junior 3–7, Explorer 8 and up).</p></div>
     <div class="card"><h2>Level</h2><p class="small">Pick by ability if it is different from the age level.</p><div class="row"><button class="opt" data-act="lv" data-v="junior" aria-pressed="${lv === 'junior'}">Junior</button><button class="opt" data-act="lv" data-v="explorer" aria-pressed="${lv === 'explorer'}">Explorer</button></div></div>
     <div class="card"><h2>Play-time reminder</h2><p class="small">After this many minutes, Igbins pauses and asks a grown-up before the game goes on.</p><div class="row">${[[0, 'Off'], [15, '15 min'], [30, '30 min'], [60, '60 min']].map(([v, t]) => `<button class="opt" data-act="tl" data-v="${v}" aria-pressed="${ST.tl === v}">${t}</button>`).join('')}</div></div>
@@ -881,14 +864,13 @@ const view = {
     ${AGE() ? '' : `<div class="card"><h2>How old are you?</h2><label>Age <select id="ha">${ageOpts(0)}</select></label><button class="btn" data-act="saveage" data-v="ha">Save age</button></div>`}
     <div class="thumb tall" style="background-image:url(/img/brand/loading.webp)" role="img" aria-label="The four Igbins friends looking over an Edo-inspired valley"></div><h1 class="sr">Igbins</h1>
     ${GAMES.find(g => g.id === 'run').off ? '' : '<button class="btn" data-act="gplay" data-v="run">▶ Play Drum Run</button>'}
-    ${sv && sv.step ? '<button class="btn alt" data-act="cont">Continue your mission</button><button class="btn alt" data-act="gplay" data-v="mission">Start a new mission</button>' : '<button class="btn alt" data-act="gplay" data-v="mission">Start the mission</button>'}
     <div class="card"><h2>${d.t}</h2><p>${d.d} (${di.cnt} of ${d.n})</p><div class="pbar" aria-hidden="true"><i style="width:${Math.round(di.cnt / d.n * 100)}%"></i></div>
     ${di.claimed ? '<p class="small">Done today ✔</p>' : di.done ? `<button class="btn" data-act="claim" data-v="${d.k}">Claim ${d.p} points</button>` : ''}</div>
     <h2>Play something quick</h2><div class="tiles">${picks.map(g => `<button class="tile" data-act="gplay" data-v="${g.id}" style="background-image:url(${gimg(g)})"><span>${SHORT[g.id] || g.t}</span></button>`).join('')}</div>
     <button class="btn alt" data-act="nav" data-v="games">See all games</button>
     ${C.words.some(w => w.review !== 'reviewed') || C.story.keeper.cards.some(c => c.review === 'pending') ? '<div class="banner">Preview: the Edo words and history notes are drafts waiting for review by a fluent speaker and a history reviewer. Recordings are coming.</div>' : ''}
     <div class="card"><h2>Meet the friends</h2><div class="team">${CHARS.map(c => `<figure><img src="${c[2]}" alt="${c[1]}" loading="lazy"><figcaption>${c[1].replace("The ", "")}</figcaption></figure>`).join("")}</div></div>
-    <div class="card"><h2>My Collection</h2>${badge ? '<span class="ic inl">' + badgeArt('drum') + '</span> Drum Finder' : '<span class="small">Finish the mission to earn your first badge.</span>'}<button class="btn alt" data-act="nav" data-v="rewards">All rewards</button></div>
+    <div class="card"><h2>My Collection</h2>${badge ? '<span class="ic inl">' + badgeArt('drum') + '</span> Drum Finder' : '<span class="small">Finish a Drum Run to earn the Drum Finder badge.</span>'}<button class="btn alt" data-act="nav" data-v="rewards">All rewards</button></div>
     <button class="btn alt" data-act="nav" data-v="notifs">What’s New${unread()}</button>`;
   },
   welcome(){
@@ -1121,14 +1103,14 @@ const acts = {
   lv(v){ S.level = v; store.set('level', v); render(); },
   fav(v){ const f = jget('fav', []); jset('fav', f.includes(v) ? f.filter(x => x !== v) : [...f, v]); render(); },
   gf(v){ S.gf = v; render(); },
-  gplay(v){ logPlay(v); track(v, 'start'); S.level = S.level || 'junior'; store.set('level', S.level); if (v === 'royal') { location.href = '/royal-drum.html'; return; } if (v === 'run') { location.href = '/drum-run.html'; return; } if (v === 'catch') { location.href = '/word-catch.html'; return; } if (v === 'drum') { location.href = '/rhythm.html'; return; } if (v === 'binum' || v === 'biword') { bqStart(v === 'binum' ? 'num' : 'word'); go('bq'); } else if (v === 'market') { MS.phase = 'intro'; go('market'); } else if (v === 'mission') { S.solo = null; go('welcome'); } else { S.solo = v === 'catch' ? 'play' : 'drum'; go(S.solo); } },
+  gplay(v){ logPlay(v); track(v, 'start'); S.level = S.level || 'junior'; store.set('level', S.level); if (v === 'run') { location.href = '/drum-run.html'; return; } if (v === 'catch') { location.href = '/word-catch.html'; return; } if (v === 'drum') { location.href = '/rhythm.html'; return; } if (v === 'binum' || v === 'biword') { bqStart(v === 'binum' ? 'num' : 'word'); go('bq'); } else if (v === 'market') { MS.phase = 'intro'; go('market'); } else { S.solo = v === 'catch' ? 'play' : 'drum'; go(S.solo); } },
   parent(){ parentCheck(() => go('parent')); },
   pcok(){ if (+$('#pa').value === PC.a * PC.b) { const cb = PC.cb; closeOv(); cb(); } else $('#pe').textContent = 'Not quite. Try again.'; },
-  resetall(){ overlay('<h2>Reset all progress?</h2><p>Badges, points, favourites and the saved mission will be deleted from this device.</p><button class="btn" data-act="doreset">Yes, reset</button><button class="btn alt" data-act="close">Cancel</button>'); },
+  resetall(){ overlay('<h2>Reset all progress?</h2><p>Badges, points and favourites will be deleted from this device.</p><button class="btn" data-act="doreset">Yes, reset</button><button class="btn alt" data-act="close">Cancel</button>'); },
   doreset(){ ['badges', 'pts', 'stats', 'save', 'fav', 'badge:drum', 'hist', 'rh', 'claims', 'nread', 'nclr'].forEach(k => store.set(k, '')); closeOv(); render(); toast('Progress reset'); },
   brkcont(){ parentCheck(() => { used = 0; S.brk = false; resumeGame(); }); },
   brkhome(){ S.brk = false; used = 0; go('home'); },
-  level(v){ S.level = v; store.set('level', v); go('welcome'); },
+  level(v){ S.level = v; store.set('level', v); go('home'); },
   next(){ next(); },
   kn(){ if (S.ki < keeperCards().length - 1) { S.ki++; render(); window.scrollTo(0, 0); } else { award('keeper', 20); next(); } },
   retry(){ startCatch(); },

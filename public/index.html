@@ -281,6 +281,7 @@ body.dx-lock{overflow:hidden}
 <header><span><span class="hlogo" id="hlogo"></span> Igbins</span><span class="hr"><span id="lvl" class="small"></span><button class="hb" id="hpause" data-act="pause" hidden>⏸ Pause</button><button class="hb" id="hhelp" data-act="nav" data-v="help" aria-label="Help">?</button><button class="hb" id="hset" data-act="nav" data-v="settings" aria-label="Settings">⚙</button></span></header>
 <div id="scene" aria-hidden="true"><i></i></div><main id="app" tabindex="-1" aria-live="polite">Loading…</main>
 <nav id="nav" aria-label="Main" hidden></nav><div id="toast" class="toast" role="status" hidden></div>
+<script src="/voice.js"></script>
 <script>
 const $ = s => document.querySelector(s), app = $('#app');
 const store = {
@@ -436,23 +437,11 @@ function musicSync(){
 }
 
 function speak() {} // no robot narration
-// Practice voice for words with no recording: Nigerian English if the device has it, otherwise any English voice. Not true Edo tones.
-const canSay = () => !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
-const VOWEL = { a: 'ah', e: 'eh', 'ẹ': 'eh', i: 'ee', o: 'oh', 'ọ': 'aw', u: 'oo' };
-// respellings from the owner's pronunciation guide, keyed without tone marks
-const SAY = { owo: 'oh-woh', 'ọkpa': 'oh-kpah', eva: 'eh-vah', eha: 'eh-hah', 'enẹ': 'eh-neh', 'isẹn': 'ee-sehn', ehan: 'eh-hahn', 'ihinrọn': 'ee-heen-rohn', 'erẹnrẹn': 'eh-rehn-rehn', ihinrin: 'ee-heen-reen', igbe: 'ee-gbeh', 'owọọrọ': 'oh-woh-oh-roh', iweeva: 'ee-weh-eh-vah', iweeha: 'ee-weh-eh-hah', 'iweenẹ': 'ee-weh-eh-neh', ekesugie: 'eh-keh-soo-gyeh', ugie: 'oo-gyeh',
-  'kọyọ': 'core-yor', 'kọọ': 'core', 'ọbowiẹ': 'or-bow-we-yeah', 'ọbavan': 'or-bar-van' };
-const plain = t => t.normalize('NFD').replace(/[\u0300-\u0302]/g, '').normalize('NFC').toLowerCase().trim();
-// other words: soften the consonants an English voice cannot say, then spell each vowel
-const respell = t => SAY[plain(t)] || plain(t).split(' ').map(x => SAY[x] || x.replace(/kh/g, 'k').replace(/gh/g, 'g').replace(/vb/g, 'v').replace(/rh/g, 'r')
-  .replace(/[aeẹioọu]/g, c => VOWEL[c] + '-').replace(/-n(?=$|[^aeẹioọu])/g, 'n-').replace(/-$/, '')).join(' ');
+const canSay = () => !!(window.IgVoice && IgVoice.ok);
 function sayWord(w){
   if (!ST.snd || !w) return;
   if (w.audio) return void new Audio(w.audio).play().catch(() => {});
-  if (!canSay()) return;
-  const all = speechSynthesis.getVoices(), v = all.find(x => /^en[-_]NG/i.test(x.lang)) || all.find(x => /^en[-_]GB/i.test(x.lang)) || all.find(x => /^en/i.test(x.lang));
-  const u = new SpeechSynthesisUtterance(respell(w.edo)); if (v) u.voice = v; u.lang = v ? v.lang : 'en-GB'; u.rate = 0.7;
-  speechSynthesis.cancel(); speechSynthesis.speak(u);
+  if (canSay()) IgVoice.say(w.edo);
 }
 if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => { if (S.step === 'bq') render(); };
 const readBtn = () => '';
@@ -696,7 +685,7 @@ function move(from, to){
   to.push(here()); MOVING = true; S.solo = x.solo; go(x.step); MOVING = false;
 }
 const navBar = () => `<div class="row navrow">${[['back', '◀ Back', !BACK.length], ['home', 'Home'], ['tune', ST.music ? '♫ On' : '♫ Off']].map(([v, t, off]) => `<button class="btn alt navb" data-act="step" data-v="${v}" ${off ? 'disabled' : ''}>${t}</button>`).join('')}</div>`;
-const playRec = w => { if (ST.snd && w && w.audio) new Audio(w.audio).play().catch(() => {}); };
+const playRec = w => sayWord(w);
 const tell = t => { if (ST.snd) speak(t); };
 function bqSay(){
   if (S.step !== 'bq') return;
@@ -741,7 +730,7 @@ function dictEntry(w, x){
     <div class="dx-scroll">
       <div class="dx-id">${w.img ? `<div class="dx-pic"><img src="${esc(w.img)}" alt="${esc(gloss(w))}"></div>` : `<div class="dx-pic dx-pl" aria-hidden="true">${dxInit(w)}</div>`}
         <div class="dx-idt"><h2 class="dx-word" lang="bin">${esc(w.edo)}</h2><p class="dx-gl">${esc(gloss(w))}</p><div class="dx-chips">${dxChips(w)}</div>
-        ${w.audio ? `<button class="dx-play" data-act="lplay" data-v="${esc(w.audio)}">▶ Listen</button>` : '<span class="dx-noaud">🔈 No recording yet</span>'}</div></div>
+        <button class="dx-play" data-act="lplay" data-v="${esc(w.audio || 'say:' + w.edo)}">▶ ${w.audio ? 'Listen' : 'Practice voice'}</button></div></div>
       <section class="dx-sec"><h3>Meaning</h3>${sn.length > 1 ? `<ol>${sn.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : `<p>${esc(sn[0])}</p>`}
         ${w.en !== w.original ? `<p class="dx-tag">Corrected meaning</p><p>${esc(meaning(w.en))}</p>` : ''}</section>
       ${w.more ? `<section class="dx-sec"><h3>In simple words</h3><p>${esc(w.more)}</p><p class="dx-tag">Added explanation, not from the original dictionary</p></section>` : ''}
@@ -798,7 +787,7 @@ function libCards(){
   const nums = S.lt !== 'words', flat = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), q = flat(S.lq || '');
   const l = libAll().filter(w => !!w.n === nums && (!q || flat(w.edo + ' ' + w.en + ' ' + (w.n || '')).includes(q))).sort((a, b) => nums ? a.n - b.n : String(a.en).localeCompare(b.en));
   return `<p class="dx-note">${l.length} ${nums ? 'numbers' : 'words'}</p><div class="dx-grid">${l.map(w => `<div class="dx-nc">${pic(w)}${w.n ? `<span class="dx-big">${w.n}</span>` : ''}<h2 lang="bin">${esc(w.edo)}</h2><p>${esc(w.en)}</p><span class="dx-chip">${w.review === 'reviewed' ? '✔ reviewed' : 'draft'}</span>
-    <button class="btn alt" data-act="lplay" data-v="${esc(w.audio || '')}" ${w.audio ? '' : 'disabled'}>${w.audio ? '▶ Hear it' : 'No recording yet'}</button></div>`).join('')}</div>`;
+    <button class="btn alt" data-act="lplay" data-v="${esc(w.audio || 'say:' + w.edo)}">▶ ${w.audio ? 'Hear it' : 'Practice voice'}</button></div>`).join('')}</div>`;
 }
 
 const view = {
@@ -841,7 +830,7 @@ const view = {
     const cs = keeperCards().filter(c => c.kind !== 'fiction');
     return `<h1>Learn</h1><h2>Language</h2><p class="small">Edo words to practise. Spellings are drafts until a fluent reviewer approves them.</p>
     <div class="grid">${C.words.map(w => `<div class="card">${pic(w) || `<div class="ic" aria-hidden="true">${icon(w.icon)}</div>`}<h2>${esc(w.edo)}</h2><p>${esc(w.en)}</p>${w.review === 'reviewed' ? '<span class="tag">✔ reviewed</span>' : '<span class="tag">draft spelling</span>'}
-    <button class="btn alt" data-act="audio" data-v="${w.id}" ${w.audio ? '' : 'disabled'}>${w.audio ? 'Hear it' : 'Recording coming soon'}</button></div>`).join('')}</div>
+    <button class="btn alt" data-act="audio" data-v="${w.id}" ${w.audio || canSay() ? '' : 'disabled'}>${w.audio ? 'Hear it' : 'Practice voice'}</button></div>`).join('')}</div>
     <h2>History &amp; Heritage</h2><p class="small">Cards from the Storykeeper. ${S.level === 'explorer' ? '' : 'Pick Explorer in Me to see more.'}</p>
     ${cs.map(c => `<div class="card"><span class="tag">${KIND[c.kind]}</span>${c.review === 'pending' ? ' <span class="tag">draft, waiting for review</span>' : ''}<p>${esc(c.text)}</p>${S.level !== 'explorer' ? readBtn(c.text) : ''}</div>`).join('') || '<p>Nothing here yet.</p>'}`;
   },
@@ -923,7 +912,7 @@ const view = {
   listen(){
     return `<h2>Words from the music room</h2><p>These words help Igbin talk to the characters.</p>
     <div class="grid">${words().map(w => `<div class="card">${pic(w) || `<div class="ic" aria-hidden="true">${icon(w.icon)}</div>`}<h2>${esc(w.edo)}</h2><p>${esc(w.en)}</p>${w.review === 'reviewed' ? '<span class="tag">✔ reviewed</span>' : '<span class="tag">draft spelling</span>'}
-    <button class="btn alt" data-act="audio" data-v="${w.id}" ${w.audio ? '' : 'disabled'}>${w.audio ? 'Hear it' : 'Recording coming soon'}</button></div>`).join('')}</div>
+    <button class="btn alt" data-act="audio" data-v="${w.id}" ${w.audio || canSay() ? '' : 'disabled'}>${w.audio ? 'Hear it' : 'Practice voice'}</button></div>`).join('')}</div>
     <button class="btn" data-act="next">I’m ready to play</button>`;
   },
   play(){
@@ -1105,7 +1094,7 @@ const acts = {
       d.quiz = { back, opts: mix([w, ...o]).map(e => ({ id: e.id, t: show(e) })) }; dictPaint(); $('#dfb').scrollIntoView({ block: 'nearest' }); };
     fetch('/api/library?d=both&p=' + (w.pos[0] === 'Verb' ? 'v' : 'n') + '&page=' + Math.floor(Math.random() * 20)).then(r => r.json()).then(x => run(x.items)).catch(() => run(d.data.items)); },
   dans(v){ const d = dictState(), f = $('#dfb'); f.textContent = v === d.sel ? 'Correct!' : 'Not yet. Read the meaning and try again.'; f.className = 'fb ' + (v === d.sel ? 'ok' : 'no'); },
-  lplay(v){ if (v && ST.snd) new Audio(v).play().catch(() => {}); },
+  lplay(v){ if (v) sayWord(v.startsWith('say:') ? { edo: v.slice(4) } : { audio: v }); },
   claim(v){ const c = CH.find(x => x.k === v), i = chInfo(c); if (!i.done || i.claimed) return; const cl = jget('claims', {}); cl[i.key] = 1; jset('claims', cl); store.set('pts', pts() + c.p); logRH(c.t, c.p); render(); toast('+' + c.p + ' points!'); },
   nread(v){ const r = jget('nread', []); if (!r.includes(v)) jset('nread', [...r, v]); render(); },
   nall(){ jset('nread', NEWS.map(x => x.id)); render(); },
@@ -1156,7 +1145,7 @@ const acts = {
   pick(v){ S.res = S.qs[S.qi].w.id === v ? 'ok' : 'no'; render(); },
   advance(){ S.qi++; S.res = null; if (S.qi >= S.qs.length) next(); else render(); },
   solve(v){ S.ans = C.story.answers[+v].ok; render(); },
-  audio(v){ const w = C.words.find(x => x.id === v); if (w && w.audio) new Audio(w.audio).play(); }
+  audio(v){ sayWord(C.words.concat(C.bank || []).find(x => x.id === v)); }
 };
 
 view.rewards0 = view.rewards;

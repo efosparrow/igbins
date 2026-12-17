@@ -96,6 +96,7 @@ html.calm .mp-f *,html.calm .mp-f{animation:none!important;transition:none!impor
   function sayWord(id, tone) {
     const w = wd(id);
     if (w.audio && ST.snd && SVOL[ST.sv]) { try { const a = new Audio(w.audio); a.volume = SVOL[ST.sv]; a.play().catch(() => {}); return; } catch (e) {} }
+    if (ST.snd && window.IgVoice && IgVoice.ok) return IgVoice.say(w.edo);
     beep(tone == null ? 1 : Math.max(0, Math.min(2, tone)));
   }
   function msg(h, speakIt) {

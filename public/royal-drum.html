@@ -388,7 +388,8 @@
     </div>
   </div>
 
-  <script>
+  <script src="/voice.js"></script>
+<script>
     const DEFAULT_WORDS = {
       koyo: { key: "koyo", edo: "Kóyo", english: "Hello", reviewed: false, audioUrl: "" },
       iye:  { key: "iye",  edo: "Iye",  english: "Mother", reviewed: false, audioUrl: "" },
@@ -445,7 +446,8 @@
 
     function speakEdo(key) {
       const entry = wordsMap[key];
-      if (!entry || !entry.reviewed || !entry.audioUrl) return;
+      if (!entry) return;
+      if (!entry.reviewed || !entry.audioUrl) { if (window.IgVoice) IgVoice.say(entry.edo); return; }
       const audio = new Audio(entry.audioUrl);
       audio.play().catch(() => {});
     }

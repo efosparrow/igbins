@@ -272,6 +272,7 @@ main:has(.dx-head){max-width:1080px;background:#05080f;--dxg:#2ee66b;--dxo:#f0b5
 @media (min-width:900px){.dx-id .dx-pic{width:200px;height:200px}.dx-id .dx-pic.dx-pl{height:200px}.dx-id .dx-word{font-size:2.4em}}
 body.dx-lock{overflow:hidden}
 @media (min-width:900px){body.dx-lock{overflow:auto}}
+.opt.gpick{display:flex;align-items:center;gap:14px;text-align:left}.gimg{flex:none;width:64px;height:64px;border-radius:10px;background-size:cover;background-position:center}
 </style>
 </head>
 <body>
@@ -559,32 +560,52 @@ function bqStage(){
   const key = 'bq_seen_' + BQ.kind, seen = jget(key, {});
   const q = shuffle(p).sort((a, b) => (seen[a.id] || 0) - (seen[b.id] || 0)).slice(0, gv(bqId(), 'questions', 8));
   q.forEach(w => seen[w.id] = (seen[w.id] || 0) + 1); jset(key, seen);
-  Object.assign(BQ, { q, i: 0, score: 0, need: Math.min(gv(bqId(), 'pass', 6), q.length), p, type: ['hear', 'reverse'][(BQ.lv - 1) % 2] }); bqQ();
+  Object.assign(BQ, { q, i: 0, score: 0, need: Math.min(gv(bqId(), 'pass', 6), q.length), p, type: ['hear', 'reverse'][(BQ.lv - 1) % 2], phase: 'intro', streak: 0 }); bqQ();
 }
 function bqQ(){
   const w = BQ.q[BQ.i];
   Object.assign(BQ, { done: false, msg: '', shown: false, count: 0, opts: w && shuffle([w, ...shuffle(BQ.p.filter(x => x !== w)).slice(0, Math.max(1, gv(bqId(), 'choices', 3) - 1))]) });
 }
+const bqTries = () => gv(bqId(), 'tries', 3);
+const bqFails = () => +jget('bqt_' + BQ.kind, 0);
+const bqLives = () => BQ.q.length - BQ.need + 1; // mistakes that end the stage
+const bqHearts = () => { const left = Math.max(0, bqLives() - (BQ.i + (BQ.done ? 1 : 0) - BQ.score)); return `<span role="img" aria-label="${left} hearts left">${'❤️'.repeat(left)}${'🤍'.repeat(bqLives() - left)}</span>`; };
 function bqView(){
-  const w = BQ.q[BQ.i], head = `<h1>${BQ.kind === 'num' ? 'Bini Numbers' : 'Bini Words'}</h1><p>Stage ${BQ.lv}${w ? ' · ' + (BQ.i + 1) + ' of ' + BQ.q.length : ''}</p><div class="banner">Preview: Bini spellings are drafts waiting for a fluent speaker’s review.</div>`;
-  if (!w) return head + `<h2>${BQ.score} of ${BQ.q.length}</h2><p>${BQ.score >= BQ.need ? 'Stage passed!' : 'Get ' + BQ.need + ' right to move on.'}</p>` + bqBtn('stage', BQ.score >= BQ.need ? 'Next stage' : 'Try again') + bqBtn('exit', 'Exit', 1);
+  const head = `<h1>${BQ.kind === 'num' ? 'Bini Numbers' : 'Bini Words'}</h1>`, draft = '<p class="small">Preview: spellings are drafts awaiting a fluent speaker’s review.</p>';
+  const left = bqTries() - bqFails(), quit = bqBtn('exit', 'Quit', 1);
+  if (BQ.phase === 'intro') return head + `<h2>Stage ${BQ.lv}</h2><p><b>Target:</b> get ${BQ.need} of ${BQ.q.length} right.</p><p>${'❤️'.repeat(bqLives())} Lose all your hearts and the stage ends.</p>`
+    + (left > 0 ? `<p>Tries left: <b>${left} of ${bqTries()}</b></p>` + bqBtn('go', 'Start') + bqBtn('practise', 'Practise first', 1) : '<p>No tries left. Practise the words to get them back.</p>' + bqBtn('practise', 'Practise')) + quit + draft;
+  if (BQ.phase === 'practise') return head + '<h2>Practise</h2>' + BQ.q.map(w => `<p><b>${esc(w.edo)}</b> = ${bqAns(w)} ${w.audio ? bqBtn('hear' + BQ.q.indexOf(w), 'Hear', 1) : ''}</p>`).join('') + bqBtn('ready', 'I’m ready') + draft;
+  if (BQ.phase === 'won') { const miss = BQ.i - BQ.score, stars = miss === 0 ? 3 : miss === 1 ? 2 : 1;
+    return head + `<h2>Stage ${BQ.lv - 1} passed!</h2><h2 role="img" aria-label="${stars} of 3 stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</h2><p>${BQ.score} right, ${miss} missed.</p>` + bqBtn('stage', 'Play stage ' + BQ.lv) + quit; }
+  if (BQ.phase === 'lost') return head + `<h2>Out of hearts</h2><p>You got ${BQ.score} right. You need ${BQ.need}.</p>`
+    + (left > 0 ? `<p>Tries left: <b>${left} of ${bqTries()}</b></p>` + bqBtn('stage', 'Try again') + bqBtn('practise', 'Practise first', 1) : '<p>No tries left. Practise, then try again. You stay on this stage.</p>' + bqBtn('practise', 'Practise')) + quit;
+  const w = BQ.q[BQ.i];
   const hear = w.audio ? bqBtn('play', 'Hear the speaker', 1) : '<p class="small">Speaker recording coming soon.</p>';
-  const body = (BQ.type === 'hear' ? `<h2>What does the speaker say?</h2>${hear}${w.audio ? '' : `<h2>${esc(w.edo)}</h2>`}` : `<h2>Which is “${bqAns(w)}” in Bini?</h2>`)
+  const body = (BQ.type === 'hear' ? `<h2>${w.audio ? 'What does the speaker say?' : 'What does this mean?'}</h2>${hear}${w.audio ? '' : `<h2>${esc(w.edo)}</h2>`}` : `<h2>Which is “${bqAns(w)}” in Bini?</h2>`)
     + BQ.opts.map((o, i) => `<button class="opt" data-act="bq" data-v="o${i}" ${BQ.done ? 'disabled' : ''}>${BQ.type === 'hear' ? bqAns(o) : esc(o.edo)}</button>`).join('')
     + `<p role="status">${BQ.msg}</p>`;
-  return head + (BQ.done ? pic(w) : '') + body + bqBtn('exit', 'Exit', 1);
+  return `<p><b>Stage ${BQ.lv}</b> · ${bqHearts()} · ${BQ.score}/${BQ.need} to pass${BQ.streak > 1 ? ' · 🔥 ' + BQ.streak : ''}</p><progress max="${BQ.q.length}" value="${BQ.i}" style="width:100%" aria-label="Question ${BQ.i + 1} of ${BQ.q.length}"></progress>` + (BQ.done ? pic(w) : '') + body + quit;
 }
 function bqAct(v){
   const w = BQ.q[BQ.i];
   if (v === 'play') return void new Audio(w.audio).play();
+  if (v.startsWith('hear')) return void new Audio(BQ.q[+v.slice(4)].audio).play();
   if (v === 'exit') return go('games');
-  if (v === 'next') { BQ.i++; bqQ(); }
+  if (v === 'go') { if (bqFails() >= bqTries()) return; BQ.phase = 'play'; }
+  else if (v === 'practise') BQ.phase = 'practise';
+  else if (v === 'ready') { if (bqFails() >= bqTries()) jset('bqt_' + BQ.kind, 0); bqStage(); }
   else if (v === 'stage') bqStage();
-  else if (!BQ.done) { const ok = BQ.opts[+v.slice(1)] === w; BQ.done = true; if (ok) BQ.score++; BQ.msg = ok ? '✔ Correct!' : `✖ Miss! ${esc(w.edo)} means ${bqAns(w)}.`; tell(ok ? 'Correct!' : 'Miss!');
-    const g = BQ, i = BQ.i; setTimeout(() => { if (BQ === g && g.i === i && g.done) bqAct('next'); }, ok ? 1500 : 3000); }
-  if (!BQ.q[BQ.i] && v !== 'stage') { if (BQ.score >= BQ.need) { track(bqId(), 'done', BQ.lv); jset('bq_' + BQ.kind, ++BQ.lv); award('bini', 10); } else track(bqId(), 'lost', BQ.lv); }
+  else if (v === 'next') {
+    BQ.i++;
+    if (BQ.i - BQ.score >= bqLives()) { BQ.phase = 'lost'; jset('bqt_' + BQ.kind, bqFails() + 1); track(bqId(), 'lost', BQ.lv); }
+    else if (BQ.i >= BQ.q.length) { BQ.phase = 'won'; track(bqId(), 'done', BQ.lv); jset('bq_' + BQ.kind, ++BQ.lv); jset('bqt_' + BQ.kind, 0); award('bini', 10); }
+    else bqQ();
+  }
+  else if (BQ.phase === 'play' && !BQ.done) { const ok = BQ.opts[+v.slice(1)] === w; BQ.done = true; if (ok) BQ.score++; BQ.streak = ok ? BQ.streak + 1 : 0; BQ.msg = ok ? '✔ Correct!' : `✖ Miss! ${esc(w.edo)} means ${bqAns(w)}.`;
+    const g = BQ, i = BQ.i; setTimeout(() => { if (S.step === 'bq' && BQ === g && g.i === i && g.done && g.phase === 'play') bqAct('next'); }, ok ? 1200 : 3000); }
   render();
-  if (['next', 'stage'].includes(v)) bqSay(); 
+  if (['next', 'go'].includes(v)) bqSay();
 }
 
 // player accounts and timed guest play
@@ -655,12 +676,12 @@ function move(from, to){
   const x = from.pop(); if (!x) return;
   to.push(here()); MOVING = true; S.solo = x.solo; go(x.step); MOVING = false;
 }
-const navBar = () => `<div class="row navrow">${[['back', '◀ Back', !BACK.length], ['home', 'Home'], ['fwd', 'Forward ▶', !FWD.length], ['tune', ST.music ? '♫ On' : '♫ Off']].map(([v, t, off]) => `<button class="btn alt navb" data-act="step" data-v="${v}" ${off ? 'disabled' : ''}>${t}</button>`).join('')}</div>`;
+const navBar = () => `<div class="row navrow">${[['back', '◀ Back', !BACK.length], ['home', 'Home'], ['tune', ST.music ? '♫ On' : '♫ Off']].map(([v, t, off]) => `<button class="btn alt navb" data-act="step" data-v="${v}" ${off ? 'disabled' : ''}>${t}</button>`).join('')}</div>`;
 const playRec = w => { if (ST.snd && w && w.audio) new Audio(w.audio).play().catch(() => {}); };
 const tell = t => { if (ST.snd) speak(t); };
 function bqSay(){
   if (S.step !== 'bq') return;
-  const w = BQ.q[BQ.i]; if (!w) return tell(BQ.score >= 4 ? 'Stage passed!' : 'Try again.');
+  const w = BQ.q[BQ.i]; if (BQ.phase !== 'play' || !w) return;
   if (BQ.type === 'hear') return playRec(w);
   tell(`Which is ${bqNum(w) || w.en} in Bini?`);
 }
@@ -776,15 +797,10 @@ const view = {
     ${t === 'words' ? `<div class="dx-cats">${Object.entries(POS).map(([k, n]) => `<button class="dx-cat" data-act="dpos" data-v="${k}"><i aria-hidden="true">${CAT[k]}</i>${n}</button>`).join('')}</div><h2>Everyday words</h2>` : ''}<div id="llist">${libCards()}</div>`;
   },
   games(){
-    const lv = S.level || 'junior', B = (a, v, t, on) => `<button class="opt" data-act="${a}" data-v="${v}" aria-pressed="${on}">${t}</button>`;
-    return `<h1>Games</h1>
-    <div class="row"><button class="opt" data-act="lv" data-v="junior" aria-pressed="${lv === 'junior'}">Junior<br><span class="small">ages 3–7</span></button><button class="opt" data-act="lv" data-v="explorer" aria-pressed="${lv === 'explorer'}">Explorer<br><span class="small">ages 8–15</span></button></div>
-    <label for="gq"><b>Search</b></label><input id="gq" type="search" autocomplete="off" placeholder="Search games" value="${esc(S.q || '')}">
-    <div class="row">${B('gf', 'all', 'All games', S.gf !== 'fav')}${B('gf', 'fav', 'Favourites', S.gf === 'fav')}</div>
-    <div class="row">${B('gc', '', 'Any type', !S.gc)}${CATS.map(c => B('gc', c, c, S.gc === c)).join('')}</div>
-    <div class="row"><span class="small">Sort:</span>${B('gs', 'az', 'A–Z', S.gs === 'az')}${B('gs', 'easy', 'Easiest first', S.gs === 'easy')}</div>
-    <div id="glist">${gcards()}</div>
-    `;
+    const lv = S.level || 'junior', B = (v, t) => `<button class="opt" data-act="lv" data-v="${v}" aria-pressed="${lv === v}">${t}</button>`;
+    const stage = g => g.id === 'binum' ? 'Stage ' + jget('bq_num', 1) : g.id === 'biword' ? 'Stage ' + jget('bq_word', 1) : g.cat;
+    return `<h1>Pick a game</h1><div class="row">${B('junior', 'Ages 3–7')}${B('explorer', 'Ages 8–15')}</div>`
+      + GAMES.filter(g => !g.off).map(g => `<button class="opt gpick" data-act="gplay" data-v="${g.id}"><span class="gimg" style="background-image:url(${gimg(g)})" aria-hidden="true"></span><span>${g.t}<br><span class="small">${stage(g)}</span></span></button>`).join('');
   },
   gdetail(){
     const g = GAMES.find(x => x.id === S.gd) || GAMES[0], fav = jget('fav', []), b = BADGES.find(x => x.id === g.badge);
@@ -1149,7 +1165,7 @@ function render(){
   document.body.classList.toggle('hasnav', nav); $('#nav').hidden = !nav; if (S.step !== 'library') document.body.classList.remove('dx-lock');
   if (nav) $('#nav').innerHTML = [['home', 'Home', LI.home], ['games', 'Games', LI.games], ['learn', 'Learn', LI.learn], ['library', 'Library', LI.learn], ['rewards', 'Rewards', LI.rewards], ['profile', 'Me', LI.me]]
     .map(([id, t, i]) => `<button data-act="nav" data-v="${id}" ${S.step === id || (id === 'profile' && ['parent', 'saves', 'history'].includes(S.step)) || (id === 'home' && S.step === 'notifs') || (id === 'games' && S.step === 'gdetail') ? 'aria-current="page"' : ''}><span aria-hidden="true">${i}</span>${t}</button>`).join('');
-  app.innerHTML = (S.step === 'start' ? '' : navBar()) + view[S.step]() + (inFlow && OBJ[S.step] ? '<div class="row"><button class="btn alt" data-act="obj">Objectives</button><button class="btn alt" data-act="hint">Hint</button></div>' : '');
+  app.innerHTML = (S.step === 'start' || (S.step === 'bq' && BQ.phase === 'play') ? '' : navBar()) + view[S.step]() + (inFlow && OBJ[S.step] ? '<div class="row"><button class="btn alt" data-act="obj">Objectives</button><button class="btn alt" data-act="hint">Hint</button></div>' : '');
 }
 document.addEventListener('toggle', e => { const t = e.target; if (t.matches && t.matches('.dx-sec[data-k]')) { const d = dictState(); (d.fold = d.fold || {})[t.dataset.k] = !t.open; } }, true);
 document.addEventListener('click', e => {

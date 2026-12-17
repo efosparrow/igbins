@@ -1,5 +1,5 @@
 importScripts('/dictionary.js');
-const CACHE = 'igbins-v52';
+const CACHE = 'igbins-v55';
 const SHELL = ['/', '/mission-play.js', '/dictionary.js', '/royal-drum.html', '/drum-run.html', '/3d/three.min.js', '/3d/GLTFLoader.js', '/3d/run3d.js', '/3d/runner.glb', '/3d/village.glb', '/word-catch.html', '/rhythm.html', '/img/rewards/drum-collectible.webp', '/img/brand/village.webp', '/content.json', '/library-offline.json', '/proverbs.json', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/favicon-32.png', '/img/brand/logo.webp', '/img/brand/loading.webp', '/img/characters/explorer.webp', '/img/characters/inventor.webp', '/img/characters/wise-guide.webp', '/img/characters/trickster.webp', '/img/rewards/badge-explorer.webp', '/img/rewards/badge-language.webp', '/img/games/missing-royal-drum-cover.webp', '/img/games/edo-market-cover.webp', '/img/market/stall.webp', '/img/market/basket.webp', '/img/market/bananas.webp', '/img/market/oranges.webp', '/img/market/mangoes.webp', '/img/market/plantains.webp', '/img/market/tomatoes.webp', '/img/market/yams.webp', '/img/market/onions.webp', '/img/market/peppers.webp'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(

@@ -435,7 +435,26 @@ function musicSync(){
   } else if (MU) { clearInterval(MU); MU = null; }
 }
 
-function speak() {} // robot voice removed: only real recordings play
+function speak() {} // no robot narration
+// Practice voice for words with no recording: Nigerian English if the device has it, otherwise any English voice. Not true Edo tones.
+const canSay = () => !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
+const VOWEL = { a: 'ah', e: 'eh', 'ẹ': 'eh', i: 'ee', o: 'oh', 'ọ': 'aw', u: 'oo' };
+// respellings from the owner's pronunciation guide, keyed without tone marks
+const SAY = { owo: 'oh-woh', 'ọkpa': 'oh-kpah', eva: 'eh-vah', eha: 'eh-hah', 'enẹ': 'eh-neh', 'isẹn': 'ee-sehn', ehan: 'eh-hahn', 'ihinrọn': 'ee-heen-rohn', 'erẹnrẹn': 'eh-rehn-rehn', ihinrin: 'ee-heen-reen', igbe: 'ee-gbeh', 'owọọrọ': 'oh-woh-oh-roh', iweeva: 'ee-weh-eh-vah', iweeha: 'ee-weh-eh-hah', 'iweenẹ': 'ee-weh-eh-neh', ekesugie: 'eh-keh-soo-gyeh', ugie: 'oo-gyeh',
+  'kọyọ': 'core-yor', 'kọọ': 'core', 'ọbowiẹ': 'or-bow-we-yeah', 'ọbavan': 'or-bar-van' };
+const plain = t => t.normalize('NFD').replace(/[\u0300-\u0302]/g, '').normalize('NFC').toLowerCase().trim();
+// other words: soften the consonants an English voice cannot say, then spell each vowel
+const respell = t => SAY[plain(t)] || plain(t).split(' ').map(x => SAY[x] || x.replace(/kh/g, 'k').replace(/gh/g, 'g').replace(/vb/g, 'v').replace(/rh/g, 'r')
+  .replace(/[aeẹioọu]/g, c => VOWEL[c] + '-').replace(/-n(?=$|[^aeẹioọu])/g, 'n-').replace(/-$/, '')).join(' ');
+function sayWord(w){
+  if (!ST.snd || !w) return;
+  if (w.audio) return void new Audio(w.audio).play().catch(() => {});
+  if (!canSay()) return;
+  const all = speechSynthesis.getVoices(), v = all.find(x => /^en[-_]NG/i.test(x.lang)) || all.find(x => /^en[-_]GB/i.test(x.lang)) || all.find(x => /^en/i.test(x.lang));
+  const u = new SpeechSynthesisUtterance(respell(w.edo)); if (v) u.voice = v; u.lang = v ? v.lang : 'en-GB'; u.rate = 0.7;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => { if (S.step === 'bq') render(); };
 const readBtn = () => '';
 const words = () => C.words.slice(0, S.level === 'junior' ? 3 : 5);
 const flow = () => FLOW[S.level];
@@ -575,13 +594,13 @@ function bqView(){
   const left = bqTries() - bqFails(), quit = bqBtn('exit', 'Quit', 1);
   if (BQ.phase === 'intro') return head + `<h2>Stage ${BQ.lv}</h2><p><b>Target:</b> get ${BQ.need} of ${BQ.q.length} right.</p><p>${'❤️'.repeat(bqLives())} Lose all your hearts and the stage ends.</p>`
     + (left > 0 ? `<p>Tries left: <b>${left} of ${bqTries()}</b></p>` + bqBtn('go', 'Start') + bqBtn('practise', 'Practise first', 1) : '<p>No tries left. Practise the words to get them back.</p>' + bqBtn('practise', 'Practise')) + quit + draft;
-  if (BQ.phase === 'practise') return head + '<h2>Practise</h2>' + BQ.q.map(w => `<p><b>${esc(w.edo)}</b> = ${bqAns(w)} ${w.audio ? bqBtn('hear' + BQ.q.indexOf(w), 'Hear', 1) : ''}</p>`).join('') + bqBtn('ready', 'I’m ready') + draft;
+  if (BQ.phase === 'practise') return head + '<h2>Practise</h2>' + BQ.q.map(w => `<p><b>${esc(w.edo)}</b> = ${bqAns(w)} ${w.audio || canSay() ? bqBtn('hear' + BQ.q.indexOf(w), w.audio ? 'Hear' : 'Practice voice', 1) : ''}</p>`).join('') + bqBtn('ready', 'I’m ready') + draft;
   if (BQ.phase === 'won') { const miss = BQ.i - BQ.score, stars = miss === 0 ? 3 : miss === 1 ? 2 : 1;
     return head + `<h2>Stage ${BQ.lv - 1} passed!</h2><h2 role="img" aria-label="${stars} of 3 stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</h2><p>${BQ.score} right, ${miss} missed.</p>` + bqBtn('stage', 'Play stage ' + BQ.lv) + quit; }
   if (BQ.phase === 'lost') return head + `<h2>Out of hearts</h2><p>You got ${BQ.score} right. You need ${BQ.need}.</p>`
     + (left > 0 ? `<p>Tries left: <b>${left} of ${bqTries()}</b></p>` + bqBtn('stage', 'Try again') + bqBtn('practise', 'Practise first', 1) : '<p>No tries left. Practise, then try again. You stay on this stage.</p>' + bqBtn('practise', 'Practise')) + quit;
   const w = BQ.q[BQ.i];
-  const hear = w.audio ? bqBtn('play', 'Hear the speaker', 1) : '<p class="small">Speaker recording coming soon.</p>';
+  const hear = w.audio ? bqBtn('play', 'Hear the speaker', 1) : canSay() ? bqBtn('play', 'Hear practice voice', 1) : '<p class="small">Speaker recording coming soon.</p>';
   const body = (BQ.type === 'hear' ? `<h2>${w.audio ? 'What does the speaker say?' : 'What does this mean?'}</h2>${hear}${w.audio ? '' : `<h2>${esc(w.edo)}</h2>`}` : `<h2>Which is “${bqAns(w)}” in Bini?</h2>`)
     + BQ.opts.map((o, i) => `<button class="opt" data-act="bq" data-v="o${i}" ${BQ.done ? 'disabled' : ''}>${BQ.type === 'hear' ? bqAns(o) : esc(o.edo)}</button>`).join('')
     + `<p role="status">${BQ.msg}</p>`;
@@ -589,8 +608,8 @@ function bqView(){
 }
 function bqAct(v){
   const w = BQ.q[BQ.i];
-  if (v === 'play') return void new Audio(w.audio).play();
-  if (v.startsWith('hear')) return void new Audio(BQ.q[+v.slice(4)].audio).play();
+  if (v === 'play') return sayWord(w);
+  if (v.startsWith('hear')) return sayWord(BQ.q[+v.slice(4)]);
   if (v === 'exit') return go('games');
   if (v === 'go') { if (bqFails() >= bqTries()) return; BQ.phase = 'play'; }
   else if (v === 'practise') BQ.phase = 'practise';
@@ -682,7 +701,7 @@ const tell = t => { if (ST.snd) speak(t); };
 function bqSay(){
   if (S.step !== 'bq') return;
   const w = BQ.q[BQ.i]; if (BQ.phase !== 'play' || !w) return;
-  if (BQ.type === 'hear') return playRec(w);
+  if (BQ.type === 'hear') return sayWord(w);
   tell(`Which is ${bqNum(w) || w.en} in Bini?`);
 }
 addEventListener('keydown', e => {

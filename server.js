@@ -29,6 +29,12 @@ if (missing.length) { store.words.push(...missing.map(fresh)); save(); }
 // ---- Edo-Bini learning library (library/): numbers go into the game, the dictionary stays a searchable reference ----
 const readLib = f => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'library', f), 'utf8')); } catch { return []; } };
 const DICT = readLib('dictionary.json'), LIBNUMS = readLib('numbers.json'), LIBWORDS = readLib('game-words.json');
+{ // link pictures at startup: a file in public/img/words named as in library/image-plan.json joins its word
+  const plan = readLib('image-plan.json'), byKey = new Map([...(plan.to_create || []), ...(plan.done || [])].map(x => [x.id + '|' + x.word, x.file]));
+  let n = 0;
+  for (const e of DICT) { const f = byKey.get(e.id + '|' + e.edo); if (f && !e.img && fs.existsSync(path.join(ROOT, 'img', 'words', f))) { e.img = f; n++; } }
+  if (n) console.log('Linked ' + n + ' new pictures');
+}
 { // add library numbers the store does not have yet; never touches existing words, spellings, reviews or recordings
   const have = new Set(store.words.map(w => w.num || (/^n(\d+)$/.exec(w.id) || [])[1] * 1 || 0).filter(Boolean)); ['eva', 'eha'].forEach((id, i) => store.words.some(w => w.id === id) && have.add(i + 2));
   const add = LIBNUMS.filter(n => !have.has(n.num)).map(n => fresh({ id: 'n' + n.num, edo: n.edo, en: n.en, num: n.num, icon: 'hello', audio: null, review: 'pending', libnum: true }));

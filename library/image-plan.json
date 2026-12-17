@@ -1,0 +1,3374 @@
+{
+  "naming_rule": "Use each \"file\" value exactly. Put the JPG in public/img/words, then run: node link-images.js",
+  "counts": {
+    "have": 309,
+    "to_create": 175,
+    "by_category": {
+      "animals": 19,
+      "food and plants": 57,
+      "body": 29,
+      "household and tools": 43,
+      "clothing and regalia": 13,
+      "nature and places": 14
+    }
+  },
+  "to_create": [
+    {
+      "category": "animals",
+      "word": "alazi",
+      "english": "ape",
+      "meaning": "n. ape.",
+      "id": "e167_167",
+      "file": "alazi-ape.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "osa",
+      "english": "big ape",
+      "meaning": "n. big ape: gorilla; chimpanzee.",
+      "id": "e2963_2812",
+      "file": "osa-big-ape.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "okpo",
+      "english": "male dog",
+      "meaning": "n. male dog.",
+      "id": "e2605_2510",
+      "file": "okpo-male-dog.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ofen",
+      "english": "mouse",
+      "meaning": "n. mouse, rat.",
+      "id": "e2463_2386",
+      "file": "ofen-mouse.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ẹsughusughu",
+      "english": "owl",
+      "meaning": "n. owl.",
+      "id": "e887_886",
+      "file": "esughusughu-owl.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ẹnikhukhu",
+      "english": "pigeon",
+      "meaning": "n. pigeon (also elikhukhu).",
+      "id": "e797_796",
+      "file": "enikhukhu-pigeon.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "okhaen",
+      "english": "porcupine",
+      "meaning": "n. porcupine.",
+      "id": "e2888_2755",
+      "file": "okhaen-porcupine.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ẹnitan",
+      "english": "prawns and shrimps",
+      "meaning": "n. prawns and shrimps.",
+      "id": "e798_797",
+      "file": "enitan-prawns-and-shrimps.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ẹruvbe",
+      "english": "river-tortoise",
+      "meaning": "n. river-tortoise (also elukeluke).",
+      "id": "e1128_1123",
+      "file": "eruvbe-river-tortoise.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ẹlukeluke",
+      "english": "river-tortoise",
+      "meaning": "n. river-tortoise (also eruvbo).",
+      "id": "e721_721",
+      "file": "elukeluke-river-tortoise.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ẹrriarra",
+      "english": "sand-fly",
+      "meaning": "n. sand-fly.",
+      "id": "e844_843",
+      "file": "erriarra-sand-fly.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ẹgile",
+      "english": "snail",
+      "meaning": "n. snail.",
+      "id": "e551_551",
+      "file": "egile-snail.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "akpakpa",
+      "english": "spider",
+      "meaning": "n. spider.",
+      "id": "e148_148",
+      "file": "akpakpa-spider.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "otan",
+      "english": "squirrel",
+      "meaning": "n. squirrel.",
+      "id": "e2974_2820",
+      "file": "otan-squirrel.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ẹsiasio",
+      "english": "the Bristle bill bird",
+      "meaning": "n. the Bristle bill bird.",
+      "id": "e869_868",
+      "file": "esiasio-bristle-bill-bird.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "alumioghon",
+      "english": "the smooth-skinned lizard",
+      "meaning": "n. the smooth-skinned lizard, which is also smaller than the normal lizard.",
+      "id": "e176_176",
+      "file": "alumioghon-smooth-skinned-lizard.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "oghohon",
+      "english": "the vulturine fish Eagle",
+      "meaning": "n. the vulturine fish Eagle; the feathers are used ornamentally in various ceremonies.",
+      "id": "e2507_2428",
+      "file": "oghohon-vulturine-fish-eagle.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "udian",
+      "english": "tsetse- fly",
+      "meaning": "n. tsetse- fly.",
+      "id": "e3385_3171",
+      "file": "udian-tsetse-fly.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "okhoe",
+      "english": "worm",
+      "meaning": "n. worm; larva.",
+      "id": "e2893_2758",
+      "file": "okhoe-worm.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "uloko",
+      "english": "_Iroko tree",
+      "meaning": "n._Iroko tree.",
+      "id": "eocr_import_v14_0776",
+      "file": "uloko-iroko-tree.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "ẹbakpe",
+      "english": "a plant",
+      "meaning": "n. a plant (millettia thonningii) whose leaves are used for medication against dysentery.",
+      "id": "e487_487",
+      "file": "ebakpe-plant.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "ẹsalebo",
+      "english": "a plant",
+      "meaning": "n. a plant, whose black seeds are strung around a calabash to make the musical instrument known as “ukuse”.",
+      "id": "e854_853",
+      "file": "esalebo-plant.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "ovbekhe",
+      "english": "a timber tree",
+      "meaning": "n. a timber tree: Triplochiton Scleroxylon.",
+      "id": "e2751_2639",
+      "file": "ovbekhe-timber-tree.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "ihieghe",
+      "english": "a tree",
+      "meaning": "n. 1. a tree,  Myrianthus arboreus, whose fresh leaves are used as vegetables in a native soup of the same name.",
+      "id": "e1703_1678",
+      "file": "ihieghe-tree.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "ikhinmwin",
+      "english": "a tree",
+      "meaning": "n. a tree, believe to be the older of all trees. It is planted as a hedge in shrine-cites. Its Latin name is given as Newbouldia leavis.",
+      "id": "e1767_1735",
+      "file": "ikhinmwin-tree.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "itue",
+      "english": "a tree",
+      "meaning": "n. a tree; it has an orange coloured latex.",
+      "id": "e1940_1896",
+      "file": "itue-tree.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "oghohon",
+      "english": "a tree",
+      "meaning": "n. a tree (Musanga smithii).",
+      "id": "e2506_2427",
+      "file": "oghohon-tree.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "okhuen",
+      "english": "a tree",
+      "meaning": "n. a tree: Ricinodendron africanum. endroit africitnuin.",
+      "id": "e2585_2491",
+      "file": "okhuen-tree.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "okpagha",
+      "english": "a tree",
+      "meaning": "n. a tree, Pentaclethra macrophylla.",
+      "id": "e2591_2497",
+      "file": "okpagha-tree.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "oporhipo",
+      "english": "a tree",
+      "meaning": "n. a tree, Sterculia tragacaniha",
+      "id": "e2943_2797",
+      "file": "oporhipo-tree.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "ẹkasa",
+      "english": "a tree",
+      "meaning": "n. 1 a tree (Omphalocarpum procerum); 2. the rattle made from the husks of the seeds of the tree, strung with raffia and worn around the ankles by dancers.",
+      "id": "e626_626",
+      "file": "ekasa-tree.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "ẹkpaghudo",
+      "english": "a tree",
+      "meaning": "n. a tree, Albizzia zygia.",
+      "id": "e693_693",
+      "file": "ekpaghudo-tree.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "ohaha",
+      "english": "a tree used mainly for firewood",
+      "meaning": "n. a tree used mainly for firewood. Its Latin name is Macaranga barteri.",
+      "id": "e2514_2434",
+      "file": "ohaha-tree-used-mainly-for-firewood.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "ihiehie",
+      "english": "a variety of beans",
+      "meaning": "n. a variety of beans, black in colour.",
+      "id": "e1704_1679",
+      "file": "ihiehie-variety-of-beans.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "orere",
+      "english": "a variety of beans",
+      "meaning": "n. a variety of beans.",
+      "id": "e2947_2801",
+      "file": "orere-variety-of-beans.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "ẹrherhe",
+      "english": "a variety of melon used for soup",
+      "meaning": "n. a variety of melon used for soup.",
+      "id": "e829_828",
+      "file": "erherhe-variety-of-melon-used-for-soup.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "omi",
+      "english": "a variety of new yam",
+      "meaning": "n. a variety of new yam, that is considered to be of very good quality.",
+      "id": "e2638_2534",
+      "file": "omi-variety-of-new-yam.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "ẹmile",
+      "english": "a variety of ted yam",
+      "meaning": "n. a variety of ted yam.",
+      "id": "e743_743",
+      "file": "emile-variety-of-ted-yam.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "okhuenkhuen",
+      "english": "a variety of thorny creeping plant",
+      "meaning": "n. a variety of thorny creeping plant.",
+      "id": "e2901_2765",
+      "file": "okhuenkhuen-variety-of-thorny-creeping-pla.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "ikpekhie",
+      "english": "a variety of white beans",
+      "meaning": "n. a variety of white beans.",
+      "id": "e1780_1748",
+      "file": "ikpekhie-variety-of-white-beans.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "arebun",
+      "english": "a variety of white yam",
+      "meaning": "n. a variety of white yam.",
+      "id": "e204_204",
+      "file": "arebun-variety-of-white-yam.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "ẹmowe",
+      "english": "a variety of white yam",
+      "meaning": "n. a variety of white yam, generally not used for pounding.",
+      "id": "e756_756",
+      "file": "emowe-variety-of-white-yam.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "olimehi",
+      "english": "a variety of yellow yam",
+      "meaning": "n. a variety of yellow yam.",
+      "id": "e2625_2525",
+      "file": "olimehi-variety-of-yellow-yam.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "iyoyo",
+      "english": "a variety or vegetable used in native soups",
+      "meaning": "n. a variety or vegetable used in native soups. (also known as ebe nesiensien “narrow leaves”).",
+      "id": "e1993_1948",
+      "file": "iyoyo-variety-or-vegetable-used-in-n.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "asoro",
+      "english": "a wild fruit that’s very sweet",
+      "meaning": "n. a wild fruit that’s very sweet, borne by a local plant known as ebieba.",
+      "id": "e262_262",
+      "file": "asoro-wild-fruit-that-s-very-sweet.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "ẹre",
+      "english": "beans",
+      "meaning": "n. beans.",
+      "id": "e805_804",
+      "file": "ere-beans.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "oriwo",
+      "english": "bitter-leaf",
+      "meaning": "n. bitter-leaf; the leave of a cultivated shrub, used as vegetables in soup.",
+      "id": "e2659_2552",
+      "file": "oriwo-bitter-leaf.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "ayon",
+      "english": "black rubber tree",
+      "meaning": "n. black rubber tree.",
+      "id": "e315_315",
+      "file": "ayon-black-rubber-tree.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "ẹfun",
+      "english": "boneless meat",
+      "meaning": "n. boneless meat; flesh of animals or human beings: muscle. (also if ifun).",
+      "id": "e547_547",
+      "file": "efun-boneless-meat.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "ikpakpalo",
+      "english": "brown lima beans",
+      "meaning": "n. brown lima beans.",
+      "id": "e1773_1741",
+      "file": "ikpakpalo-brown-lima-beans.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "ogui",
+      "english": "Bush-mango tree",
+      "meaning": "n. Bush-mango tree (Irvingia gabonensis) and the fruit.",
+      "id": "e2484_2405",
+      "file": "ogui-bush-mango-tree.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "iyokho",
+      "english": "coco-yam",
+      "meaning": "n. coco-yam.",
+      "id": "e1988_1943",
+      "file": "iyokho-coco-yam.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "oka",
+      "english": "corn",
+      "meaning": "n. corn; maize.",
+      "id": "e2877_2745",
+      "file": "oka-corn.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "obobo",
+      "english": "flower",
+      "meaning": "n. flower: O kola obobo me — “He picked a flower for me.”.",
+      "id": "e2434_2361",
+      "file": "obobo-flower.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "okhue",
+      "english": "fruit",
+      "meaning": "n. fruit: walnut. It is boiled to be eaten.",
+      "id": "e2584_2490",
+      "file": "okhue-fruit.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "ẹgirrepi",
+      "english": "grape-fruit",
+      "meaning": "n. grape-fruit (cf. Engl.).",
+      "id": "e553_553",
+      "file": "egirrepi-grape-fruit.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "ihenmwen",
+      "english": "kidney beans",
+      "meaning": "n. 1. kidney beans; the kidneys.",
+      "id": "e1700_1675",
+      "file": "ihenmwen-kidney-beans.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "ẹmiowo",
+      "english": "meat",
+      "meaning": "n. meat (also aranmwen).",
+      "id": "e744_744",
+      "file": "emiowo-meat.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "ikpogi",
+      "english": "melon-seed used for preparing soup",
+      "meaning": "n. melon-seed used for preparing soup. (Yoruba: egusi).",
+      "id": "e1803_1770",
+      "file": "ikpogi-melon-seed-used-for-preparing.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "uwonmwen",
+      "english": "native soup",
+      "meaning": "n. native soup, used for eating meals like ema, ebae, akasn, etc.",
+      "id": "e3616_3352",
+      "file": "uwonmwen-native-soup.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "alubarha",
+      "english": "onion",
+      "meaning": "n onion; (Yoruba: alubosa).",
+      "id": "e172_172",
+      "file": "alubarha-onion.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "alimoi",
+      "english": "orange",
+      "meaning": "n orange; alimoi - negiere-lime.",
+      "id": "e171_171",
+      "file": "alimoi-orange.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "ẹvbii",
+      "english": "palm oil",
+      "meaning": "n. 1. palm oil; animal fat.",
+      "id": "e1158_1152",
+      "file": "evbii-palm-oil.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "ivin",
+      "english": "palm tree",
+      "meaning": "n. 1. palm tree; 2. coconut (also ivin-ebo); 3. palm kernels (also ivin-ehiagha); 4. nut.",
+      "id": "e1943_1898",
+      "file": "ivin-palm-tree.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "ofigbon",
+      "english": "palm-oil",
+      "meaning": "n. palm-oil (also evbii).",
+      "id": "e2465_2388",
+      "file": "ofigbon-palm-oil.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "igari",
+      "english": "processed cassava",
+      "meaning": "n. 1. processed cassava, in the form of rough powder, used for making ebae; 2. The name of cassava plant.",
+      "id": "e1620_1601",
+      "file": "igari-processed-cassava.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "ẹdiangbon",
+      "english": "processed coconut oil",
+      "meaning": "n. processed coconut oil, used as body cream.",
+      "id": "e1002_1001",
+      "file": "ediangbon-processed-coconut-oil.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "ize",
+      "english": "rice",
+      "meaning": "n. rice.",
+      "id": "e2002_4021",
+      "file": "ize-rice.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "umwen",
+      "english": "salt",
+      "meaning": "n. salt.",
+      "id": "e3552_4024",
+      "file": "umwen-salt.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "ẹke",
+      "english": "stunted round yam",
+      "meaning": "n. stunted round yam, use mainly for planting.",
+      "id": "e632_632",
+      "file": "eke-stunted-round-yam.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "okha",
+      "english": "the cotton-seed tree",
+      "meaning": "n. the cotton-seed tree (ceiba pentandra).",
+      "id": "e2886_2753",
+      "file": "okha-cotton-seed-tree.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "udin",
+      "english": "the oil palm tree",
+      "meaning": "n. the oil palm tree.",
+      "id": "e3387_3173",
+      "file": "udin-oil-palm-tree.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "iyin",
+      "english": "the sasswood tree",
+      "meaning": "n. the sasswood tree; the bark is used in the preparation of an ordeal for witches.",
+      "id": "e1983_1938",
+      "file": "iyin-sasswood-tree.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "ise",
+      "english": "the seeds used for making ukuse",
+      "meaning": "n. 1. the seeds used for making ukuse: they are woven loosely around the calabash with thread in the pattern of a net 2. a native game play in a carved frame with marbles or the seeds of the otien fruit. 3. any indoor game involving the use of seeds.",
+      "id": "e1905_1862",
+      "file": "ise-seeds-used-for-making-ukuse.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "igiorua",
+      "english": "water-yam",
+      "meaning": "n. water-yam (a variety of white yam).",
+      "id": "e1632_v2_9",
+      "file": "igiorua-water-yam.jpg"
+    },
+    {
+      "category": "food and plants",
+      "word": "iyan",
+      "english": "yam",
+      "meaning": "n. yam.\nAdditional meaning: Pounded yam.",
+      "id": "e1964_1919",
+      "file": "iyan-yam.jpg"
+    },
+    {
+      "category": "body",
+      "word": "okhokho",
+      "english": "a knock on the head made with the knuckles",
+      "meaning": "n. a knock on the head made with the knuckles: O gbe okhokho yo mwen uhunmwun — “He hit me on the head with his knuckles.”",
+      "id": "e2577_2483",
+      "file": "okhokho-knock-on-the-head-made-with-th.jpg"
+    },
+    {
+      "category": "body",
+      "word": "iyeke",
+      "english": "back",
+      "meaning": "n. back (of the body); hind side (of something).",
+      "id": "e1972_1927",
+      "file": "iyeke-back.jpg"
+    },
+    {
+      "category": "body",
+      "word": "iyekabo",
+      "english": "back of the hand”",
+      "meaning": "n. “back of the hand”: carelessness; lack of diligence.",
+      "id": "e1971_1926",
+      "file": "iyekabo-back-of-the-hand.jpg"
+    },
+    {
+      "category": "body",
+      "word": "iron",
+      "english": "body hair",
+      "meaning": "n. body hair (mainly of animals).",
+      "id": "e1860_1823",
+      "file": "iron-body-hair.jpg"
+    },
+    {
+      "category": "body",
+      "word": "irho",
+      "english": "cheek",
+      "meaning": "n. cheek.",
+      "id": "e1875_1836",
+      "file": "irho-cheek.jpg"
+    },
+    {
+      "category": "body",
+      "word": "ẹwee",
+      "english": "chest",
+      "meaning": "n. chest (part of the body).",
+      "id": "e1165_1159",
+      "file": "ewee-chest.jpg"
+    },
+    {
+      "category": "body",
+      "word": "agbanmwen",
+      "english": "chin",
+      "meaning": "n. chin; lower jaw.",
+      "id": "e67_67",
+      "file": "agbanmwen-chin.jpg"
+    },
+    {
+      "category": "body",
+      "word": "iguabo",
+      "english": "elbow",
+      "meaning": "n. elbow.",
+      "id": "e1639_1618",
+      "file": "iguabo-elbow.jpg"
+    },
+    {
+      "category": "body",
+      "word": "ikpihianbo",
+      "english": "finger",
+      "meaning": "n. finger: ikpihianbo-nogie; “the chiefly finger”: the thumb; ikpihianbo-nusexae: “the finger that points”: the indicator; (also ikpihianbo-nowuaoroka – “the finger that forbids rings”); ikpihianbo-nadese: middle finger; ikpihianbo-oroka: ring finger; ikpihianbo-nekherhe- little finger.",
+      "id": "e1796_1763",
+      "file": "ikpihianbo-finger.jpg"
+    },
+    {
+      "category": "body",
+      "word": "owe",
+      "english": "foot",
+      "meaning": "n. 1.foot; 2.1eg.",
+      "id": "e2777_4001",
+      "file": "owe-foot.jpg"
+    },
+    {
+      "category": "body",
+      "word": "ẹto",
+      "english": "hair",
+      "meaning": "n. hair; eto nakiin — “hair plaited with thread”; eto namen — “braided hair”; etonuken — “kinky hair”.",
+      "id": "e906_905",
+      "file": "eto-hair.jpg"
+    },
+    {
+      "category": "body",
+      "word": "ilelegumaza",
+      "english": "hunch back",
+      "meaning": "n. hunch back.",
+      "id": "e1820_1786",
+      "file": "ilelegumaza-hunch-back.jpg"
+    },
+    {
+      "category": "body",
+      "word": "uken",
+      "english": "kinky hair",
+      "meaning": "n. kinky hair.",
+      "id": "e3470_3240",
+      "file": "uken-kinky-hair.jpg"
+    },
+    {
+      "category": "body",
+      "word": "igbon",
+      "english": "knee",
+      "meaning": "n. knee.",
+      "id": "e1672_1649",
+      "file": "igbon-knee.jpg"
+    },
+    {
+      "category": "body",
+      "word": "akhuarhamwunnu",
+      "english": "lips",
+      "meaning": "n. lips.",
+      "id": "e140_140",
+      "file": "akhuarhamwunnu-lips.jpg"
+    },
+    {
+      "category": "body",
+      "word": "uve",
+      "english": "marrow bone",
+      "meaning": "n. marrow bone.",
+      "id": "e3598_3339",
+      "file": "uve-marrow-bone.jpg"
+    },
+    {
+      "category": "body",
+      "word": "unu",
+      "english": "mouth",
+      "meaning": "n. 1. mouth; 2. generally entrance (esp. a narrow one) or access route into an enclosed area: unu-ode - “gate-way: the entrance.”",
+      "id": "e3556_3310",
+      "file": "unu-mouth.jpg"
+    },
+    {
+      "category": "body",
+      "word": "ukhon",
+      "english": "navel",
+      "meaning": "n. navel.",
+      "id": "e3493_3257",
+      "file": "ukhon-navel.jpg"
+    },
+    {
+      "category": "body",
+      "word": "ihue",
+      "english": "nose",
+      "meaning": "n. nose.",
+      "id": "e1719_3996",
+      "file": "ihue-nose.jpg"
+    },
+    {
+      "category": "body",
+      "word": "ẹhinakhoe",
+      "english": "region at the back of the head",
+      "meaning": "n. region at the back of the head.",
+      "id": "e1052_1050",
+      "file": "ehinakhoe-region-at-the-back-of-the-head.jpg"
+    },
+    {
+      "category": "body",
+      "word": "izabo",
+      "english": "shoulder",
+      "meaning": "n. shoulder.",
+      "id": "e1994_1949",
+      "file": "izabo-shoulder.jpg"
+    },
+    {
+      "category": "body",
+      "word": "ikpakpa",
+      "english": "skin",
+      "meaning": "n. skin; peel; bark.",
+      "id": "e1772_1740",
+      "file": "ikpakpa-skin.jpg"
+    },
+    {
+      "category": "body",
+      "word": "ukhuegbe",
+      "english": "skin",
+      "meaning": "n. skin.",
+      "id": "e3499_3261",
+      "file": "ukhuegbe-skin.jpg"
+    },
+    {
+      "category": "body",
+      "word": "olotu",
+      "english": "the chairman or head of a society",
+      "meaning": "n. the chairman or head of a society.",
+      "id": "e2632_2530",
+      "file": "olotu-chairman-or-head-of-a-society.jpg"
+    },
+    {
+      "category": "body",
+      "word": "ibobo",
+      "english": "thin outer skin",
+      "meaning": "n. 1. thin outer skin; a flake of skin: Ibobo erhan bonmwen fi ore aro — “A flake of the tree bark blew into her eyes.”; 2. soft skin (e.g. of boiled yam); 3. a sheet (e.g. of a book);a slice.",
+      "id": "e1573_1555",
+      "file": "ibobo-thin-outer-skin.jpg"
+    },
+    {
+      "category": "body",
+      "word": "ikpihianwe",
+      "english": "toe",
+      "meaning": "n. toe; ikpihianwe-nogie: big toe.",
+      "id": "e1797_1764",
+      "file": "ikpihianwe-toe.jpg"
+    },
+    {
+      "category": "body",
+      "word": "aranmwen",
+      "english": "tongue",
+      "meaning": "n. tongue.",
+      "id": "e202_202",
+      "file": "aranmwen-tongue.jpg"
+    },
+    {
+      "category": "body",
+      "word": "ẹkuabo",
+      "english": "upper arm",
+      "meaning": "n. upper arm.",
+      "id": "e668_668",
+      "file": "ekuabo-upper-arm.jpg"
+    },
+    {
+      "category": "body",
+      "word": "atowo",
+      "english": "whitlow on the finger",
+      "meaning": "n. whitlow on the finger, believed to be caused by the poison of the caterpillar, isue.",
+      "id": "e285_285",
+      "file": "atowo-whitlow-on-the-finger.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "ẹlaghalogho",
+      "english": "a bell used in the Okhuahe cult",
+      "meaning": "n. a bell used in the Okhuahe cult, shaped like egogo, but with a nail inside it.",
+      "id": "e711_711",
+      "file": "elaghalogho-bell-used-in-the-okhuahe-cult.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "ẹmighan",
+      "english": "a drum for chiefs",
+      "meaning": "n. a drum for chiefs, placed on the ground and beaten with two sticks.",
+      "id": "e742_742",
+      "file": "emighan-drum-for-chiefs.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "okpe",
+      "english": "a flute",
+      "meaning": "n. 1. a flute (usually made from a variety of calabash); 2. also generally, for any resonating musical trumpet; saxophone, etc.",
+      "id": "e2596_2502",
+      "file": "okpe-flute.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "ẹroro",
+      "english": "a small bell which is found in shrines",
+      "meaning": "n. a small bell which is found in shrines.",
+      "id": "e1125_1120",
+      "file": "eroro-small-bell-which-is-found-in-s.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "ẹmugho",
+      "english": "a small dance-drum beaten by hand",
+      "meaning": "n. a small dance-drum beaten by hand, and used mainly by women.",
+      "id": "e758_758",
+      "file": "emugho-small-dance-drum-beaten-by-han.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "asoro",
+      "english": "a spear",
+      "meaning": "n. a spear.",
+      "id": "e261_261",
+      "file": "asoro-spear.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "agbada",
+      "english": "a two-edged sword used mainly by butchers",
+      "meaning": "n. a two-edged sword used mainly by butchers.",
+      "id": "e60_60",
+      "file": "agbada-two-edged-sword-used-mainly-by.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "ẹsakpaede",
+      "english": "a variety of drum",
+      "meaning": "n. 1. a variety of drum, used for a dance by the same name, and danced to by men (ighele).",
+      "id": "e852_851",
+      "file": "esakpaede-variety-of-drum.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "ẹmaba",
+      "english": "a variety of drum made from calabash",
+      "meaning": "n. 1. a variety of drum made from calabash, with a rattle attached to it; it is played in palace festivals; 2. a dance for which the emaba drum used.",
+      "id": "e724_724",
+      "file": "emaba-variety-of-drum-made-from-cala.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "idenghen",
+      "english": "a variety of native knife",
+      "meaning": "n. a variety of native knife, used mainly in the kitchen.",
+      "id": "e1596_4047",
+      "file": "idenghen-variety-of-native-knife.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "ẹmizaduma",
+      "english": "a war drum",
+      "meaning": "n. a war drum.",
+      "id": "e748_748",
+      "file": "emizaduma-war-drum.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "ifenmwen",
+      "english": "arrow",
+      "meaning": "n. 1. arrow; 2. any thin  piece of stick with a point: ifenmwen ague “ribs”; ifenmwen-ikeke — “spokes of a bicycle wheel”; ifenmwen-uhanbo — “the arrow of a bow”; etc.",
+      "id": "e1607_1588",
+      "file": "ifenmwen-arrow.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "okhuae",
+      "english": "basket",
+      "meaning": "n. basket.",
+      "id": "e2581_2487",
+      "file": "okhuae-basket.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "odiyekowa",
+      "english": "behind the house",
+      "meaning": "n. 1. behind the house; 2. a euphemism for toilet facilities.",
+      "id": "e2452_2376",
+      "file": "odiyekowa-behind-the-house.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "uhanbo",
+      "english": "bow",
+      "meaning": "n. bow (for shooting with an arrow - ifenmwen).",
+      "id": "e3449_3223",
+      "file": "uhanbo-bow.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "ẹkpetin",
+      "english": "box",
+      "meaning": "n. box; chest.",
+      "id": "e1089_1086",
+      "file": "ekpetin-box.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "uwawa",
+      "english": "cooking clay-pot",
+      "meaning": "n. cooking clay-pot (usually used for making soups).",
+      "id": "e3608_3348",
+      "file": "uwawa-cooking-clay-pot.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "ẹgbedin",
+      "english": "cylindrical drum",
+      "meaning": "n. cylindrical drum; large barrel.",
+      "id": "e1027_1026",
+      "file": "egbedin-cylindrical-drum.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "ẹkpoki",
+      "english": "cylindrical leather bag",
+      "meaning": "n. cylindrical leather bag.",
+      "id": "e1100_1097",
+      "file": "ekpoki-cylindrical-leather-bag.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "ẹkhu",
+      "english": "door",
+      "meaning": "n. door; entrance.",
+      "id": "e1081_1078",
+      "file": "ekhu-door.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "ẹrere",
+      "english": "flute",
+      "meaning": "n. flute.",
+      "id": "e1115_1111",
+      "file": "erere-flute.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "ẹziken",
+      "english": "flute",
+      "meaning": "n. 1. flute; it is made from a long thin calabash, and played during certain palace festivals; 2. the whining of a child.",
+      "id": "e959_958",
+      "file": "eziken-flute.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "ẹgue",
+      "english": "hoe",
+      "meaning": "n. hoe.",
+      "id": "e1021_1020",
+      "file": "egue-hoe.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "owa",
+      "english": "house",
+      "meaning": "n. 1. house, dwelling; 2. building.",
+      "id": "e2771_2658",
+      "file": "owa-house.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "isanhen",
+      "english": "key",
+      "meaning": "n. key.",
+      "id": "e1898_1856",
+      "file": "isanhen-key.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "ẹgbalaka",
+      "english": "ladder",
+      "meaning": "n. ladder.",
+      "id": "e562_562",
+      "file": "egbalaka-ladder.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "ukpa",
+      "english": "lamp",
+      "meaning": "n. 1. lamp; lantern; 2. any artificial source of light, such as the electric bulb or a car light: O rhu ukpa yo mwen aro — “He beamed his lights (car-lights) into my eyes.”",
+      "id": "e3507_3269",
+      "file": "ukpa-lamp.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "ẹkpohian",
+      "english": "leather bag",
+      "meaning": "n. leather bag.",
+      "id": "e1098_1095",
+      "file": "ekpohian-leather-bag.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "ughegbe",
+      "english": "mirror",
+      "meaning": "n. mirror; 2. any object of glass: ughegbe-aro — “eye glasses; spectacles.”",
+      "id": "e3438_3216",
+      "file": "ughegbe-mirror.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "oga",
+      "english": "net",
+      "meaning": "n. net.",
+      "id": "e2839_2716",
+      "file": "oga-net.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "ovbi-abee",
+      "english": "pen-knife",
+      "meaning": "n. pen-knife;  small knife.",
+      "id": "e2755_2643",
+      "file": "ovbi-abee-pen-knife.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "ovbi-odo",
+      "english": "pestle",
+      "meaning": "n. pestle.",
+      "id": "e2763_2650",
+      "file": "ovbi-odo-pestle.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "irri",
+      "english": "rope",
+      "meaning": "n. 1. rope; string; 2. creeping or climbing plant; erhan vbe irri -  “trees and creepers.”",
+      "id": "e1881_1840",
+      "file": "irri-rope.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "olode",
+      "english": "sewing needle",
+      "meaning": "n. 1. sewing needle; 2.injection.",
+      "id": "e2626_2526",
+      "file": "olode-sewing-needle.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "asa",
+      "english": "shield",
+      "meaning": "n. shield",
+      "id": "e243_243",
+      "file": "asa-shield.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "ẹwa",
+      "english": "sleeping-mat made out of the stems of ebieba",
+      "meaning": "n. sleeping-mat made out of the stems of ebieba.",
+      "id": "e939_938",
+      "file": "ewa-sleeping-mat-made-out-of-the-s.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "abekpen",
+      "english": "special knife used for slaughtering animals",
+      "meaning": "n. special knife used for slaughtering animals.",
+      "id": "e11_11",
+      "file": "abekpen-special-knife-used-for-slaught.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "ẹkuye",
+      "english": "spoon",
+      "meaning": "n. spoon (cf. Port.: colher).",
+      "id": "e674_674",
+      "file": "ekuye-spoon.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "ẹteburu",
+      "english": "table",
+      "meaning": "n. table. (cf. Engl.).",
+      "id": "e895_894",
+      "file": "eteburu-table.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "ohindin",
+      "english": "the looped rope used for climbing palm trees",
+      "meaning": "n. the looped rope used for climbing palm trees.",
+      "id": "e2526_2442",
+      "file": "ohindin-looped-rope-used-for-climbing.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "ẹgbowa",
+      "english": "the out-house used for toilet facilities",
+      "meaning": "n. the out-house used for toilet facilities: Egbowa nokhua “the big out-house; i.e. latrine” egbowa nekherhe - “urinary”.",
+      "id": "e576_576",
+      "file": "egbowa-out-house-used-for-toilet-faci.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "agban",
+      "english": "wicker basket with a wooden base",
+      "meaning": "n. wicker basket with a wooden base, used mainly for conveying foodstuffs.",
+      "id": "e66_66",
+      "file": "agban-wicker-basket-with-a-wooden-ba.jpg"
+    },
+    {
+      "category": "household and tools",
+      "word": "ẹwindo",
+      "english": "window",
+      "meaning": "n. window (cf. Engl.).",
+      "id": "e946_945",
+      "file": "ewindo-window.jpg"
+    },
+    {
+      "category": "clothing and regalia",
+      "word": "ukata",
+      "english": "a straw hat with broad rims",
+      "meaning": "n. a straw hat with broad rims.",
+      "id": "e3464_3235",
+      "file": "ukata-straw-hat-with-broad-rims.jpg"
+    },
+    {
+      "category": "clothing and regalia",
+      "word": "ẹkan",
+      "english": "agate beads",
+      "meaning": "n. agate beads.",
+      "id": "e1061_1059",
+      "file": "ekan-agate-beads.jpg"
+    },
+    {
+      "category": "clothing and regalia",
+      "word": "aba",
+      "english": "anklet worn by an omada",
+      "meaning": "n. anklet worn by an omada  (palace young male attendant and sceptre-bearer). also more commonly known as eronmwon.\nAdditional meaning: Seeds hung on a stick and used in ewawa divination.",
+      "id": "e5_5",
+      "file": "aba-anklet-worn-by-an-omada.jpg"
+    },
+    {
+      "category": "clothing and regalia",
+      "word": "ẹgba",
+      "english": "armlet",
+      "meaning": "n. armlet.",
+      "id": "e1024_1023",
+      "file": "egba-armlet.jpg"
+    },
+    {
+      "category": "clothing and regalia",
+      "word": "ẹmiegbe",
+      "english": "beads",
+      "meaning": "n. beads, worn around the neck, wrist, or around hips. (also emwin-egbe).",
+      "id": "e738_738",
+      "file": "emiegbe-beads.jpg"
+    },
+    {
+      "category": "clothing and regalia",
+      "word": "ibaba",
+      "english": "brass bracelet worn by princesses",
+      "meaning": "n. brass bracelet worn by princesses.",
+      "id": "e1554_1537",
+      "file": "ibaba-brass-bracelet-worn-by-princes.jpg"
+    },
+    {
+      "category": "clothing and regalia",
+      "word": "ivie",
+      "english": "coral beads",
+      "meaning": "n. 1. coral beads; 2. beads.",
+      "id": "e1942_1897",
+      "file": "ivie-coral-beads.jpg"
+    },
+    {
+      "category": "clothing and regalia",
+      "word": "ẹmieho",
+      "english": "ear-rings",
+      "meaning": "n. ear-rings (also emwin-eho).",
+      "id": "e739_739",
+      "file": "emieho-ear-rings.jpg"
+    },
+    {
+      "category": "clothing and regalia",
+      "word": "ẹmwienho",
+      "english": "ear-rings",
+      "meaning": "n. ear-rings (also emieho).",
+      "id": "e763_763",
+      "file": "emwienho-ear-rings.jpg"
+    },
+    {
+      "category": "clothing and regalia",
+      "word": "ẹrhu",
+      "english": "hat",
+      "meaning": "n. hat; cap.",
+      "id": "e1135_1130",
+      "file": "erhu-hat.jpg"
+    },
+    {
+      "category": "clothing and regalia",
+      "word": "ododo",
+      "english": "scarlet-cloth",
+      "meaning": "n- scarlet-cloth, used for ceremonial outfits by priests of various gods.",
+      "id": "e2456_2379",
+      "file": "ododo-scarlet-cloth.jpg"
+    },
+    {
+      "category": "clothing and regalia",
+      "word": "ibata",
+      "english": "shoe",
+      "meaning": "n. 1. shoe, footwear (cf. Bata Shoe Co.); 2. a measuring unit equivalent to one foot.",
+      "id": "e1558_1541",
+      "file": "ibata-shoe.jpg"
+    },
+    {
+      "category": "clothing and regalia",
+      "word": "ẹde",
+      "english": "crown",
+      "meaning": "n. crown.",
+      "id": "e981_980",
+      "file": "ede-crown.jpg"
+    },
+    {
+      "category": "nature and places",
+      "word": "obele",
+      "english": "a rough path",
+      "meaning": "n. a rough path: a track: Iran fian obele dee “They are making a track as they approach.”",
+      "id": "e2430_2357",
+      "file": "obele-rough-path.jpg"
+    },
+    {
+      "category": "nature and places",
+      "word": "uguowe",
+      "english": "a very narrow path",
+      "meaning": "n. a very narrow path.",
+      "id": "e3405_3189",
+      "file": "uguowe-very-narrow-path.jpg"
+    },
+    {
+      "category": "nature and places",
+      "word": "oha",
+      "english": "bush",
+      "meaning": "n. 1. bush; forest: aranmwen bun vbe oha — “Beasts are plentiful in the forest”.",
+      "id": "e2511_2431",
+      "file": "oha-bush.jpg"
+    },
+    {
+      "category": "nature and places",
+      "word": "ẹbube",
+      "english": "fine sand",
+      "meaning": "n. fine sand; dust.",
+      "id": "e514_514",
+      "file": "ebube-fine-sand.jpg"
+    },
+    {
+      "category": "nature and places",
+      "word": "ẹrhen",
+      "english": "fire",
+      "meaning": "n. fire.",
+      "id": "e826_825",
+      "file": "erhen-fire.jpg"
+    },
+    {
+      "category": "nature and places",
+      "word": "orhonmwen",
+      "english": "Heavenly star",
+      "meaning": "n 1. Heavenly star; 2. spotty design: ukpon onren filo orhonmwen — “Her cloth has a spotty design.”",
+      "id": "e2684_2576",
+      "file": "orhonmwen-heavenly-star.jpg"
+    },
+    {
+      "category": "nature and places",
+      "word": "oke",
+      "english": "hill",
+      "meaning": "n. hill; cliff.",
+      "id": "e2544_2455",
+      "file": "oke-hill.jpg"
+    },
+    {
+      "category": "nature and places",
+      "word": "okpa",
+      "english": "path",
+      "meaning": "n. path; passage; track: okpa-ame — “drain”; okpa aranmwen — “The track through which animals pass.”\nAdditional meaning: Also expressed as òwọ / ọ̀kpá for one; single.",
+      "id": "e2590_2496",
+      "file": "okpa-path.jpg"
+    },
+    {
+      "category": "nature and places",
+      "word": "ukpo",
+      "english": "paved road",
+      "meaning": "n. 1. paved road; 2. Street.",
+      "id": "e3517_3278",
+      "file": "ukpo-paved-road.jpg"
+    },
+    {
+      "category": "nature and places",
+      "word": "ẹkhae",
+      "english": "sand",
+      "meaning": "n. sand.",
+      "id": "e675_675",
+      "file": "ekhae-sand.jpg"
+    },
+    {
+      "category": "nature and places",
+      "word": "oven",
+      "english": "sun",
+      "meaning": "n. sun; sunshine: Oven yunmwun: “The sun is shining.”",
+      "id": "e2744_2632",
+      "file": "oven-sun.jpg"
+    },
+    {
+      "category": "nature and places",
+      "word": "owen",
+      "english": "sun",
+      "meaning": "n. sun; setting sun.",
+      "id": "e2779_2663",
+      "file": "owen-sun.jpg"
+    },
+    {
+      "category": "nature and places",
+      "word": "agukisinmwiongie",
+      "english": "the morning star",
+      "meaning": "n. the morning star. Its name no doubt derives from its extreme brightness :( a-gue-uki-sinnwin-ogie - \"that who with the moon struggles for supremacy\" i.e. the moon's rival).",
+      "id": "e57_57",
+      "file": "agukisinmwiongie-morning-star.jpg"
+    },
+    {
+      "category": "nature and places",
+      "word": "igue",
+      "english": "village",
+      "meaning": "n. village; interior.",
+      "id": "e1640_1619",
+      "file": "igue-village.jpg"
+    }
+  ],
+  "have": [
+    {
+      "word": "abee",
+      "meaning": "n. 1. pen-knife. 2. native single-edged knife - a sheath, used mainly for shaving.",
+      "file": "abee.jpg"
+    },
+    {
+      "word": "aka",
+      "meaning": "n.  common kind of grass snake.",
+      "file": "aka.jpg"
+    },
+    {
+      "word": "ẹfe",
+      "meaning": "n. wealth; property.",
+      "file": "efe.jpg"
+    },
+    {
+      "word": "ẹgogo",
+      "meaning": "n. 1. bell: iran kpe egogo owie ne – “They have rung the morning bell.”; 2. clock; watch: o gba egogo ye obo – “ He straps a whatch on his wrist: He is wearing a wristwatch.”; 3. hour; time: inu egogo o tu? – “How many hours have struck: what time is it?”",
+      "file": "egogo-new.jpg"
+    },
+    {
+      "word": "ẹgbo",
+      "meaning": "n. forest; jungle.",
+      "file": "egbo.jpg"
+    },
+    {
+      "word": "ẹghodin",
+      "meaning": "n. African black kite.",
+      "file": "eghodin.jpg"
+    },
+    {
+      "word": "ẹkete",
+      "meaning": "n. 1. a ruler’s throne; 2. the throne of the Oba.",
+      "file": "ekete.jpg"
+    },
+    {
+      "word": "ẹki",
+      "meaning": "n. 1. market; 2. trade; Eki-Oba - “Oba market”; Eki-agbado — “Agbado market’.",
+      "file": "eki.jpg"
+    },
+    {
+      "word": "ẹko",
+      "meaning": "n. 1. belly; 2. capacity: Akhe na mwen eko — “This pot has capacity i.e. it is large”.",
+      "file": "eko.jpg"
+    },
+    {
+      "word": "ẹkpen",
+      "meaning": "n. leopard.",
+      "file": "ekpen-new.jpg"
+    },
+    {
+      "word": "ẹlede",
+      "meaning": "n. domestic pig (also elede).",
+      "file": "elede.jpg"
+    },
+    {
+      "word": "ako",
+      "meaning": "n. a fruit tree (Dennettia tripetala), whose fruit is peppery-hot when ripe, and is very popular and used as a hospitality gift.",
+      "file": "ako-new.jpg"
+    },
+    {
+      "word": "ẹvbee",
+      "meaning": "n. kola-nut, presented to guests as a sign of hospitality and good will; also used in several traditional ceremonies.",
+      "file": "evbee.jpg"
+    },
+    {
+      "word": "ẹwu",
+      "meaning": "n. garment; dress.",
+      "file": "ewu.jpg"
+    },
+    {
+      "word": "ẹze",
+      "meaning": "n. river; stream.",
+      "file": "eze.jpg"
+    },
+    {
+      "word": "fian",
+      "meaning": "vb. 1. (active sense): 1. to cut: 2. to break (e.g. of string or rope); (stative sense): to be cut or broken: to be loose: Ero fian mwen obo — “The knife has cut my hand.”; Irri ne u ya dee ewe fiaen — “The rope with which you tied the goat is broken.” 2. (of money): to change into smaller denominations (cf. fingho).",
+      "file": "fian.jpg"
+    },
+    {
+      "word": "akon",
+      "meaning": "n. tooth; akingho (akon-igho) \"milk teeth\".",
+      "file": "akon.jpg"
+    },
+    {
+      "word": "akha",
+      "meaning": "n. weaver bird.",
+      "file": "akha.jpg"
+    },
+    {
+      "word": "akpakomiza",
+      "meaning": "n. hyena.",
+      "file": "akpakomiza.jpg"
+    },
+    {
+      "word": "akpan",
+      "meaning": "n. baldness; bald head (cf. agbakpan).",
+      "file": "akpan.jpg"
+    },
+    {
+      "word": "hon",
+      "meaning": "vb. 1. to hear; 2. to understand. 3. (with emwen) to obey; to heed counsel or advice.",
+      "file": "hon.jpg"
+    },
+    {
+      "word": "igue",
+      "meaning": "n. knee.",
+      "file": "igue.jpg"
+    },
+    {
+      "word": "igho",
+      "meaning": "n. money; igho noba — “gold”; igho nofua — “silver”; igho ehaya; rent; igho-uhunmwun — “tax” (paid by every head of the population; hence the name).",
+      "file": "igho.jpg"
+    },
+    {
+      "word": "ika",
+      "meaning": "n. the hard spur-like projection on a cock’s leg.",
+      "file": "ika.jpg"
+    },
+    {
+      "word": "ikoro",
+      "meaning": "n. a very broad brass armlet worn by chiefs at certain ceremonies.",
+      "file": "ikoro.jpg"
+    },
+    {
+      "word": "isoton",
+      "meaning": "n. a part of the second burial ceremony at which a procession dances through the streets with oton and okun. It takes place on the fifth day.",
+      "file": "isoton.jpg"
+    },
+    {
+      "word": "itan",
+      "meaning": "n. 1. proverb; 2. a story illustrating a saying or a proverb; 3. a historical narrative, usually with a moral.",
+      "file": "itan.jpg"
+    },
+    {
+      "word": "iye",
+      "meaning": "n. mother; iyiye: “mother’s mother”: maternal grandmother.",
+      "file": "iye.jpg"
+    },
+    {
+      "word": "kaa",
+      "meaning": "vb. to carve (e.g. a piece of wood).",
+      "file": "kaa.jpg"
+    },
+    {
+      "word": "aro",
+      "meaning": "n. 1. eye; 2. face: o gbe orhue ye aro - She rubbed chalk on her face. 3. front or right side: O mu ukpon aro daa iyeke - She turned the front side of the cloth to the back. 4. variety; kind: aro ughughan – different kinds.",
+      "file": "aro.jpg"
+    },
+    {
+      "word": "le",
+      "meaning": "vb. 1. to cook food; to prepare food: O gua le ere “She knows how to cook beans.”; 2, to immunize with charms.",
+      "file": "le.jpg"
+    },
+    {
+      "word": "mu",
+      "meaning": "vb. to carry; to lift up: O mu aga yan uhunmwun eteburu — He lifted the chair on top of the table.",
+      "file": "mu.jpg"
+    },
+    {
+      "word": "obo",
+      "meaning": "n. 1. arm, hand. O rhie ere obo mween — “He held her by the hand”; 2. side; direction: D’obo ne o lae yi “What direction did he take”; 3. prep. with; in the sense of location: O se iwinna ren rae yo omwen obo - “He left his work in my hand: He left his work with me”; 4. from (in the sense of source): O doo rhie oten onren vbe obo mwen — ‘“He came to take his relative from me.”",
+      "file": "obo.jpg"
+    },
+    {
+      "word": "odibo",
+      "meaning": "n. 1. a reliable and conscientious servant or assistant; 2. a delegate; messenger.",
+      "file": "odibo.jpg"
+    },
+    {
+      "word": "oko",
+      "meaning": "n. nest (usually of a bird; but also applicable to other small animals, such as lice): Ahianmwen bo oko ye erhunrhunmwun-owa na - “A bird built a nest in the eaves of this house.”",
+      "file": "oko.jpg"
+    },
+    {
+      "word": "okun",
+      "meaning": "n. the decorated box carried on the head in the funeral procession known as “isoton”.",
+      "file": "okun.jpg"
+    },
+    {
+      "word": "okhuo",
+      "meaning": "n. 1. woman; 2. wife: E i mwen okhuo — “He has no wife.”; 3. female: omo-okhuo — “female offspring: daughter.” (pl.  ikhuo).",
+      "file": "okhuo.jpg"
+    },
+    {
+      "word": "okpia",
+      "meaning": "n. 1. man; 2. male: omo-okpia — “male offspring: son” (pl. = ikpia).",
+      "file": "okpia.jpg"
+    },
+    {
+      "word": "orhonmwen",
+      "meaning": "n. guinea fowl.",
+      "file": "orhonmwen.jpg"
+    },
+    {
+      "word": "atalakpa",
+      "meaning": "n. leopard.",
+      "file": "atalakpa.jpg"
+    },
+    {
+      "word": "oto",
+      "meaning": "n. (also otoe, esp. in the speech of the elderly). 1. ground; soil: Ghe gie ere ya owe kan oto — “Don’t let him touch the ground with his feet.”; 2. bottom of: (e.g. of a container): Iku henhen ye oto ore — “Dust particles have settled at the bottom of it”; (in this sense, also ototo) O rhie ere lere ye oto (or ototo) ekpetin: “He hid it at the bottom of the box”; 3. floor; ground: O tota ye oto — “He sat on the floor.”",
+      "file": "oto.jpg"
+    },
+    {
+      "word": "owo",
+      "meaning": "n. a palm oil sauce used for eating boiled yam and plantain.",
+      "file": "owo.jpg"
+    },
+    {
+      "word": "ozi",
+      "meaning": "n. a gentle breeze.",
+      "file": "ozi-new.jpg"
+    },
+    {
+      "word": "adiye",
+      "meaning": "n. chicken; fowl (cf.okhokho).",
+      "file": "adiye.jpg"
+    },
+    {
+      "word": "okhokho",
+      "meaning": "n. chicken; hen; fowl: iyokhoko (iye -okhokho) “mother-hen”: a fully-developed hen.",
+      "file": "okhokho-new.jpg"
+    },
+    {
+      "word": "omo",
+      "meaning": "n. 1. child; off-spring (pl. emo); Emo eha o mwen — “He has three sons; 2. (of a plant or tree):fruit.",
+      "file": "omo.jpg"
+    },
+    {
+      "word": "opia",
+      "meaning": "n. cutlass; machete.",
+      "file": "opia.jpg"
+    },
+    {
+      "word": "oten",
+      "meaning": "n. 1. general blood relative: Oten ma khin — “We are blood relatives”; 2. sibling: 3. an address term for anybody one feels favourably  disposed toward: Ghe gui oten mwen — “Don’t be offended please.”",
+      "file": "oten.jpg"
+    },
+    {
+      "word": "ovien",
+      "meaning": "n. slave; servant.",
+      "file": "ovien.jpg"
+    },
+    {
+      "word": "re",
+      "meaning": "vb. to eat (when followed directly by its object, it becomes rri) Iran rri ema ne o le ne iran — “They ate the pounded yam that he cooked for them.”",
+      "file": "re.jpg"
+    },
+    {
+      "word": "rhoo",
+      "meaning": "vb. 1. to praise (esp. in the religious sense).; 2. to compliment or commend somebody on some outstanding achievement or good disposition.",
+      "file": "rhoo.jpg"
+    },
+    {
+      "word": "sa",
+      "meaning": "vb. 1. (of water) to draw, to collect: O sa ame vuon akhe hia – “She drew water into all the pots”.; 2. (of liquids, generally): to scoop; to collect with a hollow container: Sa uwonmwen ye okpan me — “Scoop some soup into the plate for me.”",
+      "file": "sa.jpg"
+    },
+    {
+      "word": "saa",
+      "meaning": "vb. t. to weave or braid hair (by hand); 2. to weave generally: Ozo gua saa ebo — “Ozo knows how to weave a sack”",
+      "file": "saa.jpg"
+    },
+    {
+      "word": "se",
+      "meaning": "vb. 1. to reach; to be up to: (applicable to time and space): O se uki eha ne o ghi kpao — “It has reached three months since he left.” O se ibiriki isen ne ima he la — “It is up to five miles that we have walked.”; 2. to be adequate; to be enough: Igho na i se mwen ya de ore – “This money (amount) will not be enough for me to buy it.”; 3. to arrive (at a location). De ede ne o se emwan yi? “When did he arrive here?”",
+      "file": "se.jpg"
+    },
+    {
+      "word": "tie",
+      "meaning": "vb. 1. to call; to summon: Tie ere gun mwen - “Call him for me (also summon him to me)”.; 2. to utter; to call out — Iran tie eni enren vbe odo — “They are calling out his name over there.”; 3. to read (also tiebe): O tie ebe ne iran gben giee — “He read the letter that they wrote to him.”",
+      "file": "tie.jpg"
+    },
+    {
+      "word": "tue",
+      "meaning": "vb. 1. to greet; to salute. O ma tue omwan rbokpa vbe o lao owa — “He did not greet anybody when he came into the house.”; 2, to pay a visit (to a person); O ya tue ose ore ne o da bie — “She went to visit her friend who had just had a baby.”",
+      "file": "tue.jpg"
+    },
+    {
+      "word": "udu",
+      "meaning": "n. 1. heart; 2. udu n’ eko — “heart of the stomach”: liver; 3. udu n’ ohogha — “the empty heart”: lungs (spleen).",
+      "file": "udu.jpg"
+    },
+    {
+      "word": "ughanmwan",
+      "meaning": "n. axe.",
+      "file": "ughanmwan.jpg"
+    },
+    {
+      "word": "uhunmwun",
+      "meaning": "n. 1. head; O mu ihe yan uhunmwun — “She carried a load on her head; 2. the top of; the upper end of an object: O tota ye uhunmwun eteburu — “She sat on top of the table.; 3. the important part of an issue: uhunmwun emwen - “an important point”",
+      "file": "uhunmwun.jpg"
+    },
+    {
+      "word": "uki",
+      "meaning": "n. 1. moon; 2. month.",
+      "file": "uki.jpg"
+    },
+    {
+      "word": "ukuse",
+      "meaning": "n. a musical instrument in the form of a round calabash rattle, played mainly by women.",
+      "file": "ukuse.jpg"
+    },
+    {
+      "word": "ukhu",
+      "meaning": "n. inheritance (also arevbukhu).",
+      "file": "ukhu.jpg"
+    },
+    {
+      "word": "ukpon",
+      "meaning": "n. 1. cloth; 2. women’s wrapper: ukpenhe (<ukpon — ehe): the dressing used for menstruation.",
+      "file": "ukpon.jpg"
+    },
+    {
+      "word": "urhu",
+      "meaning": "n. 1. neck; O se ivie ye urhu — “He wears a coral necklace around his neck.”; 2. voice: Urhu ere la gbe — “His voice is too loud.”",
+      "file": "urhu.jpg"
+    },
+    {
+      "word": "utete",
+      "meaning": "n. a  low hill.",
+      "file": "utete.jpg"
+    },
+    {
+      "word": "uyi",
+      "meaning": "n. honour; prestige: Iran rhie uyi ere neen- “They accorded him the honour that was due to him.”",
+      "file": "uyi.jpg"
+    },
+    {
+      "word": "uzola",
+      "meaning": "n. week (cf. izola).",
+      "file": "uzola.jpg"
+    },
+    {
+      "word": "won",
+      "meaning": "vb. to drink: O won ukhunmwun — “He drank medicine.” (cf. wanme).",
+      "file": "won.jpg"
+    },
+    {
+      "word": "aga",
+      "meaning": "Chair",
+      "file": "aga.jpg"
+    },
+    {
+      "word": "agele",
+      "meaning": "Bullet",
+      "file": "agele.jpg"
+    },
+    {
+      "word": "agbaka",
+      "meaning": "Crocodile",
+      "file": "agbaka.jpg"
+    },
+    {
+      "word": "akpan",
+      "meaning": "Bald",
+      "file": "akpan.jpg"
+    },
+    {
+      "word": "agbokhokho",
+      "meaning": "Hornet",
+      "file": "agbokhokho.jpg"
+    },
+    {
+      "word": "aghonghon",
+      "meaning": "Shadow",
+      "file": "aghonghon.jpg"
+    },
+    {
+      "word": "leech",
+      "meaning": "aha",
+      "file": "aha.jpg"
+    },
+    {
+      "word": "ahianmwen",
+      "meaning": "Bird",
+      "file": "ahianmwen.jpg"
+    },
+    {
+      "word": "hoe",
+      "meaning": "aho",
+      "file": "aho.jpg"
+    },
+    {
+      "word": "hawk",
+      "meaning": "ahua",
+      "file": "ahua.jpg"
+    },
+    {
+      "word": "eyaen",
+      "meaning": "Neck",
+      "file": "eyaen.jpg"
+    },
+    {
+      "word": "ekun",
+      "meaning": "Waist",
+      "file": "ekun.jpg"
+    },
+    {
+      "word": "ikpianbo",
+      "meaning": "Finger",
+      "file": "ikpianbo.jpg"
+    },
+    {
+      "word": "ikpianwe",
+      "meaning": "Toes",
+      "file": "ikpianwe.jpg"
+    },
+    {
+      "word": "Iweva",
+      "meaning": "12",
+      "file": "n12.jpg"
+    },
+    {
+      "word": "Iweha",
+      "meaning": "13",
+      "file": "n13.jpg"
+    },
+    {
+      "word": "Ẹkesugie",
+      "meaning": "15",
+      "file": "n15.jpg"
+    },
+    {
+      "word": "Ẹneirovbugie",
+      "meaning": "16",
+      "file": "n16.jpg"
+    },
+    {
+      "word": "Ẹhairovbugie",
+      "meaning": "17",
+      "file": "n17.jpg"
+    },
+    {
+      "word": "Ẹvairovbugie",
+      "meaning": "18",
+      "file": "n18.jpg"
+    },
+    {
+      "word": "Okpairovbugie",
+      "meaning": "19",
+      "file": "n19.jpg"
+    },
+    {
+      "word": "Okpayanugie",
+      "meaning": "21",
+      "file": "n21.jpg"
+    },
+    {
+      "word": "Ẹvayanugie",
+      "meaning": "22",
+      "file": "n22.jpg"
+    },
+    {
+      "word": "sa",
+      "meaning": "Fetch",
+      "file": "sa.jpg"
+    },
+    {
+      "word": "uzola",
+      "meaning": "Week",
+      "file": "uzola.jpg"
+    },
+    {
+      "word": "okhokho",
+      "meaning": "Fowl",
+      "file": "okhokho.jpg"
+    },
+    {
+      "word": "osikpalo",
+      "meaning": "Lizard",
+      "file": "osikpalo.jpg"
+    },
+    {
+      "word": "ekita",
+      "meaning": "Dog",
+      "file": "ekita.jpg"
+    },
+    {
+      "word": "ohwan",
+      "meaning": "Sheep",
+      "file": "ohwan.jpg"
+    },
+    {
+      "word": "ehen",
+      "meaning": "Fish",
+      "file": "ehen.jpg"
+    },
+    {
+      "word": "izenofua",
+      "meaning": "Crayfish",
+      "file": "izenofua.jpg"
+    },
+    {
+      "word": "ozi",
+      "meaning": "Crab",
+      "file": "ozi.jpg"
+    },
+    {
+      "word": "oduma",
+      "meaning": "Lion",
+      "file": "oduma.jpg"
+    },
+    {
+      "word": "enni",
+      "meaning": "Ẹlephant",
+      "file": "enni.jpg"
+    },
+    {
+      "word": "ehan",
+      "meaning": "Buffalo",
+      "file": "ehan.jpg"
+    },
+    {
+      "word": "emen",
+      "meaning": "Monkey",
+      "file": "emen.jpg"
+    },
+    {
+      "word": "eyen",
+      "meaning": "Snake",
+      "file": "eyen.jpg"
+    },
+    {
+      "word": "atalakpa",
+      "meaning": "Tiger",
+      "file": "atalakpa.jpg"
+    },
+    {
+      "word": "de",
+      "meaning": "vb. 1. to fall: Ovbokhan nii dee - “That child fell” 2. to be epileptic.",
+      "file": "de.jpg"
+    },
+    {
+      "word": "ako",
+      "meaning": "Pepper fruit (Dennettia tripetala)",
+      "file": "ako.jpg"
+    },
+    {
+      "word": "apo",
+      "meaning": "Apple",
+      "file": "apple.jpg"
+    },
+    {
+      "word": "epie",
+      "meaning": "Avocado",
+      "file": "avocado.jpg"
+    },
+    {
+      "word": "edun",
+      "meaning": "Bitter kola",
+      "file": "edun.jpg"
+    },
+    {
+      "word": "ebohiwo",
+      "meaning": "Bitter leaf",
+      "file": "ebohiwo.jpg"
+    },
+    {
+      "word": "ekasiu",
+      "meaning": "Cashew",
+      "file": "ekasiu.jpg"
+    },
+    {
+      "word": "ekoko",
+      "meaning": "Cocoa",
+      "file": "ekoko.jpg"
+    },
+    {
+      "word": "akarha",
+      "meaning": "Cocoyam",
+      "file": "akarha.jpg"
+    },
+    {
+      "word": "ebodondon",
+      "meaning": "Waterleaf (Talinum fruticosum)",
+      "file": "ebodondon.jpg"
+    },
+    {
+      "word": "edin-ebo",
+      "meaning": "Pineapple",
+      "file": "edinebo-new.jpg"
+    },
+    {
+      "word": "ekhue",
+      "meaning": "Garden egg (aubergine)",
+      "file": "ekhue.jpg"
+    },
+    {
+      "word": "ehienesiensien",
+      "meaning": "Long Pepper",
+      "file": "ehienesiensien.jpg"
+    },
+    {
+      "word": "isaiwe",
+      "meaning": "Groundnut",
+      "file": "isaiwe.jpg"
+    },
+    {
+      "word": "ikpedin",
+      "meaning": "Palm kernel nut",
+      "file": "ikpedin.jpg"
+    },
+    {
+      "word": "ikpen",
+      "meaning": "Yellow Yam",
+      "file": "ikpen.jpg"
+    },
+    {
+      "word": "ivin",
+      "meaning": "Coconut",
+      "file": "ivin.jpg"
+    },
+    {
+      "word": "izedo",
+      "meaning": "Treculia africana",
+      "file": "izedo.jpg"
+    },
+    {
+      "word": "ikpakpalor",
+      "meaning": "Kidney beans",
+      "file": "ikpakpalor.jpg"
+    },
+    {
+      "word": "ohere",
+      "meaning": "Ogbono (Irvingia gabonensis)",
+      "file": "ohere.jpg"
+    },
+    {
+      "word": "ohun",
+      "meaning": "African pear (Dacryodes edulis)",
+      "file": "ohun.jpg"
+    },
+    {
+      "word": "ikhiavbor",
+      "meaning": "Okro",
+      "file": "ikhiavbor.jpg"
+    },
+    {
+      "word": "omugen",
+      "meaning": "Velvet Tamarind",
+      "file": "omugen.jpg"
+    },
+    {
+      "word": "alubarra",
+      "meaning": "Onion",
+      "file": "alubarra.jpg"
+    },
+    {
+      "word": "orhurhu",
+      "meaning": "Sambucus",
+      "file": "orhurhu.jpg"
+    },
+    {
+      "word": "otien",
+      "meaning": "African cherry (Chrysophyllum albidum)",
+      "file": "otien.jpg"
+    },
+    {
+      "word": "uvbohoro",
+      "meaning": "Papaya",
+      "file": "uvbohoro.jpg"
+    },
+    {
+      "word": "eboghede",
+      "meaning": "Plantain leaf",
+      "file": "eboghede.jpg"
+    },
+    {
+      "word": "ebumwenkhen",
+      "meaning": "Telfairia occidentalis leaf (Pumpkin leaf)",
+      "file": "ebumwenkhen.jpg"
+    },
+    {
+      "word": "okanaton",
+      "meaning": "Roasted Corn",
+      "file": "okanaton.jpg"
+    },
+    {
+      "word": "ikpovbukhor",
+      "meaning": "Scotch bonnet",
+      "file": "ikpovbukhor.jpg"
+    },
+    {
+      "word": "iyenbo",
+      "meaning": "Sweet Potato",
+      "file": "iyenbo.jpg"
+    },
+    {
+      "word": "etengari",
+      "meaning": "Mandarin Orange(Tangerine)",
+      "file": "etengari.jpg"
+    },
+    {
+      "word": "udin",
+      "meaning": "Palm kernel",
+      "file": "udin.jpg"
+    },
+    {
+      "word": "ukhuerre",
+      "meaning": "Sugarcane",
+      "file": "ukhuerre.jpg"
+    },
+    {
+      "word": "umwenkhen",
+      "meaning": "Telfairia occidentalis (Fluted pumpkin)",
+      "file": "umwenkhen.jpg"
+    },
+    {
+      "word": "Walnut",
+      "meaning": "Okhue",
+      "file": "okhuee.jpg"
+    },
+    {
+      "word": "ewotamelon",
+      "meaning": "Citrullus lanatus (Watermelon)",
+      "file": "ewatermelon.jpg"
+    },
+    {
+      "word": "aga",
+      "meaning": "n. chair.",
+      "file": "aga.jpg"
+    },
+    {
+      "word": "oghedenovboho",
+      "meaning": "Ripe plantain",
+      "file": "oghedenovboho.jpg"
+    },
+    {
+      "word": "Grape",
+      "meaning": "Alimoasidi",
+      "file": "alimasidi.jpg"
+    },
+    {
+      "word": "osikpalo",
+      "meaning": "Agama lizard",
+      "file": "osikpalo.jpg"
+    },
+    {
+      "word": "obaikpo",
+      "meaning": "Red headed agama lizard",
+      "file": "obaikpo.jpg"
+    },
+    {
+      "word": "emila",
+      "meaning": "Cow",
+      "file": "emila.jpg"
+    },
+    {
+      "word": "tolotolo",
+      "meaning": "Turkeys",
+      "file": "tolotolo.jpg"
+    },
+    {
+      "word": "ovbukho",
+      "meaning": "He-goat",
+      "file": "ovbukho.jpg"
+    },
+    {
+      "word": "adiye",
+      "meaning": "Hen",
+      "file": "adiye.jpg"
+    },
+    {
+      "word": "ehenmwen",
+      "meaning": "Cockroach",
+      "file": "ehenmwen.jpg"
+    },
+    {
+      "word": "ekpekpeye",
+      "meaning": "Duck",
+      "file": "ekpekpeye.jpg"
+    },
+    {
+      "word": "elikhukhu",
+      "meaning": "Pigeon",
+      "file": "elikhukhu.jpg"
+    },
+    {
+      "word": "oronmwen",
+      "meaning": "Guinea fowl",
+      "file": "oronmwen.jpg"
+    },
+    {
+      "word": "ekiee",
+      "meaning": "Frog",
+      "file": "ekiee.jpg"
+    },
+    {
+      "word": "bazabaza",
+      "meaning": "Stockfish",
+      "file": "bazabaza.jpg"
+    },
+    {
+      "word": "ikolo",
+      "meaning": "Ẹarthworm",
+      "file": "ikolo.jpg"
+    },
+    {
+      "word": "eniamen",
+      "meaning": "Hippopotamus",
+      "file": "eniamen.jpg"
+    },
+    {
+      "word": "ehuvbo",
+      "meaning": "Turtle",
+      "file": "ehuvbo.jpg"
+    },
+    {
+      "word": "egwi",
+      "meaning": "Tortise",
+      "file": "egwi.jpg"
+    },
+    {
+      "word": "eboga",
+      "meaning": "Tilapia",
+      "file": "eboga.jpg"
+    },
+    {
+      "word": "evuato",
+      "meaning": "Grasscutter",
+      "file": "evuato.jpg"
+    },
+    {
+      "word": "akpakomiza",
+      "meaning": "Hyena",
+      "file": "akpakomiza.jpg"
+    },
+    {
+      "word": "ekpen",
+      "meaning": "Leopard",
+      "file": "ekpen-new.jpg"
+    },
+    {
+      "word": "obidon",
+      "meaning": "Cheetah",
+      "file": "obidon.jpg"
+    },
+    {
+      "word": "edi",
+      "meaning": "Fox",
+      "file": "edi.jpg"
+    },
+    {
+      "word": "izolaedegbe",
+      "meaning": "Monday",
+      "file": "d1.jpg"
+    },
+    {
+      "word": "izolaedeha",
+      "meaning": "Tuesday",
+      "file": "d2.jpg"
+    },
+    {
+      "word": "awaizolaeva",
+      "meaning": "Wednesday",
+      "file": "d3.jpg"
+    },
+    {
+      "word": "irhakhueizola",
+      "meaning": "Thursday",
+      "file": "d4.jpg"
+    },
+    {
+      "word": "akhueizola",
+      "meaning": "Friday",
+      "file": "d5.jpg"
+    },
+    {
+      "word": "izolanekherhe",
+      "meaning": "Saturday",
+      "file": "d6.jpg"
+    },
+    {
+      "word": "ereue",
+      "meaning": "Today",
+      "file": "d8.jpg"
+    },
+    {
+      "word": "irhakhue",
+      "meaning": "Next Tomorrow",
+      "file": "d10.jpg"
+    },
+    {
+      "word": "uki",
+      "meaning": "Moon",
+      "file": "uki.jpg"
+    },
+    {
+      "word": "IBORU",
+      "meaning": "BALL",
+      "file": "iboru.jpg"
+    },
+    {
+      "word": "IDU",
+      "meaning": "DOVE",
+      "file": "idu.jpg"
+    },
+    {
+      "word": "OFEN",
+      "meaning": "RAT",
+      "file": "ofen.jpg"
+    },
+    {
+      "word": "ẸGOGO",
+      "meaning": "BELL",
+      "file": "egogo-new.jpg"
+    },
+    {
+      "word": "UGBEKUN",
+      "meaning": "BELT",
+      "file": "ugbekun.jpg"
+    },
+    {
+      "word": "AHO",
+      "meaning": "HOE",
+      "file": "aho-new.jpg"
+    },
+    {
+      "word": "IKEKE",
+      "meaning": "BYCICLE",
+      "file": "ikeke.jpg"
+    },
+    {
+      "word": "UKPU",
+      "meaning": "CUP",
+      "file": "ukpu.jpg"
+    },
+    {
+      "word": "OLODE",
+      "meaning": "NEEDLE",
+      "file": "olode.jpg"
+    },
+    {
+      "word": "OMOMO",
+      "meaning": "BABY",
+      "file": "omomo.jpg"
+    },
+    {
+      "word": "ISAREN",
+      "meaning": "KEY",
+      "file": "isaren.jpg"
+    },
+    {
+      "word": "OTAN",
+      "meaning": "SQIER",
+      "file": "otan.jpg"
+    },
+    {
+      "word": "UKEKE",
+      "meaning": "PEN",
+      "file": "ukeke.jpg"
+    },
+    {
+      "word": "ẸZUZU",
+      "meaning": "HAND FAN",
+      "file": "ezuzu.jpg"
+    },
+    {
+      "word": "agele",
+      "meaning": "n. bullet.",
+      "file": "agele.jpg"
+    },
+    {
+      "word": "aha",
+      "meaning": "leech",
+      "file": "aha.jpg"
+    },
+    {
+      "word": "ahua",
+      "meaning": "hawk",
+      "file": "ahua.jpg"
+    },
+    {
+      "word": "ẹbe",
+      "meaning": "n. 1. Leaf; 2. Vegetable; paper; book.",
+      "file": "ebe.jpg"
+    },
+    {
+      "word": "ẹbieba",
+      "meaning": "n. a local leaf traditionally used for parcelling cooked food such as boiled rice (ize) or ekusu (a kind of corn pudding), etc.",
+      "file": "ebieba.jpg"
+    },
+    {
+      "word": "ẹbumwenkhen",
+      "meaning": "n. -“pumpkin leaf” a creeper whose fresh leaves are used as vegetable in soup. The seeds of fruit are also edible when boild.",
+      "file": "ebumwenkhen.jpg"
+    },
+    {
+      "word": "ẹdion",
+      "meaning": "n. 1. the elders of a clan or village usually about 42 and above in age; 2. Plural of odion: “older ones.”.",
+      "file": "edion.jpg"
+    },
+    {
+      "word": "ẹhen",
+      "meaning": "n. fish.",
+      "file": "ehen.jpg"
+    },
+    {
+      "word": "ẹho",
+      "meaning": "n. 1. ear. 2. edge.",
+      "file": "eho.jpg"
+    },
+    {
+      "word": "ẹkasiu",
+      "meaning": "n. cashew: the plant, the fruit and the nut. (cf. Engl.).",
+      "file": "ekasiu.jpg"
+    },
+    {
+      "word": "agbaka",
+      "meaning": "n. crocodile.",
+      "file": "agbaka.jpg"
+    },
+    {
+      "word": "ẹkhue",
+      "meaning": "n. 1. shame, embarrassment. 2. shyness; self-consciousness.",
+      "file": "ekhue-new.jpg"
+    },
+    {
+      "word": "ẹlede",
+      "meaning": "n. domestic pig.",
+      "file": "elede.jpg"
+    },
+    {
+      "word": "ẹma",
+      "meaning": "n. drum; there are different varieties, such as emedo; emighan; emugho; etc.",
+      "file": "ema.jpg"
+    },
+    {
+      "word": "agbo",
+      "meaning": "n. ram.",
+      "file": "agbo.jpg"
+    },
+    {
+      "word": "agbon",
+      "meaning": "n. the world, the universe; mortal life, as opposed to the immortal realm of spirits. 2. a collective reference to the people of the earth.",
+      "file": "agbon.jpg"
+    },
+    {
+      "word": "ẹni",
+      "meaning": "n. elephant; eni-ame –“water elephant”: hippopotamus.",
+      "file": "eni.jpg"
+    },
+    {
+      "word": "ẹrha",
+      "meaning": "n. 1. father; male parent; 2. ancestor for whom a shrine is mounted in the home.",
+      "file": "erha.jpg"
+    },
+    {
+      "word": "ẹrhan",
+      "meaning": "n. tree. plant; shrub 2. wood; stick, rod; 3. magical charm.",
+      "file": "erhan.jpg"
+    },
+    {
+      "word": "ẹsi",
+      "meaning": "n. bush-pig (also esi-oha). Esi-ebo - domestic pig; hog.",
+      "file": "esi.jpg"
+    },
+    {
+      "word": "aho",
+      "meaning": "n. hoe.",
+      "file": "aho-new.jpg"
+    },
+    {
+      "word": "ẹvuato",
+      "meaning": "n. grass-cutter.",
+      "file": "evuato.jpg"
+    },
+    {
+      "word": "ahua",
+      "meaning": "n. hawk.",
+      "file": "ahua.jpg"
+    },
+    {
+      "word": "Ẹkhue",
+      "meaning": "Garden egg / eggplant (Solanum aethiopicum), eaten fresh or cooked. Tone distinguishes this from ekhue meaning shame. Related: Ekhue-izẹ, a traditional term used by some speakers for tomatoes; Ekhoe is a different-vowel form meaning mind, heart, or thought. The original source also glossed this entry as “marble”; retain that as an unresolved distinct sense pending tone/headword confirmation. Marble material is commonly described as okuta; playing marbles may be called akhue or ugọgọ / ukpọ-ugọgọ; fi-akhue is recorded for playing marbles; Isẹ / akhue-isẹ is the royal ceremonial seed game.",
+      "file": "ekhue-new.jpg"
+    },
+    {
+      "word": "dé",
+      "meaning": "To fall; to be epileptic.",
+      "file": "de.jpg"
+    },
+    {
+      "word": "ẹkhue",
+      "meaning": "Shame, disgrace, embarrassment, shyness, or self-consciousness; low-low tone (èkhuè). Expressions supplied by the user: Ekhue mu mwẹ (“I am ashamed”); Ekhue mu ọmwa (“someone is ashamed”); Ya ekhue mu ọmwa (“put someone to shame”); Ekhue i mwẹ ọre (“he/she has no shame”). Garden egg is also ekhue, distinguished by low-high tone (èkhué) and context. Phrases: Rri ekhue (“eat garden egg”); Uwonmwẹ-ekhue (“garden egg soup/sauce”); Ekhue-izẹ (“garden egg of rice”, used by some speakers for tomatoes).",
+      "file": "ekhue-new.jpg"
+    },
+    {
+      "word": "ẹma",
+      "meaning": "drum; there are different varieties, such as emedo; emighan; emugho; etc.",
+      "file": "ema.jpg"
+    },
+    {
+      "word": "ẹma",
+      "meaning": "1. pounded yam; yam fufu; 2. a collective name for the different varieties of yam tuber, such as ikpen; igbin; ivu, etc.; 3. the soft *pulp of fruits, usually edible: emaorunmwun — “the pulp of native pear.”",
+      "file": "ema.jpg"
+    },
+    {
+      "word": "fian",
+      "meaning": "1. to cut; 2. to break (e.g. of string or rope); also to be cut, broken or loose.",
+      "file": "fian.jpg"
+    },
+    {
+      "word": "gbe",
+      "meaning": "1. to dance: Iran gha gbe ugho — “They are dancing ugho dance”. 2, to move: o gha gbe yo gbe re — “It is moving back and forth; ie. it is not stable”.",
+      "file": "gbe.jpg"
+    },
+    {
+      "word": "igue",
+      "meaning": "knee.",
+      "file": "igue.jpg"
+    },
+    {
+      "word": "igho",
+      "meaning": "money; compounds include igho noba (gold), igho nofua (silver), ighoehaya (rent), igho-uhunmwun (tax).",
+      "file": "igho.jpg"
+    },
+    {
+      "word": "ika",
+      "meaning": "the hard spur-like projection on a cock’s leg.",
+      "file": "ika.jpg"
+    },
+    {
+      "word": "kaa",
+      "meaning": "to carve (eg. a piece of wood).",
+      "file": "kaa.jpg"
+    },
+    {
+      "word": "le",
+      "meaning": "1. to cook food; to prepare food: Q gua le ere — “She knows how to cook beans.”; 2, to immunize with charms.",
+      "file": "le.jpg"
+    },
+    {
+      "word": "mu",
+      "meaning": "to carry; to lift up Q mu aga yan uhunmwun eteburu — He lifted the chair on top of the table.",
+      "file": "mu.jpg"
+    },
+    {
+      "word": "ohuan",
+      "meaning": "sheep.",
+      "file": "ohuan.jpg"
+    },
+    {
+      "word": "oto",
+      "meaning": "(also otge, esp. in the speech of the elderly). 1. ground; soil: Ghe gie ere ya owe kan oto — “Don’t let him touch the ground with his feet.”; 2, bottom of: (e.g. of a container): Iku henhen ye oto ore — “Dust particles have settled at the bottom of it”; (in this sense, also ototo): QO rhie ere lere ye oto (or ototo) ekpetin: “He hid it at the bottom of the box”; 3. floor; ground: Q tota ye oto — “‘He sat on the floor.”",
+      "file": "oto.jpg"
+    },
+    {
+      "word": "ozi",
+      "meaning": "a gentle breeze.",
+      "file": "ozi-new.jpg"
+    },
+    {
+      "word": "Oten",
+      "meaning": "1. general blood relative: Oten ma khin — “We are blood relatives”; 2. sibling; 3. an address term for anybody one feels favourably disposed toward: Ghe gui oten mwen — “Don’t be offended please.”",
+      "file": "oten.jpg"
+    },
+    {
+      "word": "re",
+      "meaning": "to eat (when followed directly by its object, it becomes tri) Iran rri ema ne Q le ne iran — “They ate the pounded yam that he cooked for them.”",
+      "file": "re.jpg"
+    },
+    {
+      "word": "sa",
+      "meaning": "1. (of water) to draw to collect: QO sa ame vuon akhe hia — “She drew water into all the pots”.; 2. (of liquids, generally): to scoop; to collect with a hollow container: Sa uwonmwen ye okpan me — “Scoop some soup into the plate for me.”",
+      "file": "sa.jpg"
+    },
+    {
+      "word": "saa",
+      "meaning": "1. to weave or braid hair (by hand); 2. to weave generally: Ozo gua saa ebo — “Ozo knows how to weave a sack.”",
+      "file": "saa.jpg"
+    },
+    {
+      "word": "se",
+      "meaning": "1. to reach; to be up to (applicable to time and space): O se uki eha ne 9 ghi kpao — “It has reached three months since he left,” O se ibiriki isen ne ima he la — “It is up to five miles that we have walked.”; 2. to be adequate; to be enough: Igho na i se mwen ya de ore — “This money (amount) will not be enough for me to buy it.”; 3. to arrive (at a location). De ede ne o se emwan yi? “When did he arrive here?”; 4, to visit; to come or go: O ma he se owa mwen ke ne o ya se evbo na — “He has not visited my house since he arrived in this town.”; 5. to come to be; to come true: Emwen obo see — “The word of the oracler has come to be.”",
+      "file": "se.jpg"
+    },
+    {
+      "word": "uhunmwun",
+      "meaning": "1. head: QO mu ihe yan uhunmwun — “She carried a load on her head; 2. the top of; the upper end of an object: QO tota ye uhunmwun eteburu — “She sat on top of the table.; 3. the important part of an issue: uhunmwun emwen — “an important point.”",
+      "file": "uhunmwun.jpg"
+    },
+    {
+      "word": "uwu",
+      "meaning": "death.",
+      "file": "uwu.jpg"
+    },
+    {
+      "word": "Ọtẹn",
+      "meaning": "Relative, kinsman, or sibling. Example: ọtẹn mwẹ (“my relative / my brother or sister”).",
+      "file": "oten.jpg"
+    },
+    {
+      "word": "Ẹni",
+      "meaning": "Elephant or name; user notes casual ene spellings may be misheard or imprecise.",
+      "file": "eni-new.jpg"
+    },
+    {
+      "word": "Ọtẹn",
+      "meaning": "Relative, kinsman, or sibling (e.g. ọtẹn mwẹ = my relative / my brother or sister).",
+      "file": "oten.jpg"
+    },
+    {
+      "word": "Eni",
+      "meaning": "Elephant; also a name.",
+      "file": "eni-new.jpg"
+    },
+    {
+      "word": "owo",
+      "meaning": "Traditional Edo/Delta soup thickened with starch and potash, with palm oil.",
+      "file": "owo.jpg"
+    },
+    {
+      "word": "gbe",
+      "meaning": "to dance; move",
+      "file": "gbe.jpg"
+    },
+    {
+      "word": "ika",
+      "meaning": "cock spur",
+      "file": "ika.jpg"
+    },
+    {
+      "word": "kaa",
+      "meaning": "to carve",
+      "file": "kaa.jpg"
+    },
+    {
+      "word": "le",
+      "meaning": "to cook; prepare food; immunize",
+      "file": "le.jpg"
+    },
+    {
+      "word": "mu",
+      "meaning": "to carry; lift",
+      "file": "mu.jpg"
+    },
+    {
+      "word": "oko",
+      "meaning": "nest",
+      "file": "oko.jpg"
+    },
+    {
+      "word": "okun",
+      "meaning": "funeral box",
+      "file": "okun.jpg"
+    },
+    {
+      "word": "orhonmwen",
+      "meaning": "guinea fowl",
+      "file": "orhonmwen.jpg"
+    },
+    {
+      "word": "owo",
+      "meaning": "palm-oil sauce",
+      "file": "owo.jpg"
+    },
+    {
+      "word": "ozi",
+      "meaning": "gentle breeze",
+      "file": "ozi-new.jpg"
+    },
+    {
+      "word": "Oten",
+      "meaning": "blood relative; sibling; kinship address",
+      "file": "oten.jpg"
+    },
+    {
+      "word": "rhoo",
+      "meaning": "to praise; compliment",
+      "file": "rhoo.jpg"
+    },
+    {
+      "word": "se",
+      "meaning": "to reach; be up to",
+      "file": "se.jpg"
+    },
+    {
+      "word": "uhunmwun",
+      "meaning": "head; top; important part",
+      "file": "uhunmwun.jpg"
+    },
+    {
+      "word": "Osalobua",
+      "meaning": "God; the Supreme Creator. In Edo traditional Benin cosmology, the supreme, unseen creator and source of spiritual beings and all creation. Also spelled Osanobua.",
+      "file": "osalobua.jpg"
+    },
+    {
+      "word": "uzo",
+      "meaning": "n. a antelope.",
+      "file": "uzo-antelope.jpg"
+    },
+    {
+      "word": "ofionto",
+      "meaning": "n. a big bush rat (edible); locally referred to as a “rabbit” in English, but is quite different from the real rabbit.",
+      "file": "ofionto-big-bush-rat.jpg"
+    },
+    {
+      "word": "alume",
+      "meaning": "n. a bird.",
+      "file": "alume-bird.jpg"
+    },
+    {
+      "word": "ogbodu",
+      "meaning": "n. a bird: the tailed whydah.",
+      "file": "ogbodu-bird.jpg"
+    },
+    {
+      "word": "asese",
+      "meaning": "n. a bird: robin.",
+      "file": "asese-bird.jpg"
+    },
+    {
+      "word": "owonwon",
+      "meaning": "n. a bird: toucan; it has an immense beak.",
+      "file": "owonwon-bird.jpg"
+    },
+    {
+      "word": "uhaeso",
+      "meaning": "n. a bird; swallow.",
+      "file": "uhaeso-bird.jpg"
+    },
+    {
+      "word": "ẹtitibiiti",
+      "meaning": "n. a black bird with a lyre-shaped tail, believed to be the king of birds.",
+      "file": "etitibiiti-black-bird-with-a-lyre-shaped.jpg"
+    },
+    {
+      "word": "akuiron",
+      "meaning": "n. a dark-brown bird with fluffy plumage.",
+      "file": "akuiron-dark-brown-bird-with-fluffy-pl.jpg"
+    },
+    {
+      "word": "ẹkuomo",
+      "meaning": "n. a fat brown rat (also known as ebete).",
+      "file": "ekuomo-fat-brown-rat.jpg"
+    },
+    {
+      "word": "ẹkpalakpala",
+      "meaning": "n. a flat fish with many bones and rough scales.",
+      "file": "ekpalakpala-flat-fish-with-many-bones-and.jpg"
+    },
+    {
+      "word": "odegbe",
+      "meaning": "n. a full-grown she-goat.",
+      "file": "odegbe-full-grown-she-goat.jpg"
+    },
+    {
+      "word": "ẹme",
+      "meaning": "n. a general name apes; individual varieties, include alazi, akharho, osa, etc.",
+      "file": "eme-general-name-apes.jpg"
+    },
+    {
+      "word": "olose",
+      "meaning": "n. 1. a kind of snake; 2. the embodiment of beauty.",
+      "file": "olose-kind-of-snake.jpg"
+    },
+    {
+      "word": "awe",
+      "meaning": "n. a large bird with a tuft on its head.",
+      "file": "awe-large-bird-with-a-tuft-on-its.jpg"
+    },
+    {
+      "word": "ẹkperokhue",
+      "meaning": "n. a shining black bird, the size of a pigeon.",
+      "file": "ekperokhue-shining-black-bird.jpg"
+    },
+    {
+      "word": "orubu",
+      "meaning": "n. a smooth-skinned lizard with a red under-side; it is said to be poisonous.",
+      "file": "orubu-smooth-skinned-lizard-with-a-r.jpg"
+    },
+    {
+      "word": "ovbivbie",
+      "meaning": "n. a snake: “black mamba” ;it spits, and is poisonous.",
+      "file": "ovbivbie-snake.jpg"
+    },
+    {
+      "word": "ẹvue",
+      "meaning": "n. a variety of ant that is found on corpses.",
+      "file": "evue-variety-of-ant-that-is-found-o.jpg"
+    },
+    {
+      "word": "ẹbete",
+      "meaning": "n. a variety of brown bush rat (also ekuomo).",
+      "file": "ebete-variety-of-brown-bush-rat.jpg"
+    },
+    {
+      "word": "ẹwi",
+      "meaning": "n. a variety of fish, usually sold in the smoked form.",
+      "file": "ewi-variety-of-fish.jpg"
+    },
+    {
+      "word": "owo",
+      "meaning": "n. a variety of house-bat.",
+      "file": "owo-variety-of-house-bat.jpg"
+    },
+    {
+      "word": "uhiri",
+      "meaning": "n. a variety of large ape; a baboon.",
+      "file": "uhiri-variety-of-large-ape.jpg"
+    },
+    {
+      "word": "akharho",
+      "meaning": "n. a variety of monkey.",
+      "file": "akharho-variety-of-monkey.jpg"
+    },
+    {
+      "word": "ata",
+      "meaning": "n. a variety of monkey.",
+      "file": "ata-variety-of-monkey.jpg"
+    },
+    {
+      "word": "osorhue",
+      "meaning": "n. a variety of porcupine.",
+      "file": "osorhue-variety-of-porcupine.jpg"
+    },
+    {
+      "word": "areken",
+      "meaning": "n. a variety of snake that feeds on eggs.",
+      "file": "areken-variety-of-snake-that-feeds-on.jpg"
+    },
+    {
+      "word": "ukorobozo",
+      "meaning": "n. a variety of wild-fowl.",
+      "file": "ukorobozo-variety-of-wild-fowl.jpg"
+    },
+    {
+      "word": "agalezi",
+      "meaning": "n. 1. a young lizard. 2. a nickname for a tall and clumsy person.",
+      "file": "agalezi-young-lizard.jpg"
+    },
+    {
+      "word": "owon",
+      "meaning": "n. 1. bee: O gha gui vbe owon — “He is grumbling like a bee.”; 2. wax (used by brass-smiths); 3. honey: O rhienrhien vbe owon — “It is sweet like honey”",
+      "file": "owon-bee.jpg"
+    },
+    {
+      "word": "ẹrha",
+      "meaning": "n bush-cat.",
+      "file": "erha-bush-cat.jpg"
+    },
+    {
+      "word": "ẹrhunmwunrriarria",
+      "meaning": "n. butterfly.",
+      "file": "erhunmwunrriarria-butterfly.jpg"
+    },
+    {
+      "word": "ologbo",
+      "meaning": "n. cat (also ovbaedçn .",
+      "file": "ologbo-cat.jpg"
+    },
+    {
+      "word": "ẹde",
+      "meaning": "n. bush-cow; buffalo. (also ehan).",
+      "file": "ede-bush-cow.jpg"
+    },
+    {
+      "word": "atugien",
+      "meaning": "n. a variety of monkey.",
+      "file": "atugien-variety-of-monkey.jpg"
+    },
+    {
+      "word": "ivbiekpo",
+      "meaning": "n. a variety of poisonous snake (possibly the night adder).",
+      "file": "ivbiekpo-variety-of-poisonous-snake.jpg"
+    },
+    {
+      "word": "ataikpin",
+      "meaning": "n. a variety of snake, which is like a boa, but of a smaller variety.",
+      "file": "ataikpin-variety-of-snake.jpg"
+    },
+    {
+      "word": "ẹdi",
+      "meaning": "n. civet-cat.",
+      "file": "edi-civet-cat.jpg"
+    },
+    {
+      "word": "oni",
+      "meaning": "n. crab.",
+      "file": "oni-crab.jpg"
+    },
+    {
+      "word": "ẹmwinrenren",
+      "meaning": "n. creeping insects (cf. renren).",
+      "file": "emwinrenren-creeping-insects.jpg"
+    },
+    {
+      "word": "orogo",
+      "meaning": "n. dog (also ekita; awa).",
+      "file": "orogo-dog.jpg"
+    },
+    {
+      "word": "awa",
+      "meaning": "n. dog(also ekita; ovbiakota).",
+      "file": "awa-dog.jpg"
+    },
+    {
+      "word": "ẹru",
+      "meaning": "n. female antelope (et. erhue).",
+      "file": "eru-female-antelope.jpg"
+    },
+    {
+      "word": "ikian",
+      "meaning": "n. fly; housefly.",
+      "file": "ikian-fly.jpg"
+    },
+    {
+      "word": "ẹwe",
+      "meaning": "n. goat; ewe-amwen — “female goat”; ewe-owe: “he-goat”; ewe-owa: “castrated goat”",
+      "file": "ewe-goat.jpg"
+    },
+    {
+      "word": "itohia",
+      "meaning": "n. guinea-worm.",
+      "file": "itohia-guinea-worm.jpg"
+    },
+    {
+      "word": "ẹsin",
+      "meaning": "n. horse.",
+      "file": "esin-horse.jpg"
+    },
+    {
+      "word": "ẹgui",
+      "meaning": "n. land-tortoise.",
+      "file": "egui-land-tortoise.jpg"
+    },
+    {
+      "word": "ozikpalo",
+      "meaning": "n. lizard.",
+      "file": "ozikpalo-lizard.jpg"
+    },
+    {
+      "word": "iro",
+      "meaning": "n. main toad; main highway.",
+      "file": "iro-main-toad.jpg"
+    },
+    {
+      "word": "obaikpo",
+      "meaning": "n. male lizard.",
+      "file": "obaikpo-male-lizard.jpg"
+    }
+  ],
+  "done": [
+    {
+      "category": "animals",
+      "word": "uzo",
+      "english": "a antelope",
+      "meaning": "n. a antelope.",
+      "id": "e3633_3366",
+      "file": "uzo-antelope.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ofionto",
+      "english": "a big bush rat",
+      "meaning": "n. a big bush rat (edible); locally referred to as a “rabbit” in English, but is quite different from the real rabbit.",
+      "id": "e2833_2710",
+      "file": "ofionto-big-bush-rat.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "alume",
+      "english": "a bird",
+      "meaning": "n. a bird.",
+      "id": "e175_175",
+      "file": "alume-bird.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ogbodu",
+      "english": "a bird",
+      "meaning": "n. a bird: the tailed whydah.",
+      "id": "e2493_2414",
+      "file": "ogbodu-bird.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "asese",
+      "english": "a bird",
+      "meaning": "n. a bird: robin.",
+      "id": "e256_256",
+      "file": "asese-bird.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "owonwon",
+      "english": "a bird",
+      "meaning": "n. a bird: toucan; it has an immense beak.",
+      "id": "e2788_2670",
+      "file": "owonwon-bird.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "uhaeso",
+      "english": "a bird",
+      "meaning": "n. a bird; swallow.",
+      "id": "e3448_3222",
+      "file": "uhaeso-bird.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ẹtitibiiti",
+      "english": "a black bird with a lyre-shaped tail",
+      "meaning": "n. a black bird with a lyre-shaped tail, believed to be the king of birds.",
+      "id": "e905_904",
+      "file": "etitibiiti-black-bird-with-a-lyre-shaped.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "akuiron",
+      "english": "a dark-brown bird with fluffy plumage",
+      "meaning": "n. a dark-brown bird with fluffy plumage.",
+      "id": "e127_127",
+      "file": "akuiron-dark-brown-bird-with-fluffy-pl.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ẹkuomo",
+      "english": "a fat brown rat",
+      "meaning": "n. a fat brown rat (also known as ebete).",
+      "id": "e672_672",
+      "file": "ekuomo-fat-brown-rat.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ẹkpalakpala",
+      "english": "a flat fish with many bones and rough scales",
+      "meaning": "n. a flat fish with many bones and rough scales.",
+      "id": "e697_697",
+      "file": "ekpalakpala-flat-fish-with-many-bones-and.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "odegbe",
+      "english": "a full-grown she-goat",
+      "meaning": "n. a full-grown she-goat.",
+      "id": "e2442_4005",
+      "file": "odegbe-full-grown-she-goat.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ẹme",
+      "english": "a general name apes",
+      "meaning": "n. a general name apes; individual varieties, include alazi, akharho, osa, etc.",
+      "id": "e733_733",
+      "file": "eme-general-name-apes.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "olose",
+      "english": "a kind of snake",
+      "meaning": "n. 1. a kind of snake; 2. the embodiment of beauty.",
+      "id": "e2631_2529",
+      "file": "olose-kind-of-snake.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "awe",
+      "english": "a large bird with a tuft on its head",
+      "meaning": "n. a large bird with a tuft on its head.",
+      "id": "e300_300",
+      "file": "awe-large-bird-with-a-tuft-on-its.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ẹkperokhue",
+      "english": "a shining black bird",
+      "meaning": "n. a shining black bird, the size of a pigeon.",
+      "id": "e1086_1083",
+      "file": "ekperokhue-shining-black-bird.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "orubu",
+      "english": "a smooth-skinned lizard with a red under-side",
+      "meaning": "n. a smooth-skinned lizard with a red under-side; it is said to be poisonous.",
+      "id": "e2670_2562",
+      "file": "orubu-smooth-skinned-lizard-with-a-r.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ovbivbie",
+      "english": "a snake",
+      "meaning": "n. a snake: “black mamba” ;it spits, and is poisonous.",
+      "id": "e2769_2656",
+      "file": "ovbivbie-snake.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ẹvue",
+      "english": "a variety of ant that is found on corpses",
+      "meaning": "n. a variety of ant that is found on corpses.",
+      "id": "e925_924",
+      "file": "evue-variety-of-ant-that-is-found-o.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ẹbete",
+      "english": "a variety of brown bush rat",
+      "meaning": "n. a variety of brown bush rat (also ekuomo).",
+      "id": "e967_966",
+      "file": "ebete-variety-of-brown-bush-rat.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ẹwi",
+      "english": "a variety of fish",
+      "meaning": "n. a variety of fish, usually sold in the smoked form.",
+      "id": "e945_944",
+      "file": "ewi-variety-of-fish.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "owo",
+      "english": "a variety of house-bat",
+      "meaning": "n. a variety of house-bat.",
+      "id": "e2993_2835",
+      "file": "owo-variety-of-house-bat.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "uhiri",
+      "english": "a variety of large ape",
+      "meaning": "n. a variety of large ape; a baboon.",
+      "id": "e3455_3228",
+      "file": "uhiri-variety-of-large-ape.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "akharho",
+      "english": "a variety of monkey",
+      "meaning": "n. a variety of monkey.",
+      "id": "e131_131",
+      "file": "akharho-variety-of-monkey.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ata",
+      "english": "a variety of monkey",
+      "meaning": "n. a variety of monkey.",
+      "id": "e267_267",
+      "file": "ata-variety-of-monkey.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "osorhue",
+      "english": "a variety of porcupine",
+      "meaning": "n. a variety of porcupine.",
+      "id": "e2709_2600",
+      "file": "osorhue-variety-of-porcupine.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "areken",
+      "english": "a variety of snake that feeds on eggs",
+      "meaning": "n. a variety of snake that feeds on eggs.",
+      "id": "e206_206",
+      "file": "areken-variety-of-snake-that-feeds-on.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ukorobozo",
+      "english": "a variety of wild-fowl",
+      "meaning": "n. a variety of wild-fowl.",
+      "id": "e3480_3245",
+      "file": "ukorobozo-variety-of-wild-fowl.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "agalezi",
+      "english": "a young lizard",
+      "meaning": "n. 1. a young lizard. 2. a nickname for a tall and clumsy person.",
+      "id": "e45_45",
+      "file": "agalezi-young-lizard.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "owon",
+      "english": "bee",
+      "meaning": "n. 1. bee: O gha gui vbe owon — “He is grumbling like a bee.”; 2. wax (used by brass-smiths); 3. honey: O rhienrhien vbe owon — “It is sweet like honey”",
+      "id": "e2787_2669",
+      "file": "owon-bee.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ẹrha",
+      "english": "bush-cat",
+      "meaning": "n bush-cat.",
+      "id": "e1129_1124",
+      "file": "erha-bush-cat.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ẹrhunmwunrriarria",
+      "english": "butterfly",
+      "meaning": "n. butterfly.",
+      "id": "e837_836",
+      "file": "erhunmwunrriarria-butterfly.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ologbo",
+      "english": "cat",
+      "meaning": "n. cat (also ovbaedçn .",
+      "id": "e2627_2527",
+      "file": "ologbo-cat.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ẹde",
+      "english": "bush-cow",
+      "meaning": "n. bush-cow; buffalo. (also ehan).",
+      "id": "e522_522",
+      "file": "ede-bush-cow.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "atugien",
+      "english": "a variety of monkey",
+      "meaning": "n. a variety of monkey.",
+      "id": "e286_286",
+      "file": "atugien-variety-of-monkey.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ivbiekpo",
+      "english": "a variety of poisonous snake",
+      "meaning": "n. a variety of poisonous snake (possibly the night adder).",
+      "id": "e1948_1903",
+      "file": "ivbiekpo-variety-of-poisonous-snake.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ataikpin",
+      "english": "a variety of snake",
+      "meaning": "n. a variety of snake, which is like a boa, but of a smaller variety.",
+      "id": "e270_270",
+      "file": "ataikpin-variety-of-snake.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ẹdi",
+      "english": "civet-cat",
+      "meaning": "n. civet-cat.",
+      "id": "e525_525",
+      "file": "edi-civet-cat.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "oni",
+      "english": "crab",
+      "meaning": "n. crab.",
+      "id": "e2797_2676",
+      "file": "oni-crab.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ẹmwinrenren",
+      "english": "creeping insects",
+      "meaning": "n. creeping insects (cf. renren).",
+      "id": "e771_771",
+      "file": "emwinrenren-creeping-insects.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "orogo",
+      "english": "dog",
+      "meaning": "n. dog (also ekita; awa).",
+      "id": "e2662_2555",
+      "file": "orogo-dog.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "awa",
+      "english": "dog",
+      "meaning": "n. dog(also ekita; ovbiakota).",
+      "id": "e295_295",
+      "file": "awa-dog.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ẹru",
+      "english": "female antelope",
+      "meaning": "n. female antelope (et. erhue).",
+      "id": "e1127_1122",
+      "file": "eru-female-antelope.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ikian",
+      "english": "fly",
+      "meaning": "n. fly; housefly.",
+      "id": "e1742_1711",
+      "file": "ikian-fly.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ẹwe",
+      "english": "goat",
+      "meaning": "n. goat; ewe-amwen — “female goat”; ewe-owe: “he-goat”; ewe-owa: “castrated goat”",
+      "id": "e1161_1155",
+      "file": "ewe-goat.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "itohia",
+      "english": "guinea-worm",
+      "meaning": "n. guinea-worm.",
+      "id": "e1938_1894",
+      "file": "itohia-guinea-worm.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ẹsin",
+      "english": "horse",
+      "meaning": "n. horse.",
+      "id": "e1147_4010",
+      "file": "esin-horse.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ẹgui",
+      "english": "land-tortoise",
+      "meaning": "n. land-tortoise.",
+      "id": "e557_557",
+      "file": "egui-land-tortoise.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "ozikpalo",
+      "english": "lizard",
+      "meaning": "n. lizard.",
+      "id": "e2800_2679",
+      "file": "ozikpalo-lizard.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "iro",
+      "english": "main toad",
+      "meaning": "n. main toad; main highway.",
+      "id": "e1856_1820",
+      "file": "iro-main-toad.jpg"
+    },
+    {
+      "category": "animals",
+      "word": "obaikpo",
+      "english": "male lizard",
+      "meaning": "n. male lizard.",
+      "id": "e2809_2687",
+      "file": "obaikpo-male-lizard.jpg"
+    }
+  ]
+}

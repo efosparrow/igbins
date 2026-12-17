@@ -49,7 +49,7 @@ L.load('/3d/runner.glb',g=>{hero=new T3.Group();const m=g.scene;m.scale.setScala
  for(const a of g.animations)acts[a.name]=mixer.clipAction(a);ready++},undefined,()=>{});
 const once={Jump:.76,Slide:.7,Stumble:.6};
 function play(n){if(n===cur||!acts[n])return;const a=acts[n];a.reset();a.setLoop(once[n]?T3.LoopOnce:T3.LoopRepeat);a.clampWhenFinished=true;a.timeScale=once[n]?a.getClip().duration/once[n]:1;a.fadeIn(.1).play();if(acts[cur])acts[cur].fadeOut(.1);cur=n}
-let goatTex;
+let goatTex,chaser;
 function make(o,img){const g=new T3.Group();const k=o.k;
  if(proto[k])return proto[k].clone();
  if(k==='goat'){goatTex=goatTex||new T3.Texture(img);goatTex.needsUpdate=true;goatTex.encoding=T3.sRGBEncoding;const s=new T3.Sprite(new T3.SpriteMaterial({map:goatTex}));s.scale.set(2.2*img.width/img.height||2,2.2,1);s.position.y=1.1;g.add(s)}
@@ -64,10 +64,12 @@ let lw=0,lh=0;
 window.run3d=s=>{if(ready<2)return false;cv.style.display='block';
  if(lw!==s.W||lh!==s.H){lw=s.W;lh=s.H;R.setPixelRatio(Math.min(devicePixelRatio||1,1.5));R.setSize(lw,lh,false);C.aspect=lw/lh;C.fov=lw<lh?70:55;C.updateProjectionMatrix()}
  const D=s.dist*2;chunks.forEach((c,i)=>c.position.z=((i*22+D)%88)-66);dirt.offset.y=(D/(180/22))%1;grass.offset.y=(D/(180/54))%1;shade.position.x=s.px*1.8;shade.visible=s.state!=='over';
- const tint=['#ffffff','#a9c9a0','#ffffff','#ffc9b8'][s.stage%4];ground.material.color.set(tint);road.material.color.set(tint);
+ const tint=['#ffffff','#a9c9a0','#ffffff','#ffc9b8','#bfe4d8'][s.stage%5];ground.material.color.set(tint);road.material.color.set(tint);
  const seen=new Set(s.items);for(const[o,m]of live)if(!seen.has(o)){S.remove(m);live.delete(o)}
  for(const o of s.items){let m=live.get(o);if(!m){m=make(o,s.goat);live.set(o,m);S.add(m)}m.position.set(o.l*1.8,o.food?.45+Math.sin(s.T*6+o.z*9)*.1:0,-o.z*28);if(o.food)m.rotation.y=s.T*3}
- hero.visible=s.state!=='over';hero.position.set(s.px*1.8,s.jy/s.H*3.5,0);hero.rotation.y=s.state==='clear'?Math.PI:0;
+ hero.visible=s.state!=='over'&&!s.blink;hero.rotation.z=(s.px-s.lane)*.25;
+ if(!chaser&&s.goat.complete){chaser=make({k:'goat'},s.goat);S.add(chaser)}if(chaser){chaser.visible=s.chase>0&&s.state==='run';chaser.position.set(s.px*1.8+.9,0,1.3)}
+ const fov=(s.W<s.H?70:55)+s.fast*6;if(Math.abs(C.fov-fov)>.1){C.fov=fov;C.updateProjectionMatrix()}hero.position.set(s.px*1.8,s.jy/s.H*3.5,0);hero.rotation.y=s.state==='clear'?Math.PI:0;
  play(s.state==='clear'?'Cheer':s.hurt>.9?'Stumble':s.jy>0?'Jump':s.slide>0?'Slide':Math.abs(s.lane-s.px)>.3?'LaneChange':'Run');
- if(!s.paused)mixer.update(s.dt);C.position.set(s.px*.9+s.shake*.02,4,5.5);C.lookAt(s.px*.9,1,-6);R.render(S,C);return true};
+ if(!s.paused)mixer.update(s.dt);C.position.set(s.px*.9+s.shake*.02,4-s.dip*1.2,5.5);C.lookAt(s.px*.9,1,-6);R.render(S,C);return true};
 })();
